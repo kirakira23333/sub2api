@@ -1,6 +1,7 @@
 <template>
   <AppLayout>
     <div class="space-y-6">
+      <SharedPoolOverview />
       <!-- Loading State -->
       <div v-if="loading" class="flex items-center justify-center py-12">
         <LoadingSpinner />
@@ -354,6 +355,7 @@
 </template>
 
 <script setup lang="ts">
+import SharedPoolOverview from "@/components/shared-pool/SharedPoolOverview.vue"
 import { cacheHitRate } from "@/utils/cacheHitRate"
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'

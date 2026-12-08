@@ -588,6 +588,9 @@ func diffSettings(before *service.SystemSettings, after *service.SystemSettings,
 	if before.DailyCheckinEnabled != after.DailyCheckinEnabled {
 		changed = append(changed, "daily_checkin_enabled")
 	}
+	if before.SharedPoolEnabled != after.SharedPoolEnabled {
+		changed = append(changed, "shared_pool_enabled")
+	}
 	if before.SubscriptionEnabled != after.SubscriptionEnabled {
 		changed = append(changed, "subscription_enabled")
 	}

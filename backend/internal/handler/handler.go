@@ -48,6 +48,7 @@ type AdminHandlers struct {
 
 // Handlers contains all HTTP handlers
 type Handlers struct {
+	SharedPool       *SharedPoolHandler
 	DailyCheckin     *DailyCheckinHandler
 	Auth             *AuthHandler
 	User             *UserHandler

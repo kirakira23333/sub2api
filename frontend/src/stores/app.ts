@@ -372,6 +372,7 @@ export const useAppStore = defineStore('app', () => {
         channel_monitor_default_interval_seconds: 60,
         available_channels_enabled: false,
         daily_checkin_enabled: false,
+        shared_pool_enabled: false,
         subscription_enabled: true,
         payment_balance_disabled: false,
         model_plaza_enabled: false,

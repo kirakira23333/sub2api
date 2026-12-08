@@ -185,6 +185,7 @@ func ProvideAdminSettingHandler(settingService *service.SettingService, emailSer
 
 // ProvideHandlers creates the Handlers struct
 func ProvideHandlers(
+	sharedPoolHandler *SharedPoolHandler,
 	dailyCheckinHandler *DailyCheckinHandler,
 	authHandler *AuthHandler,
 	userHandler *UserHandler,
@@ -213,6 +214,7 @@ func ProvideHandlers(
 	_ *service.OpenAIQuotaAutoResetService,
 ) *Handlers {
 	return &Handlers{
+		SharedPool:       sharedPoolHandler,
 		DailyCheckin:     dailyCheckinHandler,
 		Auth:             authHandler,
 		User:             userHandler,
@@ -241,6 +243,7 @@ func ProvideHandlers(
 
 // ProviderSet is the Wire provider set for all handlers
 var ProviderSet = wire.NewSet(
+	NewSharedPoolHandler,
 	NewDailyCheckinHandler,
 	admin.NewDatabaseCleanupHandler,
 	// Top-level handlers

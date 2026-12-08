@@ -38,6 +38,8 @@ func RegisterAdminRoutes(
 
 		admin.GET("/database-cleanup", h.Admin.DatabaseCleanup.Usage)
 		admin.POST("/database-cleanup", gin.HandlerFunc(stepUpAuth), h.Admin.DatabaseCleanup.Clean)
+		admin.GET("/shared-pool", h.SharedPool.Config)
+		admin.PUT("/shared-pool", h.SharedPool.SaveConfig)
 		admin.GET("/daily-checkin", h.DailyCheckin.Config)
 		admin.PUT("/daily-checkin", h.DailyCheckin.SaveConfig)
 

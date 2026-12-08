@@ -104,6 +104,11 @@ export const FeatureFlags = {
     mode: 'opt-in',
     label: 'Available Channels',
   }),
+  sharedPool: defineFlag({
+    key: 'shared_pool_enabled',
+    mode: 'opt-in',
+    label: 'Shared pool status',
+  }),
   dailyCheckin: defineFlag({
     key: 'daily_checkin_enabled',
     mode: 'opt-in',

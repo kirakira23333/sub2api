@@ -7306,6 +7306,21 @@
         </div>
 
         <div class="card">
+          <div class="flex items-center justify-between gap-4 p-6">
+            <div>
+              <h2 id="shared-pool-label" class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t('sharedPool.title') }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ t('sharedPool.featureHint') }}</p>
+              <router-link v-if="appStore.cachedPublicSettings?.shared_pool_enabled" to="/admin/shared-pool" class="text-xs text-primary-600 hover:underline dark:text-primary-400">
+                {{ t('sharedPool.configure') }}
+              </router-link>
+            </div>
+            <Toggle v-model="form.shared_pool_enabled" aria-labelledby="shared-pool-label" />
+          </div>
+        </div>
+
+        <div class="card">
           <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
               {{ t('admin.settings.features.modelPlaza.title') }}
@@ -10040,6 +10055,7 @@ const form = reactive<SettingsForm>({
   // Available Channels feature switch
   available_channels_enabled: false,
   daily_checkin_enabled: false,
+  shared_pool_enabled: false,
   // Subscription feature switch (user sidebar "My Subscriptions" entry)
   subscription_enabled: true,
   // Model Plaza feature switches + description
@@ -11776,6 +11792,7 @@ async function saveSettings() {
       // Available Channels feature switch
       available_channels_enabled: form.available_channels_enabled,
       daily_checkin_enabled: form.daily_checkin_enabled,
+      shared_pool_enabled: form.shared_pool_enabled,
       // Subscription feature switch
       subscription_enabled: form.subscription_enabled,
       // Model Plaza feature switches + description

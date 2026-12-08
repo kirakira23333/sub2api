@@ -391,6 +391,7 @@ func (h *SettingHandler) GetSettings(c *gin.Context) {
 
 		AvailableChannelsEnabled: settings.AvailableChannelsEnabled,
 		DailyCheckinEnabled:      settings.DailyCheckinEnabled,
+		SharedPoolEnabled:        settings.SharedPoolEnabled,
 		SubscriptionEnabled:      settings.SubscriptionEnabled,
 
 		ModelPlazaEnabled:       settings.ModelPlazaEnabled,

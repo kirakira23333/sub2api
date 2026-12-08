@@ -241,6 +241,12 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/shared-pool',
+    name: 'SharedPool',
+    component: () => import('@/views/user/SharedPoolView.vue'),
+    meta: { requiresAuth: true, requiresSharedPool: true, titleKey: 'sharedPool.title' }
+  },
+  {
     path: '/daily-checkin',
     name: 'DailyCheckin',
     component: () => import('@/views/user/DailyCheckinView.vue'),
@@ -448,6 +454,12 @@ const routes: RouteRecordRaw[] = [
     name: 'AdminDatabaseCleanup',
     component: () => import('@/views/admin/DatabaseCleanupView.vue'),
     meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'databaseCleanup.title' }
+  },
+  {
+    path: '/admin/shared-pool',
+    name: 'AdminSharedPool',
+    component: () => import('@/views/admin/SharedPoolSettingsView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true, requiresSharedPool: true, titleKey: 'sharedPool.settingsTitle' }
   },
   {
     path: '/admin/daily-checkin',
@@ -949,7 +961,7 @@ router.beforeEach(async (to, _from, next) => {
   // 公共设置可能尚未加载（App.vue 的 onMounted 异步拉取晚于首次导航，且纯静态部署
   // 无 __APP_CONFIG__ 注入）。此时 cachedPublicSettings 为空会把 payment/risk_control
   // 误判为“未启用”而错误拦截，故这里先确保设置加载完成。
-  if ((to.meta.requiresPayment || to.meta.requiresRiskControl || to.meta.requiresSubscription || to.meta.requiresDailyCheckin) && !appStore.publicSettingsLoaded) {
+  if ((to.meta.requiresPayment || to.meta.requiresRiskControl || to.meta.requiresSubscription || to.meta.requiresDailyCheckin || to.meta.requiresSharedPool) && !appStore.publicSettingsLoaded) {
     try {
       await appStore.fetchPublicSettings()
     } catch (error) {
@@ -959,6 +971,11 @@ router.beforeEach(async (to, _from, next) => {
 
   // Only an explicit value from successfully loaded settings can disable a route.
   // A transient settings failure is unknown state, not a confirmed feature toggle.
+  if (to.meta.requiresSharedPool && appStore.publicSettingsLoaded && !appStore.cachedPublicSettings?.shared_pool_enabled) {
+    next(authStore.isAdmin ? '/admin/settings' : '/dashboard')
+    return
+  }
+
   if (to.meta.requiresDailyCheckin && appStore.publicSettingsLoaded && !appStore.cachedPublicSettings?.daily_checkin_enabled) {
     next(authStore.isAdmin ? '/admin/settings' : '/dashboard')
     return

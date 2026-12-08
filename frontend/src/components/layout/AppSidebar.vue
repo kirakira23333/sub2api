@@ -696,6 +696,7 @@ const ChevronDownIcon = {
 const flagChannelMonitor = makeSidebarFlag(FeatureFlags.channelMonitor)
 const flagPayment = makeSidebarFlag(FeatureFlags.payment)
 const flagAvailableChannels = makeSidebarFlag(FeatureFlags.availableChannels)
+const flagSharedPool = makeSidebarFlag(FeatureFlags.sharedPool)
 const flagDailyCheckin = makeSidebarFlag(FeatureFlags.dailyCheckin)
 const flagSubscription = makeSidebarFlag(FeatureFlags.subscription)
 
@@ -786,6 +787,7 @@ const adminNavItems = computed((): NavItem[] => {
     { path: '/admin/dashboard', label: t('nav.dashboard'), icon: DashboardIcon },
     { path: '/admin/ops', label: t('nav.ops'), icon: ChartIcon, featureFlag: flagOpsMonitoring },
     { path: '/admin/database-cleanup', label: t('databaseCleanup.title'), icon: ServerIcon },
+    { path: '/admin/shared-pool', label: t('sharedPool.settingsTitle'), icon: ServerIcon, featureFlag: flagSharedPool },
     { path: '/admin/daily-checkin', label: t('dailyCheckin.adminTitle'), icon: GiftIcon, featureFlag: flagDailyCheckin },
     { path: '/admin/users', label: t('nav.users'), icon: UsersIcon, hideInSimpleMode: true },
     { path: '/admin/groups', label: t('nav.groups'), icon: FolderIcon },

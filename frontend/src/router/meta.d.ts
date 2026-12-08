@@ -48,6 +48,7 @@ declare module 'vue-router' {
      * @default false
      */
     requiresPayment?: boolean
+    requiresSharedPool?: boolean
     requiresDailyCheckin?: boolean
 
     /**
