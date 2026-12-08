@@ -1,6 +1,6 @@
 <template>
-  <div class="card p-4">
-    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+  <UCard :ui="{ body: 'contents' }" class="p-4">
+    <h3 class="mb-4 text-sm font-semibold text-highlighted">
       {{ t('payment.admin.dailyRevenue') }}
     </h3>
     <div class="h-64">
@@ -10,15 +10,16 @@
       <Line v-else-if="chartData" :data="chartData" :options="chartOptions" />
       <div
         v-else
-        class="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+        class="flex h-full items-center justify-center text-sm text-muted"
       >
         {{ t('payment.admin.noData') }}
       </div>
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {

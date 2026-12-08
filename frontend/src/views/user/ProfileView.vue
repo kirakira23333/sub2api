@@ -11,9 +11,9 @@
         :oidc-provider-name="oidcOAuthProviderName"
       />
 
-      <div
+      <UCard :ui="{ body: 'contents' }"
         v-if="contactInfo"
-        class="card border-primary-200 bg-primary-50 p-6 dark:bg-primary-900/20"
+        class="border-primary-200 bg-primary-50 p-6 dark:bg-primary-900/20"
       >
         <div class="flex items-center gap-4">
           <div class="rounded-xl bg-primary-100 p-3 text-primary-600">
@@ -26,7 +26,7 @@
             <p class="text-sm font-medium">{{ contactInfo }}</p>
           </div>
         </div>
-      </div>
+      </UCard>
 
       <ProfilePasswordForm />
 
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@/components/icons'

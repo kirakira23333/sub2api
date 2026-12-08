@@ -10,10 +10,10 @@
       <Icon name="refresh" size="xs" :class="{ 'animate-spin': loading }" />
       {{ t('admin.accounts.upstreamBilling.syncGroup') }}
     </button>
-    <label v-if="allowAuto" class="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-200"
+    <label v-if="allowAuto" class="inline-flex items-center gap-2 text-xs text-default"
       :title="t('admin.accounts.upstreamBilling.autoSyncGroupHint')">
       {{ t('admin.accounts.upstreamBilling.autoSyncGroup') }}
-      <Toggle v-model="auto" data-testid="upstream-billing-group-sync"
+      <USwitch v-model="auto" data-testid="upstream-billing-group-sync"
         :aria-label="t('admin.accounts.upstreamBilling.autoSyncGroup')" />
     </label>
   </div>
@@ -25,7 +25,7 @@ import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'
 import type { UpstreamGroupSource } from '@/api/admin/accounts'
 import Icon from '@/components/icons/Icon.vue'
-import Toggle from '@/components/common/Toggle.vue'
+import USwitch from '@nuxt/ui/components/Switch.vue'
 import { useAppStore } from '@/stores/app'
 
 const props = defineProps<{ source: UpstreamGroupSource | null; allowAuto?: boolean }>()

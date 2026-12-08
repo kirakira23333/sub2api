@@ -2,10 +2,10 @@
   <section v-if="state?.eligible" class="space-y-4 border-t border-gray-200 pt-4 dark:border-dark-600" data-testid="ollama-cloud-usage-settings">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-sm font-semibold text-highlighted">
           {{ t('admin.accounts.ollamaCloud.title') }}
         </h3>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-muted">
           {{ t('admin.accounts.ollamaCloud.sessionSecurityHint') }}
         </p>
       </div>
@@ -29,39 +29,39 @@
 
       <div
         v-if="snapshot"
-        class="border-y border-gray-100 py-3 dark:border-dark-700"
+        class="border-y border-muted py-3"
         data-testid="ollama-cloud-usage-details"
       >
         <div class="grid grid-cols-[minmax(4rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
-          <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.plan') }}</span>
-          <span class="break-words text-gray-900 dark:text-white">{{ snapshot.data?.plan || '-' }}</span>
+          <span class="text-muted">{{ t('admin.accounts.ollamaCloud.plan') }}</span>
+          <span class="break-words text-highlighted">{{ snapshot.data?.plan || '-' }}</span>
           <template v-if="state.mode !== 'ollama_credits'">
-            <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.fiveHour') }}</span>
-            <span class="break-words text-gray-900 dark:text-white">{{ windowSummary(snapshot.data?.five_hour) }}</span>
-            <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.sevenDay') }}</span>
-            <span class="break-words text-gray-900 dark:text-white">{{ windowSummary(snapshot.data?.seven_day) }}</span>
+            <span class="text-muted">{{ t('admin.accounts.ollamaCloud.fiveHour') }}</span>
+            <span class="break-words text-highlighted">{{ windowSummary(snapshot.data?.five_hour) }}</span>
+            <span class="text-muted">{{ t('admin.accounts.ollamaCloud.sevenDay') }}</span>
+            <span class="break-words text-highlighted">{{ windowSummary(snapshot.data?.seven_day) }}</span>
           </template>
-          <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.balance') }}</span>
-          <span class="break-words text-gray-900 dark:text-white">{{ snapshot.data?.balance || '-' }}</span>
-          <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.models') }}</span>
-          <span class="break-words text-gray-900 dark:text-white">{{ modelSummary }}</span>
-          <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.status') }}</span>
-          <span class="break-words font-medium text-gray-900 dark:text-white">{{ statusLabel }}</span>
-          <span class="text-gray-500 dark:text-gray-400">{{ t('admin.accounts.ollamaCloud.updatedAt') }}</span>
-          <span class="break-words text-gray-900 dark:text-white">{{ formatDate(snapshot.fetched_at || snapshot.last_attempt_at) }}</span>
+          <span class="text-muted">{{ t('admin.accounts.ollamaCloud.balance') }}</span>
+          <span class="break-words text-highlighted">{{ snapshot.data?.balance || '-' }}</span>
+          <span class="text-muted">{{ t('admin.accounts.ollamaCloud.models') }}</span>
+          <span class="break-words text-highlighted">{{ modelSummary }}</span>
+          <span class="text-muted">{{ t('admin.accounts.ollamaCloud.status') }}</span>
+          <span class="break-words font-medium text-highlighted">{{ statusLabel }}</span>
+          <span class="text-muted">{{ t('admin.accounts.ollamaCloud.updatedAt') }}</span>
+          <span class="break-words text-highlighted">{{ formatDate(snapshot.fetched_at || snapshot.last_attempt_at) }}</span>
         </div>
-        <p v-if="snapshot.last_error" class="mt-2 break-words border-t border-gray-100 pt-2 text-xs text-amber-700 dark:border-dark-700 dark:text-amber-300">
+        <p v-if="snapshot.last_error" class="mt-2 break-words border-t border-muted pt-2 text-xs text-amber-700 dark:text-amber-300">
           {{ t(`admin.accounts.ollamaCloud.errors.${snapshot.last_error}`, snapshot.last_error) }}
         </p>
       </div>
 
       <div>
         <label class="input-label" for="ollama-cloud-session">{{ t('admin.accounts.ollamaCloud.sessionLabel') }}</label>
-        <textarea
+        <UTextarea :ui="{ base: 'font-mono text-xs' }"
           id="ollama-cloud-session"
           v-model="session"
-          rows="3"
-          class="input font-mono text-xs"
+          :rows="3"
+          class="w-full"
           autocomplete="new-password"
           data-1p-ignore
           data-lpignore="true"
@@ -72,50 +72,50 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button
+        <UButton size="sm"
           type="button"
-          class="btn btn-primary btn-sm"
+          class="justify-center"
           :disabled="saving || !session.trim() || !state.encryption_key_configured"
           data-testid="ollama-cloud-session-save"
           @click="saveSession"
         >
           <Icon name="check" size="xs" class="mr-1.5" />
           {{ t('common.save') }}
-        </button>
-        <button
+        </UButton>
+        <UButton color="neutral" variant="outline" size="sm"
           v-if="state.configured"
           type="button"
-          class="btn btn-secondary btn-sm text-red-600 dark:text-red-400"
+          class="text-red-600 dark:text-red-400 justify-center"
           :disabled="saving"
           data-testid="ollama-cloud-session-delete"
           @click="showDeleteConfirm = true"
         >
           <Icon name="trash" size="xs" class="mr-1.5" />
           {{ t('admin.accounts.ollamaCloud.deleteSession') }}
-        </button>
-        <button
+        </UButton>
+        <UButton color="neutral" variant="outline" size="sm"
           v-if="state.configured"
           type="button"
-          class="btn btn-secondary btn-sm"
+          class="justify-center"
           :disabled="refreshing"
           data-testid="ollama-cloud-refresh"
           @click="refreshUsage"
         >
           <Icon name="refresh" size="xs" class="mr-1.5" :class="{ 'animate-spin': refreshing }" />
           {{ t('admin.accounts.ollamaCloud.refreshNow') }}
-        </button>
+        </UButton>
       </div>
 
-      <div v-if="state.configured" class="flex items-center justify-between gap-4 border-t border-gray-100 pt-4 dark:border-dark-700">
+      <div v-if="state.configured" class="flex items-center justify-between gap-4 border-t border-muted pt-4">
         <div>
-          <label class="text-sm font-medium text-gray-900 dark:text-white">
+          <label class="text-sm font-medium text-highlighted">
             {{ t('admin.accounts.ollamaCloud.autoRefresh') }}
           </label>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-muted">
             {{ t('admin.accounts.ollamaCloud.autoRefreshHint') }}
           </p>
         </div>
-        <Toggle
+        <USwitch
           :model-value="state.auto_refresh_enabled"
           :disabled="saving"
           data-testid="ollama-cloud-auto-refresh"
@@ -138,6 +138,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'
@@ -145,7 +147,7 @@ import { useAppStore } from '@/stores/app'
 import { extractApiErrorMessage, extractI18nErrorMessage } from '@/utils/apiError'
 import type { Account, OllamaCloudUsageState, OllamaCloudUsageWindow } from '@/types'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import Toggle from '@/components/common/Toggle.vue'
+import USwitch from '@nuxt/ui/components/Switch.vue'
 import Icon from '@/components/icons/Icon.vue'
 
 const props = defineProps<{ account: Account }>()

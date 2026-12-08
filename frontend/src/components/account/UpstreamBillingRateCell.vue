@@ -3,7 +3,7 @@
     <HelpTooltip class="-ml-1" width-class="w-max max-w-[calc(100vw-2rem)]" data-testid="upstream-billing-details">
       <template #trigger>
         <span
-          class="cursor-help border-b border-dotted border-gray-300 text-sm font-medium dark:border-dark-600"
+          class="cursor-help border-b border-dotted border-accented text-sm font-medium"
           :class="hasEffectiveRate ? 'font-mono text-gray-800 dark:text-gray-200' : statusClass || 'text-gray-400 dark:text-gray-500'"
           data-testid="upstream-billing-rate"
         >
@@ -68,9 +68,9 @@
     <span v-if="hasEffectiveRate && statusLabel" :class="statusClass" class="whitespace-nowrap text-[10px] font-medium">
       {{ statusLabel }}
     </span>
-    <button
+    <UButton color="neutral" variant="ghost"
       type="button"
-      class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded text-blue-600 transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
+      class="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400"
       :disabled="probing"
       :aria-label="t('admin.accounts.upstreamBilling.manualProbe')"
       :title="t('admin.accounts.upstreamBilling.manualProbe')"
@@ -78,12 +78,13 @@
       @click="$emit('probe')"
     >
       <Icon name="refresh" size="xs" :class="{ 'animate-spin': probing }" />
-    </button>
+    </UButton>
   </div>
-  <span v-else class="text-sm text-gray-400 dark:text-dark-500">-</span>
+  <span v-else class="text-sm text-dimmed">-</span>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HelpTooltip from '@/components/common/HelpTooltip.vue'

@@ -3,10 +3,10 @@
     <div class="space-y-4">
       <!-- Actions -->
       <div class="flex items-center justify-end gap-2">
-        <button @click="loadPlans" :disabled="plansLoading" class="btn btn-secondary" :title="t('common.refresh')">
+        <UButton color="neutral" variant="outline" @click="loadPlans" :disabled="plansLoading" class="justify-center" :title="t('common.refresh')">
           <Icon name="refresh" size="md" :class="plansLoading ? 'animate-spin' : ''" />
-        </button>
-        <button @click="openPlanEdit(null)" class="btn btn-primary">{{ t('payment.admin.createPlan') }}</button>
+        </UButton>
+        <UButton @click="openPlanEdit(null)" class="justify-center">{{ t('payment.admin.createPlan') }}</UButton>
       </div>
 
       <!-- Plans Table -->
@@ -17,7 +17,7 @@
         <template #cell-group_id="{ value }">
           <span v-if="isGroupMissing(value)" class="text-sm">
             <span class="text-gray-400">#{{ value }}</span>
-            <span class="ml-1 badge badge-danger">{{ t('payment.admin.groupMissing') }}</span>
+            <UBadge color="error" variant="subtle" class="ml-1">{{ t('payment.admin.groupMissing') }}</UBadge>
           </span>
           <GroupBadge
             v-else-if="getGroup(value)"
@@ -29,7 +29,7 @@
         </template>
         <template #cell-price="{ value, row }">
           <div class="text-sm">
-            <span class="font-medium text-gray-900 dark:text-white">{{ planCurrencySymbol(row.currency) }}{{ (value ?? 0).toFixed(2) }}</span>
+            <span class="font-medium text-highlighted">{{ planCurrencySymbol(row.currency) }}{{ (value ?? 0).toFixed(2) }}</span>
             <span v-if="row.currency" class="ml-1 text-xs text-gray-400">{{ row.currency }}</span>
             <span v-if="row.original_price" class="ml-1 text-xs text-gray-400 line-through">{{ planCurrencySymbol(row.currency) }}{{ row.original_price.toFixed(2) }}</span>
           </div>
@@ -54,14 +54,14 @@
         </template>
         <template #cell-actions="{ row }">
           <div class="flex items-center gap-2">
-            <button @click="openPlanEdit(row)" class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400">
+            <UButton color="neutral" variant="ghost" @click="openPlanEdit(row)" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-blue-600 dark:hover:text-blue-400">
               <Icon name="edit" size="sm" />
               <span class="text-xs">{{ t('common.edit') }}</span>
-            </button>
-            <button @click="confirmDeletePlan(row)" class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400">
+            </UButton>
+            <UButton color="neutral" variant="ghost" @click="confirmDeletePlan(row)" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-red-600 dark:hover:text-red-400">
               <Icon name="trash" size="sm" />
               <span class="text-xs">{{ t('common.delete') }}</span>
-            </button>
+            </UButton>
           </div>
         </template>
       </DataTable>
@@ -75,6 +75,8 @@
 </template>
 
 <script setup lang="ts">
+import UBadge from '@nuxt/ui/components/Badge.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

@@ -20,9 +20,9 @@ async function openCodeStep() {
   const wrapper = mount(TotpSetupModal, { attachTo: document.body })
   await flushPromises()
   await wrapper.get('input[type="password"]').setValue('password')
-  await wrapper.get('.btn-primary').trigger('click')
+  await wrapper.get('button.bg-primary').trigger('click')
   await flushPromises()
-  await wrapper.get('.btn-primary').trigger('click')
+  await wrapper.get('button.bg-primary').trigger('click')
   const inputs = wrapper.findAll('input[maxlength="1"]')
   for (let i = 0; i < inputs.length; i++) await inputs[i].setValue(String(i + 1))
   return wrapper
@@ -48,7 +48,7 @@ describe('TOTP setup input synchronization', () => {
   it('displays retained digits when returning from the QR-code step', async () => {
     const wrapper = await openCodeStep()
     await wrapper.findAll('button').find(button => button.text() === 'common.back')!.trigger('click')
-    await wrapper.get('.btn-primary').trigger('click')
+    await wrapper.get('button.bg-primary').trigger('click')
     expect(wrapper.findAll('input[maxlength="1"]').map(input => (input.element as HTMLInputElement).value)).toEqual(['1', '2', '3', '4', '5', '6'])
     await wrapper.get('form').trigger('submit')
     await flushPromises()

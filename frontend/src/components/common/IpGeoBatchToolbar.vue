@@ -1,23 +1,24 @@
 <template>
   <div
     v-if="uniqueIps.length > 0"
-    class="flex flex-shrink-0 items-center justify-end gap-2 border-b border-gray-200 px-4 py-2 dark:border-dark-700"
+    class="flex flex-shrink-0 items-center justify-end gap-2 border-b border-default px-4 py-2"
   >
-    <span v-if="pendingCount > 0" class="text-xs text-gray-500 dark:text-gray-400">
+    <span v-if="pendingCount > 0" class="text-xs text-muted">
       {{ t('usage.ipGeo.pending', { count: pendingCount }) }}
     </span>
-    <button
+    <UButton color="neutral" variant="ghost"
       type="button"
-      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-primary-600 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400 dark:hover:bg-primary-900/30"
+      class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-primary-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400"
       :disabled="loading || pendingCount === 0"
       @click="run"
     >
       {{ loading ? t('usage.ipGeo.batchFetching') : t('usage.ipGeo.batchFetch') }}
-    </button>
+    </UButton>
   </div>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fetchBatch, getEntry } from '@/utils/ipGeoLookup'

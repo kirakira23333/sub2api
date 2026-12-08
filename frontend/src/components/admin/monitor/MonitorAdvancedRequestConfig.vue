@@ -9,43 +9,43 @@
           :key="i"
           class="flex items-center gap-2"
         >
-          <input
+          <UInput :ui="{ base: 'flex-none font-mono text-xs' }"
             v-model="row.name"
             type="text"
             spellcheck="false"
             :placeholder="t('admin.channelMonitor.advanced.headerNamePlaceholder')"
-            class="input w-52 flex-none font-mono text-xs"
+            class="w-52"
             @blur="commitHeaders"
           />
-          <input
+          <UInput :ui="{ base: 'font-mono text-xs' }"
             v-model="row.value"
             type="text"
             spellcheck="false"
             :placeholder="t('admin.channelMonitor.advanced.headerValuePlaceholder')"
-            class="input flex-1 font-mono text-xs"
+            class="w-full flex-1"
             @blur="commitHeaders"
           />
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
-            class="flex-none rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+            class="flex-none p-1 hover:text-red-600 dark:hover:text-red-400"
             :title="t('common.delete')"
             @click="removeRow(i)"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
-          </button>
+          </UButton>
         </div>
-        <button
+        <UButton color="neutral" variant="outline"
           type="button"
-          class="inline-flex items-center gap-1 rounded border border-dashed border-gray-300 px-2 py-1 text-xs text-gray-500 hover:border-primary-400 hover:text-primary-600 dark:border-dark-600 dark:text-gray-400 dark:hover:border-primary-500 dark:hover:text-primary-400"
+          class="inline-flex items-center gap-1 border-dashed px-2 py-1 text-xs hover:text-primary-600 dark:hover:text-primary-400"
           @click="addRow"
         >
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
           {{ t('admin.channelMonitor.advanced.headerAddRow') }}
-        </button>
+        </UButton>
       </div>
       <p v-if="headersError" class="mt-1 text-xs text-red-500">{{ headersError }}</p>
       <p v-else class="mt-1 text-xs text-gray-400">
@@ -86,11 +86,11 @@
           {{ t('admin.channelMonitor.advanced.bodyJsonFormat') }}
         </button>
       </div>
-      <textarea
+      <UTextarea :ui="{ base: 'font-mono text-xs' }"
         v-model="bodyText"
-        rows="10"
+        :rows="10"
         :placeholder="bodyPlaceholder"
-        class="input font-mono text-xs"
+        class="w-full"
         style="white-space: pre; overflow-wrap: normal; overflow-x: auto;"
         spellcheck="false"
         @blur="commitBody"
@@ -104,6 +104,9 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { APIMode, BodyOverrideMode, Provider } from '@/api/admin/channelMonitor'

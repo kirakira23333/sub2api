@@ -271,7 +271,7 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
     await wrapper.get('form#create-account-form input[type="text"]').setValue('filtered passthrough')
     await wrapper.get('form#create-account-form input[type="password"]').setValue('synthetic-key')
     await wrapper.get('[data-testid="create-openai-passthrough-toggle"]').trigger('click')
-    await wrapper.get('[data-testid="create-openai-passthrough-model-filter"]').setValue(true)
+    await wrapper.get('[data-testid="create-openai-passthrough-model-filter"]').trigger('click')
     wrapper.getComponent(ModelWhitelistSelectorStub).vm.$emit('update:modelValue', ['qwen3.8-max'])
     await wrapper.get('form#create-account-form').trigger('submit.prevent')
     await flushPromises()
@@ -585,7 +585,7 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
       const wrapper = mountModal()
       await selectButtonByText(wrapper, 'OpenAI')
       await selectButtonByText(wrapper, 'API Key')
-      await wrapper.get(enabledSelector).setValue(true)
+      await wrapper.get(enabledSelector).trigger('click')
       await wrapper.get(valueSelector).setValue(80)
       await wrapper.get('form#create-account-form input[type="text"]').setValue('threshold account')
       await wrapper.get('form#create-account-form input[type="password"]').setValue('test-api-key')
@@ -600,7 +600,7 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
       const wrapper = mountModal()
       await selectButtonByText(wrapper, 'OpenAI')
       await selectButtonByText(wrapper, 'API Key')
-      await wrapper.get(enabledSelector).setValue(true)
+      await wrapper.get(enabledSelector).trigger('click')
       await wrapper.get(valueSelector).setValue(80)
 
       await wrapper.setProps({ show: false })
@@ -608,8 +608,8 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
       await selectButtonByText(wrapper, 'OpenAI')
       await selectButtonByText(wrapper, 'API Key')
 
-      expect((wrapper.get(enabledSelector).element as HTMLInputElement).checked).toBe(false)
-      await wrapper.get(enabledSelector).setValue(true)
+      expect(wrapper.get(enabledSelector).attributes('aria-checked')).toBe('false')
+      await wrapper.get(enabledSelector).trigger('click')
       expect((wrapper.get(valueSelector).element as HTMLInputElement).value).toBe('100')
     })
   })
@@ -993,7 +993,7 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
     for (const option of ['mixedScheduling', 'allowOverages']) {
       const label = wrapper.findAll('label').find(label => label.text() === `admin.accounts.${option}`)
       if (!label) throw new Error(`Missing ${option} checkbox`)
-      await label.get('input').setValue(true)
+      await label.get('[role="checkbox"]').trigger('click')
     }
     await wrapper.get('[data-testid="upstream-request-id-header"]').setValue('x-trace-id')
     await wrapper.get('#create-account-form').trigger('submit.prevent')

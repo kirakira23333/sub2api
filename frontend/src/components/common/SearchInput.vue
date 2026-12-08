@@ -1,21 +1,14 @@
 <template>
   <div class="relative w-full">
-    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-      <Icon name="search" size="md" class="text-gray-400" />
-    </div>
-    <input
-      v-model="searchValue"
-      type="text"
-      class="input pl-10"
-      :placeholder="placeholder"
-    />
+    <UIcon name="i-lucide-search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-dimmed" />
+    <input v-model="searchValue" class="input ps-9" :placeholder="placeholder" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import Icon from '@/components/icons/Icon.vue'
+import UIcon from '@nuxt/ui/components/Icon.vue'
 
 const props = withDefaults(defineProps<{
   modelValue: string

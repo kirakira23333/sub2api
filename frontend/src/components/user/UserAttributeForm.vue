@@ -31,23 +31,23 @@
       />
 
       <!-- Date Input -->
-      <input
+      <UInput
         v-else-if="attr.type === 'date'"
         v-model="localValues[attr.id]"
         type="date"
         :required="attr.required"
-        class="input"
-        @input="emitChange"
+        class="w-full"
+        @update:model-value="emitChange"
       />
 
       <!-- Textarea -->
-      <textarea
+      <UTextarea
         v-else-if="attr.type === 'textarea'"
         v-model="localValues[attr.id]"
         :required="attr.required"
         :placeholder="attr.placeholder"
-        rows="3"
-        class="input"
+        :rows="3"
+        class="w-full"
         @input="emitChange"
       />
 
@@ -73,7 +73,7 @@
             @change="toggleMultiSelectOption(attr.id, opt.value)"
             class="h-4 w-4 rounded border-gray-300 text-primary-600"
           />
-          <span class="text-sm text-gray-700 dark:text-gray-300">{{ opt.label }}</span>
+          <span class="text-sm text-default">{{ opt.label }}</span>
         </label>
       </div>
 
@@ -92,6 +92,8 @@
 </template>
 
 <script setup lang="ts">
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { ref, watch, onMounted } from 'vue'
 import { adminAPI } from '@/api/admin'
 import type { UserAttributeDefinition, UserAttributeValuesMap } from '@/types'

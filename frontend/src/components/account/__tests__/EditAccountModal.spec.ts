@@ -370,7 +370,7 @@ describe('EditAccountModal', () => {
     const wrapper = mountModal(account)
 
     expect(wrapper.findComponent(ModelWhitelistSelectorStub).exists()).toBe(false)
-    await wrapper.get('[data-testid="edit-openai-passthrough-model-filter"]').setValue(true)
+    await wrapper.get('[data-testid="edit-openai-passthrough-model-filter"]').trigger('click')
     await wrapper.get('[data-testid="rewrite-to-snapshot"]').trigger('click')
     await wrapper.get('form#edit-account-form').trigger('submit.prevent')
 
@@ -389,7 +389,7 @@ describe('EditAccountModal', () => {
     checkMixedChannelRiskMock.mockReset().mockResolvedValue({ has_risk: false })
     const wrapper = mountModal(account)
 
-    expect(wrapper.get<HTMLInputElement>('[data-testid="edit-openai-passthrough-model-filter"]').element.checked).toBe(true)
+    expect(wrapper.get('[data-testid="edit-openai-passthrough-model-filter"]').attributes('aria-checked')).toBe('true')
     expect(wrapper.findComponent(ModelWhitelistSelectorStub).exists()).toBe(true)
     await wrapper.get('[data-testid="edit-openai-passthrough-toggle"]').trigger('click')
     await wrapper.get('form#edit-account-form').trigger('submit.prevent')

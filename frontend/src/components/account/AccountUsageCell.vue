@@ -11,20 +11,20 @@
       <div v-if="loading && !usageInfo" class="space-y-1.5">
         <!-- OAuth: 3 rows, Setup Token: 1 row -->
         <div class="flex items-center gap-1">
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
         </div>
         <template v-if="account.type === 'oauth'">
           <div class="flex items-center gap-1">
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
           </div>
           <div class="flex items-center gap-1">
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
           </div>
         </template>
       </div>
@@ -95,13 +95,13 @@
         <template v-if="usageInfo" #pre-actions>
           <span
             v-if="usageInfo.source === 'passive'"
-            class="text-[9px] text-gray-400 dark:text-gray-500 italic"
+            class="text-[9px] text-dimmed italic"
           >
             {{ t('admin.accounts.usageWindow.passiveSampled') }}
           </span>
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
-            class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="activeQueryLoading || loading"
             @click="loadActiveUsage"
           >
@@ -120,7 +120,7 @@
               />
             </svg>
             {{ t('admin.accounts.usageWindow.activeQuery') }}
-          </button>
+          </UButton>
         </template>
       </ClaudeResetCreditsCell>
     </template>
@@ -158,7 +158,7 @@
           :show-now-when-idle="true"
           color="emerald"
         />
-        <div v-if="hasOpenAIQuotaObservation" class="text-[10px] text-gray-500 dark:text-gray-400">
+        <div v-if="hasOpenAIQuotaObservation" class="text-[10px] text-muted">
           {{ t('admin.accounts.usageWindow.quotaObservedAt') }}
           <time v-if="usageInfo?.updated_at" :datetime="usageInfo.updated_at">
             {{ formatDateTime(usageInfo.updated_at) }}
@@ -172,9 +172,9 @@
         -->
         <OpenAIQuotaResetCell :account="account" @account-updated="handleQuotaResetAccountUpdated">
           <template #pre-actions>
-            <button
+            <UButton color="neutral" variant="ghost"
               type="button"
-              class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="activeQueryLoading || loading"
               @click="loadActiveUsage"
             >
@@ -193,20 +193,20 @@
                 />
               </svg>
               {{ t('admin.accounts.usageWindow.activeQuery') }}
-            </button>
+            </UButton>
           </template>
         </OpenAIQuotaResetCell>
       </div>
       <div v-else-if="loading" class="space-y-1.5">
         <div class="flex items-center gap-1">
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
         </div>
         <div class="flex items-center gap-1">
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
         </div>
       </div>
       <div v-else>
@@ -222,7 +222,7 @@
 
     <!-- Antigravity OAuth accounts: fetch usage from API -->
     <template v-else-if="account.platform === 'antigravity' && account.type === 'oauth'">
-      <div v-if="todayStats" class="mb-1 text-[10px] text-gray-500 dark:text-gray-400">
+      <div v-if="todayStats" class="mb-1 text-[10px] text-muted">
         {{ formatKeyRequests }} req · {{ formatKeyTokens }} ·
         <span :title="t('usage.accountBilled')">A ${{ formatKeyCost }}</span>
         <span v-if="todayStats.user_cost != null" :title="t('usage.userBilled')"> · U ${{ formatKeyUserCost }}</span>
@@ -283,7 +283,7 @@
           </a>
           <button
             type="button"
-            class="text-[10px] text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            class="text-[10px] text-muted hover:text-gray-700 dark:hover:text-gray-200"
             :title="t('admin.accounts.copyLink')"
             @click="copyValidationURL"
           >
@@ -309,9 +309,9 @@
       <!-- Loading state -->
       <div v-else-if="loading" class="space-y-1.5">
         <div class="flex items-center gap-1">
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
         </div>
       </div>
 
@@ -332,7 +332,7 @@
           :color="bar.color"
         />
 
-        <div v-if="aiCreditsDisplay" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+        <div v-if="aiCreditsDisplay" class="mt-1 text-[10px] text-muted">
           💳 {{ t('admin.accounts.aiCreditsBalance') }}: {{ aiCreditsDisplay }}
         </div>
       </div>
@@ -379,11 +379,11 @@
           color="amber"
         />
 
-        <div v-if="aiCreditsDisplay" class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+        <div v-if="aiCreditsDisplay" class="mt-1 text-[10px] text-muted">
           💳 {{ t('admin.accounts.aiCreditsBalance') }}: {{ aiCreditsDisplay }}
         </div>
       </div>
-      <div v-else-if="aiCreditsDisplay" class="text-[10px] text-gray-500 dark:text-gray-400">
+      <div v-else-if="aiCreditsDisplay" class="text-[10px] text-muted">
         💳 {{ t('admin.accounts.aiCreditsBalance') }}: {{ aiCreditsDisplay }}
       </div>
       <div v-else class="text-xs text-gray-400">-</div>
@@ -394,9 +394,9 @@
         the cache TTL. Shown in every state, including errors, where a retry matters most.
       -->
       <div v-if="!loading" class="mt-1">
-        <button
+        <UButton color="neutral" variant="ghost"
           type="button"
-          class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
           data-testid="antigravity-active-query"
           :disabled="activeQueryLoading"
           @click="loadActiveUsage"
@@ -416,7 +416,7 @@
             />
           </svg>
           {{ t('admin.accounts.usageWindow.activeQuery') }}
-        </button>
+        </UButton>
       </div>
     </template>
 
@@ -424,9 +424,9 @@
     <template v-else-if="account.platform === 'grok' && account.type === 'oauth'">
       <div v-if="loading" class="space-y-1.5">
         <div class="flex items-center gap-1">
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
         </div>
       </div>
       <div v-else-if="error" class="text-xs text-red-500">
@@ -454,7 +454,7 @@
             :show-now-when-idle="true"
             color="emerald"
           />
-          <div v-else-if="grokQuotaUnknown" class="text-[10px] text-gray-500 dark:text-gray-400">
+          <div v-else-if="grokQuotaUnknown" class="text-[10px] text-muted">
             {{ grokQuotaUnknownLabel }}
           </div>
         </template>
@@ -479,7 +479,7 @@
           />
           <div
             v-if="grokPrepaidMoneyLine"
-            class="flex flex-wrap items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400"
+            class="flex flex-wrap items-center gap-1 text-[10px] text-muted"
           >
             <span
               v-if="grokPrepaidMoneyLine.showPrepaid"
@@ -496,7 +496,7 @@
               {{ grokPrepaidMoneyLine.used }}/{{ grokPrepaidMoneyLine.limit }}
             </span>
           </div>
-          <div v-if="grokQuotaUnknown" class="text-[10px] text-gray-500 dark:text-gray-400">
+          <div v-if="grokQuotaUnknown" class="text-[10px] text-muted">
             {{ grokQuotaUnknownLabel }}
           </div>
         </template>
@@ -571,7 +571,7 @@
           class="group relative cursor-help"
         >
           <svg
-            class="h-3.5 w-3.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+            class="h-3.5 w-3.5 text-dimmed hover:text-gray-600 dark:hover:text-gray-300"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -605,7 +605,7 @@
           v-if="showGeminiTodayStats && todayStats"
           class="mb-0.5 flex items-center"
         >
-          <div class="flex items-center gap-1.5 text-[9px] text-gray-500 dark:text-gray-400">
+          <div class="flex items-center gap-1.5 text-[9px] text-muted">
             <span class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">
               {{ formatKeyRequests }} req
             </span>
@@ -628,9 +628,9 @@
           v-else-if="showGeminiTodayStats && todayStatsLoading"
           class="mb-0.5 flex items-center gap-1"
         >
-          <div class="h-3 w-10 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-8 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-          <div class="h-3 w-12 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+          <USkeleton class="h-3 w-10 rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-8 rounded dark:bg-gray-700"></USkeleton>
+          <USkeleton class="h-3 w-12 rounded dark:bg-gray-700"></USkeleton>
         </div>
         <!-- Vertex 设置了配额上限：显示配额进度条 -->
         <template v-if="isGeminiVertex">
@@ -657,9 +657,9 @@
         </template>
         <div v-if="loading && !usageInfo" class="space-y-1">
           <div class="flex items-center gap-1">
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-1.5 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-3 w-[32px] animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-1.5 w-8 rounded-full dark:bg-gray-700"></USkeleton>
+            <USkeleton class="h-3 w-[32px] rounded dark:bg-gray-700"></USkeleton>
           </div>
         </div>
         <div v-else-if="error" class="text-xs text-red-500">
@@ -676,7 +676,7 @@
             :window-stats="bar.windowStats"
             :color="bar.color"
           />
-          <p class="mt-1 text-[9px] leading-tight text-gray-400 dark:text-gray-500 italic">
+          <p class="mt-1 text-[9px] leading-tight text-dimmed italic">
             * {{ t('admin.accounts.gemini.quotaPolicy.simulatedNote') || 'Simulated quota' }}
           </p>
         </div>
@@ -719,7 +719,7 @@
         v-if="todayStats"
         class="mb-0.5 flex items-center"
       >
-        <div class="flex items-center gap-1.5 text-[9px] text-gray-500 dark:text-gray-400">
+        <div class="flex items-center gap-1.5 text-[9px] text-muted">
           <span class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">
             {{ formatKeyRequests }} req
           </span>
@@ -743,9 +743,9 @@
         v-else-if="todayStatsLoading"
         class="mb-0.5 flex items-center gap-1"
       >
-        <div class="h-3 w-10 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-        <div class="h-3 w-8 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-        <div class="h-3 w-12 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+        <USkeleton class="h-3 w-10 rounded dark:bg-gray-700"></USkeleton>
+        <USkeleton class="h-3 w-8 rounded dark:bg-gray-700"></USkeleton>
+        <USkeleton class="h-3 w-12 rounded dark:bg-gray-700"></USkeleton>
       </div>
 
       <!-- API Key accounts with quota limits: show progress bars -->
@@ -780,6 +780,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import USkeleton from '@nuxt/ui/components/Skeleton.vue'
 import { ref, computed, onMounted, onBeforeUnmount, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'

@@ -8,13 +8,13 @@
     <div class="space-y-4">
       <!-- Header -->
       <div class="flex items-center justify-between">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-muted">
           {{ t('admin.tlsFingerprintProfiles.description') }}
         </p>
-        <button @click="showCreateModal = true" class="btn btn-primary btn-sm">
+        <UButton size="sm" @click="showCreateModal = true" class="justify-center">
           <Icon name="plus" size="sm" class="mr-1" />
           {{ t('admin.tlsFingerprintProfiles.createProfile') }}
-        </button>
+        </UButton>
       </div>
 
       <!-- Profiles Table -->
@@ -23,45 +23,45 @@
       </div>
 
       <div v-else-if="profiles.length === 0" class="py-8 text-center">
-        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 dark:bg-dark-700">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-elevated">
           <Icon name="shield" size="lg" class="text-gray-400" />
         </div>
-        <h4 class="mb-1 text-sm font-medium text-gray-900 dark:text-white">
+        <h4 class="mb-1 text-sm font-medium text-highlighted">
           {{ t('admin.tlsFingerprintProfiles.noProfiles') }}
         </h4>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-muted">
           {{ t('admin.tlsFingerprintProfiles.createFirstProfile') }}
         </p>
       </div>
 
       <div v-else class="max-h-96 overflow-auto rounded-lg border border-gray-200 dark:border-dark-600">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-dark-700">
+        <table class="min-w-full divide-y divide-default">
           <thead class="sticky top-0 bg-gray-50 dark:bg-dark-700">
             <tr>
-              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-muted">
                 {{ t('admin.tlsFingerprintProfiles.columns.name') }}
               </th>
-              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-muted">
                 {{ t('admin.tlsFingerprintProfiles.columns.description') }}
               </th>
-              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-muted">
                 {{ t('admin.tlsFingerprintProfiles.columns.grease') }}
               </th>
-              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-muted">
                 {{ t('admin.tlsFingerprintProfiles.columns.alpn') }}
               </th>
-              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+              <th class="px-3 py-2 text-left text-xs font-medium uppercase text-muted">
                 {{ t('admin.tlsFingerprintProfiles.columns.actions') }}
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 bg-white dark:divide-dark-700 dark:bg-dark-800">
+          <tbody class="divide-y divide-default bg-default">
             <tr v-for="profile in profiles" :key="profile.id" class="hover:bg-gray-50 dark:hover:bg-dark-700">
               <td class="px-3 py-2">
-                <div class="font-medium text-gray-900 dark:text-white text-sm">{{ profile.name }}</div>
+                <div class="font-medium text-highlighted text-sm">{{ profile.name }}</div>
               </td>
               <td class="px-3 py-2">
-                <div v-if="profile.description" class="text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
+                <div v-if="profile.description" class="text-sm text-muted max-w-xs truncate">
                   {{ profile.description }}
                 </div>
                 <div v-else class="text-xs text-gray-400 dark:text-gray-600">—</div>
@@ -75,13 +75,13 @@
               </td>
               <td class="px-3 py-2">
                 <div v-if="profile.alpn_protocols?.length" class="flex flex-wrap gap-1">
-                  <span
+                  <UBadge variant="subtle"
                     v-for="proto in profile.alpn_protocols.slice(0, 3)"
                     :key="proto"
-                    class="badge badge-primary text-xs"
+                    class="text-xs"
                   >
                     {{ proto }}
-                  </span>
+                  </UBadge>
                   <span v-if="profile.alpn_protocols.length > 3" class="text-xs text-gray-500">
                     +{{ profile.alpn_protocols.length - 3 }}
                   </span>
@@ -114,9 +114,9 @@
 
     <template #footer>
       <div class="flex justify-end">
-        <button @click="$emit('close')" class="btn btn-secondary">
+        <UButton color="neutral" variant="outline" @click="$emit('close')" class="justify-center">
           {{ t('common.close') }}
-        </button>
+        </UButton>
       </div>
     </template>
 
@@ -132,18 +132,18 @@
         <!-- Paste YAML -->
         <div>
           <label class="input-label">{{ t('admin.tlsFingerprintProfiles.form.pasteYaml') }}</label>
-          <textarea
+          <UTextarea :ui="{ base: 'font-mono text-xs' }"
             v-model="yamlInput"
-            rows="4"
-            class="input font-mono text-xs"
+            :rows="4"
+            class="w-full"
             :placeholder="t('admin.tlsFingerprintProfiles.form.pasteYamlPlaceholder')"
             @paste="handleYamlPaste"
           />
           <div class="mt-1 flex items-center gap-2">
-            <button type="button" @click="parseYamlInput" class="btn btn-secondary btn-sm">
+            <UButton color="neutral" variant="outline" size="sm" type="button" @click="parseYamlInput" class="justify-center">
               {{ t('admin.tlsFingerprintProfiles.form.parseYaml') }}
-            </button>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            </UButton>
+            <p class="text-xs text-muted">
               {{ t('admin.tlsFingerprintProfiles.form.pasteYamlHint') }}
               <a href="https://tls.sub2api.org" target="_blank" rel="noopener noreferrer" class="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 underline">{{ t('admin.tlsFingerprintProfiles.form.openCollector') }}</a>
             </p>
@@ -156,20 +156,20 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="input-label">{{ t('admin.tlsFingerprintProfiles.form.name') }}</label>
-            <input
+            <UInput
               v-model="form.name"
               type="text"
               required
-              class="input"
+              class="w-full"
               :placeholder="t('admin.tlsFingerprintProfiles.form.namePlaceholder')"
             />
           </div>
           <div>
             <label class="input-label">{{ t('admin.tlsFingerprintProfiles.form.description') }}</label>
-            <input
-              v-model="form.description"
+            <UInput
+              v-model.nullable="form.description"
               type="text"
-              class="input"
+              class="w-full"
               :placeholder="t('admin.tlsFingerprintProfiles.form.descriptionPlaceholder')"
             />
           </div>
@@ -177,26 +177,12 @@
 
         <!-- GREASE Toggle -->
         <div class="flex items-center gap-3">
-          <button
-            type="button"
-            @click="form.enable_grease = !form.enable_grease"
-            :class="[
-              'relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              form.enable_grease ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                form.enable_grease ? 'translate-x-4' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="form.enable_grease" />
           <div>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-default">
               {{ t('admin.tlsFingerprintProfiles.form.enableGrease') }}
             </span>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-muted">
               {{ t('admin.tlsFingerprintProfiles.form.enableGreaseHint') }}
             </p>
           </div>
@@ -206,10 +192,10 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.cipherSuites') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.cipher_suites"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'0x1301, 0x1302, 0xc02c'"
             />
             <p class="input-hint text-xs">{{ t('admin.tlsFingerprintProfiles.form.cipherSuitesHint') }}</p>
@@ -217,10 +203,10 @@
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.curves') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.curves"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'29, 23, 24'"
             />
             <p class="input-hint text-xs">{{ t('admin.tlsFingerprintProfiles.form.curvesHint') }}</p>
@@ -228,60 +214,60 @@
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.signatureAlgorithms') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.signature_algorithms"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'0x0403, 0x0804, 0x0401'"
             />
           </div>
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.supportedVersions') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.supported_versions"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'0x0304, 0x0303'"
             />
           </div>
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.keyShareGroups') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.key_share_groups"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'29, 23'"
             />
           </div>
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.extensions') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.extensions"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'0x0000, 0x0005, 0x000a'"
             />
           </div>
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.pointFormats') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.point_formats"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'0'"
             />
           </div>
 
           <div>
             <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.pskModes') }}</label>
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-xs' }"
               v-model="fieldInputs.psk_modes"
-              rows="2"
-              class="input font-mono text-xs"
+              :rows="2"
+              class="w-full"
               :placeholder="'1'"
             />
           </div>
@@ -290,10 +276,10 @@
         <!-- ALPN Protocols - full width -->
         <div>
           <label class="input-label text-xs">{{ t('admin.tlsFingerprintProfiles.form.alpnProtocols') }}</label>
-          <textarea
+          <UTextarea :ui="{ base: 'font-mono text-xs' }"
             v-model="fieldInputs.alpn_protocols"
-            rows="2"
-            class="input font-mono text-xs"
+            :rows="2"
+            class="w-full"
             :placeholder="'h2, http/1.1'"
           />
         </div>
@@ -301,13 +287,13 @@
 
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button @click="closeFormModal" type="button" class="btn btn-secondary">
+          <UButton color="neutral" variant="outline" @click="closeFormModal" type="button" class="justify-center">
             {{ t('common.cancel') }}
-          </button>
-          <button @click="handleSubmit" :disabled="submitting" class="btn btn-primary">
+          </UButton>
+          <UButton @click="handleSubmit" :disabled="submitting" class="justify-center">
             <Icon v-if="submitting" name="refresh" size="sm" class="mr-1 animate-spin" />
             {{ showEditModal ? t('common.update') : t('common.create') }}
-          </button>
+          </UButton>
         </div>
       </template>
     </BaseDialog>
@@ -327,6 +313,11 @@
 </template>
 
 <script setup lang="ts">
+import USwitch from '@nuxt/ui/components/Switch.vue'
+import UBadge from '@nuxt/ui/components/Badge.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { ref, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

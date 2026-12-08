@@ -9,15 +9,15 @@
   >
     <form id="bulk-subscription-action-form" class="space-y-4" novalidate @submit.prevent="submit">
       <div>
-        <p class="mb-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+        <p class="mb-2 text-sm font-medium text-highlighted">
           {{ t('admin.subscriptions.bulk.confirmTargets', { count: targets.length }) }}
         </p>
         <ul class="max-h-48 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 dark:divide-dark-700 dark:border-dark-600">
           <li v-for="subscription in targets" :key="subscription.id" class="px-3 py-2 text-sm">
-            <div class="break-all text-gray-900 dark:text-gray-100">
+            <div class="break-all text-highlighted">
               {{ subscription.email || `#${subscription.id}` }}
             </div>
-            <div class="break-words text-xs text-gray-500 dark:text-gray-400">
+            <div class="break-words text-xs text-muted">
               {{ subscription.group || t('admin.subscriptions.bulk.groupFallback', { id: subscription.groupId }) }}
               <span v-if="subscription.email" class="ml-2">#{{ subscription.id }}</span>
             </div>
@@ -30,40 +30,40 @@
           <label for="bulk-subscription-days" class="input-label">
             {{ t('admin.subscriptions.form.adjustDays') }}
           </label>
-          <input
+          <UInput
             id="bulk-subscription-days"
             v-model.number="days"
             type="number"
             min="-36500"
             max="36500"
             step="1"
-            class="input"
+            class="w-full"
             :disabled="parametersLocked"
             :placeholder="t('admin.subscriptions.adjustDaysPlaceholder')"
             aria-describedby="bulk-subscription-days-hint"
           />
-          <p id="bulk-subscription-days-hint" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p id="bulk-subscription-days-hint" class="mt-1 text-xs text-muted">
             {{ t('admin.subscriptions.bulk.extendHint') }}
           </p>
         </div>
 
         <template v-else-if="currentAction === 'reset_quota'">
-          <legend class="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <legend class="text-sm font-medium text-default">
             {{ t('admin.subscriptions.bulk.resetWindows') }}
           </legend>
           <div class="flex flex-wrap gap-5">
-            <label v-for="window in quotaWindows" :key="window" class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-              <input
-                v-model="windows[window]"
+            <label v-for="window in quotaWindows" :key="window" class="flex items-center gap-2 text-sm text-default">
+              <UCheckbox
+                as="span"
+                :model-value="!!(windows[window])"
+                @update:model-value="windows[window] = $event === true"
                 :name="window"
-                type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                 :disabled="parametersLocked"
               />
               {{ t(`admin.subscriptions.${window}`) }}
             </label>
           </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-muted">
             {{ t('admin.subscriptions.bulk.resetHint') }}
           </p>
         </template>
@@ -83,7 +83,7 @@
       </div>
 
       <div v-if="result" aria-live="polite" class="space-y-3">
-        <p class="rounded-lg bg-gray-50 p-3 text-sm font-medium text-gray-900 dark:bg-dark-700 dark:text-gray-100">
+        <p class="rounded-lg bg-gray-50 p-3 text-sm font-medium text-highlighted dark:bg-dark-700">
           {{ t('admin.subscriptions.bulk.result', { success: result.success_count, failed: result.failed_count }) }}
         </p>
         <ul v-if="failedResults.length" class="max-h-48 space-y-2 overflow-y-auto">
@@ -97,24 +97,27 @@
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button type="button" class="btn btn-secondary" :disabled="!canClose" @click="handleClose">
+        <UButton color="neutral" variant="outline" type="button" class="justify-center" :disabled="!canClose" @click="handleClose">
           {{ result ? t('common.close') : t('common.cancel') }}
-        </button>
-        <button
+        </UButton>
+        <UButton
           v-if="!result"
           type="submit"
           form="bulk-subscription-action-form"
-          :class="['btn', currentAction === 'revoke' ? 'btn-danger' : 'btn-primary']"
+          :color="currentAction === 'revoke' ? 'error' : 'primary'"
           :disabled="submitting || (!pendingOperation && !!validationError)"
         >
           {{ submitting ? t('common.processing') : pendingOperation ? t('admin.subscriptions.bulk.retry') : t('admin.subscriptions.bulk.confirm') }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'

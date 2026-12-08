@@ -33,7 +33,7 @@ Manages global UI state including sidebar, loading indicators, and toast notific
 
 - `sidebarCollapsed: boolean` - Sidebar collapsed state
 - `loading: boolean` - Global loading state
-- `toasts: Toast[]` - Active toast notifications
+- `toasts` - Active toast notifications
 
 **Computed:**
 
@@ -181,7 +181,7 @@ async function handleLogout() {
 All stores are fully typed with TypeScript. Import types from `@/types`:
 
 ```typescript
-import type { User, Toast, ToastType } from '@/types'
+import type { User, ToastType } from '@/types'
 ```
 
 ## Testing

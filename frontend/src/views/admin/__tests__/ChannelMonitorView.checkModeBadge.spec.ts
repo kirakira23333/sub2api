@@ -106,7 +106,7 @@ function mountView() {
         ConfirmDialog: true,
         EmptyState: true,
         HelpTooltip: true,
-        Toggle: true,
+        USwitch: true,
         MonitorFormDialog: true,
         MonitorTemplateManagerDialog: true,
         MonitorRunResultDialog: true,

@@ -8,26 +8,26 @@
               <Icon
                 name="search"
                 size="md"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500"
+                class="pointer-events-none absolute z-1 left-3 top-1/2 -translate-y-1/2 text-dimmed"
               />
-              <input
+              <UInput :ui="{ base: 'pl-10' }"
                 v-model="searchQuery"
                 type="text"
                 :placeholder="t('availableChannels.searchPlaceholder')"
-                class="input pl-10"
+                class="w-full"
               />
             </div>
           </div>
 
           <div class="flex w-full flex-shrink-0 flex-wrap items-center justify-end gap-3 lg:w-auto">
-            <button
+            <UButton color="neutral" variant="outline"
               @click="loadChannels"
               :disabled="loading"
-              class="btn btn-secondary"
+              class="justify-center"
               :title="t('common.refresh', 'Refresh')"
             >
               <Icon name="refresh" size="md" :class="loading ? 'animate-spin' : ''" />
-            </button>
+            </UButton>
           </div>
         </div>
       </template>
@@ -49,6 +49,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

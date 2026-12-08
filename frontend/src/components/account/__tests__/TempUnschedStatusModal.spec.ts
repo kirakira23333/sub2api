@@ -34,9 +34,9 @@ describe('temporary unschedulable status requests', () => {
     mocks.getTempUnschedulableStatus.mockResolvedValueOnce(active('old-error')).mockReturnValueOnce(current.promise)
     const w = await open(); await flushPromises()
     await w.setProps({ account: { id: 2 } as Account })
-    expect(w.get('button.btn-primary').attributes('disabled')).toBeDefined()
+    expect(w.get('button.bg-primary').attributes('disabled')).toBeDefined()
     current.resolve(active('current-error')); await flushPromises()
-    expect(w.get('button.btn-primary').attributes('disabled')).toBeUndefined()
+    expect(w.get('button.bg-primary').attributes('disabled')).toBeUndefined()
   })
   it('ignores old errors without dismissing the current loading state', async () => {
     const old = deferred(); const current = deferred()

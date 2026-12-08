@@ -2,19 +2,19 @@
   <div
     ref="containerRef"
     data-test="excluded-accounts-section"
-    class="space-y-4 rounded-lg border border-gray-100 p-4 dark:border-dark-700"
+    class="space-y-4 rounded-lg border border-muted p-4"
   >
     <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
       <div>
-        <h3 class="text-base font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-base font-semibold text-highlighted">
           {{ t('admin.riskControl.excludedAccounts.title') }}
         </h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-sm text-muted">
           {{ t('admin.riskControl.excludedAccounts.hint') }}
         </p>
       </div>
       <span
-        class="inline-flex w-fit rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-dark-700 dark:text-gray-300"
+        class="inline-flex w-fit rounded-md bg-elevated px-2.5 py-1 text-xs font-medium text-toned"
       >
         {{ summaryLabel }}
       </span>
@@ -25,21 +25,21 @@
         <Icon
           name="search"
           size="sm"
-          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+          class="pointer-events-none absolute z-1 left-3 top-1/2 -translate-y-1/2 text-gray-400"
         />
-        <input
+        <UInput :ui="{ base: 'pl-9' }"
           v-model="searchQuery"
           data-test="excluded-account-search"
           type="search"
           autocomplete="off"
-          class="input w-full pl-9"
+          class="w-full"
           :disabled="scopeEmpty"
           :placeholder="
             scopeEmpty
               ? t('admin.riskControl.excludedAccounts.selectGroupFirst')
               : t('admin.riskControl.excludedAccounts.searchPlaceholder')
           "
-          @input="scheduleSearch"
+          @update:model-value="scheduleSearch"
           @focus="handleFocus"
         />
 
@@ -48,7 +48,7 @@
           data-test="excluded-account-dropdown"
           class="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-dark-500 dark:bg-dark-700"
         >
-          <div v-if="searching" class="px-3 py-3 text-sm text-gray-500 dark:text-gray-400">
+          <div v-if="searching" class="px-3 py-3 text-sm text-muted">
             {{ t('common.loading') }}
           </div>
           <template v-else-if="searchResults.length > 0">
@@ -63,12 +63,12 @@
             >
               <div class="flex min-w-0 items-center gap-2">
                 <span class="shrink-0 font-mono text-xs text-gray-400">#{{ item.id }}</span>
-                <span class="min-w-0 truncate font-medium text-gray-900 dark:text-white">
+                <span class="min-w-0 truncate font-medium text-highlighted">
                   {{ item.name }}
                 </span>
                 <span
                   v-if="item.platform"
-                  class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-dark-800 dark:text-gray-300"
+                  class="shrink-0 rounded bg-elevated px-1.5 py-0.5 text-xs text-toned"
                 >
                   {{ item.platform }}
                 </span>
@@ -95,13 +95,13 @@
               </span>
             </button>
           </template>
-          <div v-else class="px-3 py-3 text-sm text-gray-500 dark:text-gray-400">
+          <div v-else class="px-3 py-3 text-sm text-muted">
             {{ t('admin.riskControl.excludedAccounts.noSearchResults') }}
           </div>
         </div>
       </div>
 
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-muted">
         {{
           allGroups
             ? t('admin.riskControl.excludedAccounts.scopeAllHint')
@@ -112,7 +112,7 @@
 
     <div v-if="modelValue.length > 0" class="space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
+        <span class="text-xs font-medium text-toned">
           {{ t('admin.riskControl.excludedAccounts.selectedCount', { count: modelValue.length }) }}
         </span>
         <button
@@ -130,7 +130,7 @@
           v-for="account in modelValue"
           :key="account.id"
           :data-test="`excluded-account-chip-${account.id}`"
-          class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-800 dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
+          class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 bg-muted px-2.5 py-1.5 text-xs text-highlighted dark:border-dark-600"
         >
           <span class="shrink-0 font-mono text-gray-400">#{{ account.id }}</span>
           <span class="max-w-[200px] truncate font-medium">{{ account.name }}</span>
@@ -146,15 +146,15 @@
           >
             {{ formatAccountType(account.type) }}
           </span>
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
             :data-test="`excluded-account-remove-${account.id}`"
-            class="ml-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-dark-600 dark:hover:text-white"
+            class="ml-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center"
             :title="t('common.delete')"
             @click="removeAccount(account.id)"
           >
             <Icon name="x" size="xs" />
-          </button>
+          </UButton>
         </span>
       </div>
     </div>
@@ -162,6 +162,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'

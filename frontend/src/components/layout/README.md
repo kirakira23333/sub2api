@@ -176,14 +176,7 @@ Make sure these stores are properly initialized in your app.
 
 ## Styling
 
-All components use TailwindCSS utility classes. Make sure your `tailwind.config.js` includes the component paths:
-
-```js
-module.exports = {
-  content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}']
-  // ...
-}
-```
+Layout components use Nuxt UI and Tailwind CSS 4. The shared theme and source paths are defined in `src/style.css`.
 
 ---
 

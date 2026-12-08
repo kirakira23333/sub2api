@@ -2,7 +2,7 @@
   <AppLayout>
     <div class="mx-auto max-w-2xl space-y-6">
       <!-- Current Balance Card -->
-      <div class="card overflow-hidden">
+      <UCard :ui="{ body: 'contents' }" class="overflow-hidden">
         <div class="bg-gradient-to-br from-primary-500 to-primary-600 px-6 py-8 text-center">
           <div
             class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm"
@@ -17,10 +17,10 @@
             {{ t('redeem.concurrency') }}: {{ user?.concurrency || 0 }} {{ t('redeem.requests') }}
           </p>
         </div>
-      </div>
+      </UCard>
 
       <!-- Redeem Form -->
-      <div class="card">
+      <UCard :ui="{ body: 'contents' }">
         <div class="p-6">
           <form @submit.prevent="handleRedeem" class="space-y-5">
             <div>
@@ -28,17 +28,17 @@
                 {{ t('redeem.redeemCodeLabel') }}
               </label>
               <div class="relative mt-1">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                  <Icon name="gift" size="md" class="text-gray-400 dark:text-dark-500" />
+                <div class="pointer-events-none absolute z-1 inset-y-0 left-0 flex items-center pl-4">
+                  <Icon name="gift" size="md" class="text-dimmed" />
                 </div>
-                <input
+                <UInput :ui="{ base: 'py-3 pl-12 text-lg' }"
                   id="code"
                   v-model="redeemCode"
                   type="text"
                   required
                   :placeholder="t('redeem.redeemCodePlaceholder')"
                   :disabled="submitting"
-                  class="input py-3 pl-12 text-lg"
+                  class="w-full"
                 />
               </div>
               <p class="input-hint">
@@ -46,10 +46,10 @@
               </p>
             </div>
 
-            <button
+            <UButton
               type="submit"
               :disabled="!redeemCode || submitting"
-              class="btn btn-primary w-full py-3"
+              class="w-full py-3 justify-center"
             >
               <svg
                 v-if="submitting"
@@ -73,16 +73,16 @@
               </svg>
               <Icon v-else name="checkCircle" size="md" class="mr-2" />
               {{ submitting ? t('redeem.redeeming') : t('redeem.redeemButton') }}
-            </button>
+            </UButton>
           </form>
         </div>
-      </div>
+      </UCard>
 
       <!-- Success Message -->
       <transition name="fade">
-        <div
+        <UCard :ui="{ body: 'contents' }"
           v-if="redeemResult"
-          class="card border-emerald-200 bg-emerald-50 dark:border-emerald-800/50 dark:bg-emerald-900/20"
+          class="border-emerald-200 bg-emerald-50 dark:border-emerald-800/50 dark:bg-emerald-900/20"
         >
           <div class="p-6">
             <div class="flex items-start gap-4">
@@ -129,14 +129,14 @@
               </div>
             </div>
           </div>
-        </div>
+        </UCard>
       </transition>
 
       <!-- Error Message -->
       <transition name="fade">
-        <div
+        <UCard :ui="{ body: 'contents' }"
           v-if="errorMessage"
-          class="card border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-900/20"
+          class="border-red-200 bg-red-50 dark:border-red-800/50 dark:bg-red-900/20"
         >
           <div class="p-6">
             <div class="flex items-start gap-4">
@@ -159,12 +159,12 @@
               </div>
             </div>
           </div>
-        </div>
+        </UCard>
       </transition>
 
       <!-- Information Card -->
-      <div
-        class="card border-primary-200 bg-primary-50 dark:border-primary-800/50 dark:bg-primary-900/20"
+      <UCard :ui="{ body: 'contents' }"
+        class="border-primary-200 bg-primary-50 dark:border-primary-800/50 dark:bg-primary-900/20"
       >
         <div class="p-6">
           <div class="flex items-start gap-4">
@@ -196,12 +196,12 @@
             </div>
           </div>
         </div>
-      </div>
+      </UCard>
 
       <!-- Recent Activity -->
-      <div class="card">
-        <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <UCard :ui="{ body: 'contents' }">
+        <div class="border-b border-muted px-6 py-4">
+          <h2 class="text-lg font-semibold text-highlighted">
             {{ t('redeem.recentActivity') }}
           </h2>
         </div>
@@ -230,7 +230,7 @@
             <div
               v-for="item in history"
               :key="item.id"
-              class="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-dark-800"
+              class="flex items-center justify-between rounded-xl bg-muted p-4"
             >
               <div class="flex items-center gap-4">
                 <div
@@ -278,10 +278,10 @@
                   />
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-highlighted">
                     {{ getHistoryItemTitle(item) }}
                   </p>
-                  <p class="text-xs text-gray-500 dark:text-dark-400">
+                  <p class="text-xs text-muted">
                     {{ formatDateTime(item.used_at) }}
                   </p>
                 </div>
@@ -305,17 +305,17 @@
                 </p>
                 <p
                   v-if="!isAdminAdjustment(item.type)"
-                  class="font-mono text-xs text-gray-400 dark:text-dark-500"
+                  class="font-mono text-xs text-dimmed"
                 >
                   {{ item.code.slice(0, 8) }}...
                 </p>
-                <p v-else class="text-xs text-gray-400 dark:text-dark-500">
+                <p v-else class="text-xs text-dimmed">
                   {{ t('redeem.adminAdjustment') }}
                 </p>
                 <!-- Display notes for admin adjustments -->
                 <p
                   v-if="item.notes"
-                  class="mt-1 text-xs text-gray-500 dark:text-dark-400 italic max-w-[200px] truncate"
+                  class="mt-1 text-xs text-muted italic max-w-[200px] truncate"
                   :title="item.notes"
                 >
                   {{ item.notes }}
@@ -327,11 +327,11 @@
           <!-- Empty State -->
           <div v-else class="empty-state py-8">
             <div
-              class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 dark:bg-dark-800"
+              class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-elevated"
             >
-              <Icon name="clock" size="xl" class="text-gray-400 dark:text-dark-500" />
+              <Icon name="clock" size="xl" class="text-dimmed" />
             </div>
-            <p class="text-sm text-gray-500 dark:text-dark-400">
+            <p class="text-sm text-muted">
               {{ t('redeem.historyWillAppear') }}
             </p>
           </div>
@@ -348,24 +348,27 @@
                 <option v-for="size in [20, 50, 100]" :key="size" :value="size">{{ size }}</option>
               </select>
             </label>
-            <button
-              class="btn btn-secondary"
+            <UButton color="neutral" variant="outline"
+              class="justify-center"
               :disabled="loadingHistory || submitting || historyPage <= 1"
               @click="fetchHistory(historyPage - 1)"
-            >{{ t('pagination.previous') }}</button>
-            <button
-              class="btn btn-secondary"
+            >{{ t('pagination.previous') }}</UButton>
+            <UButton color="neutral" variant="outline"
+              class="justify-center"
               :disabled="loadingHistory || submitting || historyPage * historyPageSize >= historyTotal"
               @click="fetchHistory(historyPage + 1)"
-            >{{ t('pagination.next') }}</button>
+            >{{ t('pagination.next') }}</UButton>
           </div>
         </div>
-      </div>
+      </UCard>
     </div>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

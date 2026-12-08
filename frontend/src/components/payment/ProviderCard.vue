@@ -22,9 +22,9 @@
             :class="provider.enabled && enabled ? 'text-green-600 dark:text-green-400' : 'text-gray-400'"
           />
         </div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{{ provider.name }}</span>
-        <span class="text-xs text-gray-400 dark:text-gray-500">{{ keyLabel }}</span>
-        <span v-if="provider.payment_mode" class="text-xs text-gray-400 dark:text-gray-500">· {{ modeLabel }}</span>
+        <span class="text-sm font-medium text-highlighted">{{ provider.name }}</span>
+        <span class="text-xs text-dimmed">{{ keyLabel }}</span>
+        <span v-if="provider.payment_mode" class="text-xs text-dimmed">· {{ modeLabel }}</span>
         <span v-if="enabled && availableTypes.length" class="text-xs text-gray-300 dark:text-gray-600">|</span>
         <div v-if="enabled" class="flex items-center gap-1">
           <button
@@ -48,14 +48,14 @@
         <ToggleSwitch :label="t('admin.settings.payment.refundEnabled')" :checked="provider.refund_enabled" @toggle="emit('toggleField', 'refund_enabled')" />
         <ToggleSwitch v-if="provider.refund_enabled" :label="t('admin.settings.payment.allowUserRefund')" :checked="provider.allow_user_refund" @toggle="emit('toggleField', 'allow_user_refund')" />
         <div class="flex items-center gap-2 border-l border-gray-200 pl-3 dark:border-dark-600">
-          <button type="button" @click="emit('edit')" class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400">
+          <UButton color="neutral" variant="ghost" type="button" @click="emit('edit')" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-blue-600 dark:hover:text-blue-400">
             <Icon name="edit" size="sm" />
             <span class="text-xs">{{ t('common.edit') }}</span>
-          </button>
-          <button type="button" @click="emit('delete')" class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400">
+          </UButton>
+          <UButton color="neutral" variant="ghost" type="button" @click="emit('delete')" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-red-600 dark:hover:text-red-400">
             <Icon name="trash" size="sm" />
             <span class="text-xs">{{ t('common.delete') }}</span>
-          </button>
+          </UButton>
         </div>
       </div>
     </div>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'

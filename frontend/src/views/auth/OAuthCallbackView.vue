@@ -1,21 +1,21 @@
 <template>
-  <div class="min-h-screen bg-gray-50 px-4 py-10 dark:bg-dark-900">
+  <div class="min-h-screen bg-muted px-4 py-10">
     <div class="mx-auto max-w-2xl">
-      <div v-if="isProcessing" class="card p-6 text-center">
+      <UCard :ui="{ body: 'contents' }" v-if="isProcessing" class="p-6 text-center">
         <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"></div>
-        <h1 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
+        <h1 class="mt-4 text-lg font-semibold text-highlighted">
           {{ t('auth.oauth.callbackTitle') }}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-toned">
           {{ t('auth.oauth.callbackHint') }}
         </p>
-      </div>
+      </UCard>
 
-      <div v-else-if="needsRegistrationCompletion" class="card p-6">
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <UCard v-else-if="needsRegistrationCompletion">
+        <h1 class="text-lg font-semibold text-highlighted">
           {{ t('auth.oidc.callbackTitle', { providerName }) }}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-toned">
           {{ registrationHint }}
         </p>
 
@@ -32,10 +32,10 @@
           </div>
           <div>
             <label class="input-label">{{ t('auth.passwordLabel') }}</label>
-            <input
+            <UInput
               v-model="password"
               type="password"
-              class="input w-full"
+              class="w-full"
               :placeholder="t('auth.createPasswordPlaceholder')"
               :disabled="isSubmitting"
               autocomplete="new-password"
@@ -44,10 +44,10 @@
           </div>
           <div>
             <label class="input-label">{{ t('auth.confirmPassword') }}</label>
-            <input
+            <UInput
               v-model="confirmPassword"
               type="password"
-              class="input w-full"
+              class="w-full"
               :placeholder="t('auth.confirmPasswordPlaceholder')"
               :disabled="isSubmitting"
               autocomplete="new-password"
@@ -56,10 +56,10 @@
           </div>
           <div v-if="invitationRequired">
             <label class="input-label">{{ t('auth.invitationCodeLabel') }}</label>
-            <input
+            <UInput
               v-model="invitationCode"
               type="text"
-              class="input w-full"
+              class="w-full"
               :placeholder="t('auth.invitationCodePlaceholder')"
               :disabled="isSubmitting"
               @keyup.enter="handleSubmitRegistration"
@@ -68,34 +68,34 @@
           <p v-if="registrationError" class="text-sm text-red-600 dark:text-red-400">
             {{ registrationError }}
           </p>
-          <button
-            class="btn btn-primary w-full"
+          <UButton
+            class="w-full justify-center"
             type="button"
             :disabled="isSubmitting || !canSubmitRegistration"
             @click="handleSubmitRegistration"
           >
             {{ isSubmitting ? t('common.processing') : t('auth.oidc.completeRegistration') }}
-          </button>
+          </UButton>
         </div>
-      </div>
+      </UCard>
 
-      <div v-else-if="invalidCallback" class="card p-6 text-center">
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <UCard :ui="{ body: 'contents' }" v-else-if="invalidCallback" class="p-6 text-center">
+        <h1 class="text-lg font-semibold text-highlighted">
           {{ t('auth.oauth.invalidCallbackTitle') }}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-toned">
           {{ t('auth.oauth.invalidCallbackHint') }}
         </p>
-        <button class="btn btn-primary mt-6" type="button" @click="router.replace('/login')">
+        <UButton class="mt-6 justify-center" type="button" @click="router.replace('/login')">
           {{ t('auth.backToLogin') }}
-        </button>
-      </div>
+        </UButton>
+      </UCard>
 
-      <div v-else class="card p-6">
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <UCard v-else>
+        <h1 class="text-lg font-semibold text-highlighted">
           {{ t('auth.oauth.callbackTitle') }}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-toned">
           {{ t('auth.oauth.callbackHint') }}
         </p>
 
@@ -104,9 +104,9 @@
             <label class="input-label">{{ t('auth.oauth.code') }}</label>
             <div class="flex gap-2">
               <input class="input flex-1 font-mono text-sm" :value="code" readonly />
-              <button class="btn btn-secondary" type="button" :disabled="!code" @click="copy(code)">
+              <UButton color="neutral" variant="outline" class="justify-center" type="button" :disabled="!code" @click="copy(code)">
                 {{ t('common.copy') }}
-              </button>
+              </UButton>
             </div>
           </div>
 
@@ -114,14 +114,14 @@
             <label class="input-label">{{ t('auth.oauth.state') }}</label>
             <div class="flex gap-2">
               <input class="input flex-1 font-mono text-sm" :value="state" readonly />
-              <button
-                class="btn btn-secondary"
+              <UButton color="neutral" variant="outline"
+                class="justify-center"
                 type="button"
                 :disabled="!state"
                 @click="copy(state)"
               >
                 {{ t('common.copy') }}
-              </button>
+              </UButton>
             </div>
           </div>
 
@@ -129,23 +129,26 @@
             <label class="input-label">{{ t('auth.oauth.fullUrl') }}</label>
             <div class="flex gap-2">
               <input class="input flex-1 font-mono text-xs" :value="fullUrl" readonly />
-              <button
-                class="btn btn-secondary"
+              <UButton color="neutral" variant="outline"
+                class="justify-center"
                 type="button"
                 :disabled="!fullUrl"
                 @click="copy(fullUrl)"
               >
                 {{ t('common.copy') }}
-              </button>
+              </UButton>
             </div>
           </div>
         </div>
-      </div>
+      </UCard>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'

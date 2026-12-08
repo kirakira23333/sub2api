@@ -2,15 +2,15 @@
   <BaseDialog :show="show" :title="t('admin.users.replaceGroupTitle')" width="narrow" @close="$emit('close')">
     <div v-if="oldGroup" class="space-y-4">
       <!-- 提示信息 -->
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+      <p class="text-sm text-toned">
         {{ t('admin.users.replaceGroupHint', { old: oldGroup.name }) }}
       </p>
 
       <!-- 当前分组 -->
-      <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-dark-600 dark:bg-dark-800">
+      <div class="rounded-lg border border-gray-200 bg-muted p-3 dark:border-dark-600">
         <div class="flex items-center gap-2">
           <Icon name="shield" size="sm" class="text-purple-500" />
-          <span class="font-medium text-gray-900 dark:text-white">{{ oldGroup.name }}</span>
+          <span class="font-medium text-highlighted">{{ oldGroup.name }}</span>
           <Icon name="arrowRight" size="sm" class="ml-auto text-gray-400" />
           <span v-if="selectedGroupId" class="font-medium text-primary-600 dark:text-primary-400">
             {{ availableGroups.find(g => g.id === selectedGroupId)?.name }}
@@ -44,7 +44,7 @@
             <div v-if="selectedGroupId === group.id" class="h-2 w-2 rounded-full bg-white"></div>
           </div>
           <div class="flex-1">
-            <span class="font-medium text-gray-900 dark:text-white">{{ group.name }}</span>
+            <span class="font-medium text-highlighted">{{ group.name }}</span>
             <span class="ml-2 text-xs text-gray-400">{{ group.platform }}</span>
           </div>
         </label>
@@ -58,24 +58,25 @@
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button @click="$emit('close')" class="btn btn-secondary px-5">{{ t('common.cancel') }}</button>
-        <button
+        <UButton color="neutral" variant="outline" @click="$emit('close')" class="px-5 justify-center">{{ t('common.cancel') }}</UButton>
+        <UButton
           @click="handleReplace"
           :disabled="!selectedGroupId || submitting"
-          class="btn btn-primary px-6"
+          class="px-6 justify-center"
         >
           <svg v-if="submitting" class="-ml-1 mr-2 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
           {{ submitting ? t('common.saving') : t('admin.users.replaceGroupConfirm') }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

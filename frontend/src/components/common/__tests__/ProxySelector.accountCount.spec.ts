@@ -35,15 +35,15 @@ async function openSelector(locale: 'zh' | 'en', accountCounts: Array<number | u
   } as Proxy))
   const wrapper = mount(ProxySelector, {
     props: { modelValue: null, proxies },
-    global: { plugins: [i18n], stubs: { Icon: true } }
+    global: { plugins: [i18n], stubs: { Teleport: true } }
   })
-  await wrapper.get('.select-trigger').trigger('click')
+  await wrapper.get('button[aria-expanded]').trigger('click')
   return wrapper
 }
 
 function proxyRows(wrapper: VueWrapper) {
   // First option is "no proxy".
-  return wrapper.findAll('.select-option').slice(1)
+  return wrapper.findAll('[data-slot="content"] button:not([aria-label])').slice(1)
 }
 
 describe('ProxySelector account counts', () => {
@@ -55,12 +55,9 @@ describe('ProxySelector account counts', () => {
     expect(rows[1].get('[data-test="proxy-account-count"]').text()).toBe('7 个账号')
     expect(rows[1].get('[data-test="proxy-account-count"]').attributes('title')).toBe('当前绑定此代理的账号数')
 
-    // The badge sits on the right: after the name/address block, before the test button.
-    const children = Array.from(rows[1].element.children)
-    const badgeIndex = children.findIndex((el: Element) => el.getAttribute('data-test') === 'proxy-account-count')
-    const testButtonIndex = children.findIndex((el: Element) => el.classList.contains('test-btn'))
-    expect(badgeIndex).toBeGreaterThan(0)
-    expect(testButtonIndex).toBe(badgeIndex + 1)
+    const badge = rows[1].get('[data-test="proxy-account-count"]').element
+    expect(rows[1].element.lastElementChild).toBe(badge)
+    expect(rows[1].element.nextElementSibling?.matches('button[aria-label]')).toBe(true)
   })
 
   it('pluralizes the count in English', async () => {

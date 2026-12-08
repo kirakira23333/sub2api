@@ -22,7 +22,7 @@
             <dd><UBadge color="neutral" variant="subtle" size="sm">{{ group.available_count }} / {{ group.account_count }}</UBadge></dd>
           </div>
         </dl>
-        <p v-if="group.unknown_balance_count" class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ t('sharedPool.partial', { count: group.unknown_balance_count }) }}</p>
+        <p v-if="group.unknown_balance_count" class="mt-2 text-xs text-muted">{{ t('sharedPool.partial', { count: group.unknown_balance_count }) }}</p>
       </div>
     </div>
   </UCard>

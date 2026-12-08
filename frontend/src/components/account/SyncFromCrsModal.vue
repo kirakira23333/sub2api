@@ -13,11 +13,11 @@
       class="space-y-4"
       @submit.prevent="handlePreview"
     >
-      <div class="text-sm text-gray-600 dark:text-dark-300">
+      <div class="text-sm text-toned">
         {{ t('admin.accounts.syncFromCrsDesc') }}
       </div>
       <div
-        class="rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-dark-700/60 dark:text-dark-400"
+        class="rounded-lg bg-gray-50 p-3 text-xs text-muted dark:bg-dark-700/60"
       >
         {{ t('admin.accounts.crsUpdateBehaviorNote') }}
       </div>
@@ -30,11 +30,11 @@
       <div class="grid grid-cols-1 gap-4">
         <div>
           <label for="crs-base-url" class="input-label">{{ t('admin.accounts.crsBaseUrl') }}</label>
-          <input
+          <UInput
             id="crs-base-url"
             v-model="form.base_url"
             type="text"
-            class="input"
+            class="w-full"
             required
             :placeholder="t('admin.accounts.crsBaseUrlPlaceholder')"
           />
@@ -43,26 +43,26 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label for="crs-username" class="input-label">{{ t('admin.accounts.crsUsername') }}</label>
-            <input id="crs-username" v-model="form.username" type="text" class="input" required autocomplete="username" />
+            <UInput id="crs-username" v-model="form.username" type="text" class="w-full" required autocomplete="username" />
           </div>
           <div>
             <label for="crs-password" class="input-label">{{ t('admin.accounts.crsPassword') }}</label>
-            <input
+            <UInput
               id="crs-password"
               v-model="form.password"
               type="password"
-              class="input"
+              class="w-full"
               required
               autocomplete="current-password"
             />
           </div>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-dark-300">
-          <input
-            v-model="form.sync_proxies"
-            type="checkbox"
-            class="rounded border-gray-300 dark:border-dark-600"
+        <label class="flex items-center gap-2 text-sm text-default">
+          <UCheckbox
+            as="span"
+            :model-value="!!(form.sync_proxies)"
+            @update:model-value="form.sync_proxies = $event === true"
           />
           {{ t('admin.accounts.syncProxies') }}
         </label>
@@ -76,11 +76,11 @@
         v-if="previewResult.existing_accounts.length"
         class="rounded-lg bg-gray-50 p-3 dark:bg-dark-700/60"
       >
-        <div class="mb-2 text-sm font-medium text-gray-700 dark:text-dark-300">
+        <div class="mb-2 text-sm font-medium text-default">
           {{ t('admin.accounts.crsExistingAccounts') }}
           <span class="ml-1 text-xs text-gray-400">({{ previewResult.existing_accounts.length }})</span>
         </div>
-        <div class="max-h-32 overflow-auto text-xs text-gray-500 dark:text-dark-400">
+        <div class="max-h-32 overflow-auto text-xs text-muted">
           <div
             v-for="acc in previewResult.existing_accounts"
             :key="acc.crs_account_id"
@@ -97,7 +97,7 @@
       <!-- New accounts (selectable) -->
       <div v-if="previewResult.new_accounts.length">
         <div class="mb-2 flex items-center justify-between">
-          <div class="text-sm font-medium text-gray-900 dark:text-white">
+          <div class="text-sm font-medium text-highlighted">
             {{ t('admin.accounts.crsNewAccounts') }}
             <span class="ml-1 text-xs text-gray-400">({{ previewResult.new_accounts.length }})</span>
           </div>
@@ -109,7 +109,7 @@
             >{{ t('admin.accounts.crsSelectAll') }}</button>
             <button
               type="button"
-              class="text-xs text-gray-500 hover:text-gray-600 dark:text-gray-400"
+              class="text-xs text-muted hover:text-gray-600"
               @click="selectNone"
             >{{ t('admin.accounts.crsSelectNone') }}</button>
           </div>
@@ -125,13 +125,13 @@
             <input
               type="checkbox"
               :checked="selectedIds.has(acc.crs_account_id)"
-              class="rounded border-gray-300 dark:border-dark-600"
+              class="rounded border-accented"
               @change="toggleSelect(acc.crs_account_id)"
             />
             <span
               class="inline-block rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400"
             >{{ acc.platform }} / {{ acc.type }}</span>
-            <span class="truncate text-sm text-gray-700 dark:text-dark-300">{{ acc.name }}</span>
+            <span class="truncate text-sm text-default">{{ acc.name }}</span>
           </label>
         </div>
         <div class="mt-1 text-xs text-gray-400">
@@ -140,7 +140,7 @@
       </div>
 
       <!-- Sync options summary -->
-      <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-dark-400">
+      <div class="flex items-center gap-2 text-xs text-muted">
         <span>{{ t('admin.accounts.syncProxies') }}:</span>
         <span :class="form.sync_proxies ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-dark-500'">
           {{ form.sync_proxies ? t('common.yes') : t('common.no') }}
@@ -150,7 +150,7 @@
       <!-- No new accounts -->
       <div
         v-if="!previewResult.new_accounts.length"
-        class="rounded-lg bg-gray-50 p-4 text-center text-sm text-gray-500 dark:bg-dark-700/60 dark:text-dark-400"
+        class="rounded-lg bg-gray-50 p-4 text-center text-sm text-muted dark:bg-dark-700/60"
       >
         {{ t('admin.accounts.crsNoNewAccounts') }}
         <span v-if="previewResult.existing_accounts.length">
@@ -162,12 +162,12 @@
     <!-- Step 3: Result -->
     <div v-else-if="currentStep === 'result' && result" class="space-y-4">
       <div
-        class="space-y-2 rounded-xl border border-gray-200 p-4 dark:border-dark-700"
+        class="space-y-2 rounded-xl border border-default p-4"
       >
-        <div class="text-sm font-medium text-gray-900 dark:text-white">
+        <div class="text-sm font-medium text-highlighted">
           {{ t('admin.accounts.syncResult') }}
         </div>
-        <div class="text-sm text-gray-700 dark:text-dark-300">
+        <div class="text-sm text-default">
           {{ t('admin.accounts.syncResultSummary', result) }}
         </div>
 
@@ -176,7 +176,7 @@
             {{ t('admin.accounts.syncErrors') }}
           </div>
           <div
-            class="mt-2 max-h-48 overflow-auto rounded-lg bg-gray-50 p-3 font-mono text-xs dark:bg-dark-800"
+            class="mt-2 max-h-48 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs"
           >
             <div v-for="(item, idx) in errorItems" :key="idx" class="whitespace-pre-wrap">
               {{ item.kind }} {{ item.crs_account_id }} — {{ item.action
@@ -191,49 +191,49 @@
       <div class="flex justify-end gap-3">
         <!-- Step 1: Input -->
         <template v-if="currentStep === 'input'">
-          <button
-            class="btn btn-secondary"
+          <UButton color="neutral" variant="outline"
+            class="justify-center"
             type="button"
             :disabled="previewing"
             @click="handleClose"
           >
             {{ t('common.cancel') }}
-          </button>
-          <button
-            class="btn btn-primary"
+          </UButton>
+          <UButton
+            class="justify-center"
             type="submit"
             form="sync-from-crs-form"
             :disabled="previewing"
           >
             {{ previewing ? t('admin.accounts.crsPreviewing') : t('admin.accounts.crsPreview') }}
-          </button>
+          </UButton>
         </template>
 
         <!-- Step 2: Preview -->
         <template v-else-if="currentStep === 'preview'">
-          <button
-            class="btn btn-secondary"
+          <UButton color="neutral" variant="outline"
+            class="justify-center"
             type="button"
             :disabled="syncing"
             @click="handleBack"
           >
             {{ t('admin.accounts.crsBack') }}
-          </button>
-          <button
-            class="btn btn-primary"
+          </UButton>
+          <UButton
+            class="justify-center"
             type="button"
             :disabled="syncing || hasNewButNoneSelected"
             @click="handleSync"
           >
             {{ syncing ? t('admin.accounts.syncing') : t('admin.accounts.syncNow') }}
-          </button>
+          </UButton>
         </template>
 
         <!-- Step 3: Result -->
         <template v-else-if="currentStep === 'result'">
-          <button class="btn btn-secondary" type="button" @click="handleClose">
+          <UButton color="neutral" variant="outline" class="justify-center" type="button" @click="handleClose">
             {{ t('common.close') }}
-          </button>
+          </UButton>
         </template>
       </div>
     </template>
@@ -241,6 +241,9 @@
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'

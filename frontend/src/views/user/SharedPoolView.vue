@@ -2,20 +2,20 @@
   <AppLayout>
     <div class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-gray-500 dark:text-gray-400">{{ t('sharedPool.balanceHint') }}</p>
-        <button class="btn btn-secondary" :disabled="loading" @click="load">{{ t('common.refresh') }}</button>
+        <p class="text-sm text-muted">{{ t('sharedPool.balanceHint') }}</p>
+        <UButton color="neutral" variant="outline" class="justify-center" :disabled="loading" @click="load">{{ t('common.refresh') }}</UButton>
       </div>
       <div v-if="loading" class="flex justify-center py-12"><LoadingSpinner /></div>
       <p v-else-if="failed" role="alert">{{ t('sharedPool.loadFailed') }}</p>
-      <p v-else-if="!groups.length" class="card p-6 text-gray-500 dark:text-gray-400">{{ t('sharedPool.empty') }}</p>
-      <section v-for="group in groups" v-else :key="group.id" class="card overflow-hidden" :aria-labelledby="`pool-${group.id}`">
-        <div class="border-b border-gray-100 p-5 dark:border-dark-700">
-          <h2 :id="`pool-${group.id}`" class="text-lg font-semibold text-gray-900 dark:text-white">{{ group.name }}</h2>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <p v-else-if="!groups.length" class="card p-6 text-muted">{{ t('sharedPool.empty') }}</p>
+      <UCard as="section" :ui="{ body: 'contents' }" v-for="group in groups" v-else :key="group.id" class="overflow-hidden" :aria-labelledby="`pool-${group.id}`">
+        <div class="border-b border-muted p-5">
+          <h2 :id="`pool-${group.id}`" class="text-lg font-semibold text-highlighted">{{ group.name }}</h2>
+          <p class="mt-1 text-sm text-muted">
             {{ t('sharedPool.availableAccounts') }}：{{ group.available_count }} / {{ group.account_count }}
             · {{ t('sharedPool.balance') }}：{{ group.balance === null ? t('sharedPool.unknown') : formatCurrency(group.balance) }}
           </p>
-          <p v-if="group.unknown_balance_count" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ t('sharedPool.partial', { count: group.unknown_balance_count }) }}</p>
+          <p v-if="group.unknown_balance_count" class="mt-1 text-xs text-muted">{{ t('sharedPool.partial', { count: group.unknown_balance_count }) }}</p>
         </div>
         <DataTable :data="group.accounts || []" :columns="columns">
           <template #cell-balance="{ value }">{{ value === null ? t('sharedPool.unknown') : formatCurrency(value) }}</template>
@@ -23,12 +23,14 @@
             <span class="badge" :class="value ? 'badge-success' : 'badge-gray'">{{ t(value ? 'sharedPool.available' : 'sharedPool.unavailable') }}</span>
           </template>
         </DataTable>
-      </section>
+      </UCard>
     </div>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

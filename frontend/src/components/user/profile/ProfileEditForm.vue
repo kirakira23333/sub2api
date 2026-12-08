@@ -2,16 +2,16 @@
   <div :class="props.embedded ? 'space-y-4' : 'card'">
     <div
       v-if="!props.embedded"
-      class="border-b border-gray-100 px-6 py-4 dark:border-dark-700"
+      class="border-b border-muted px-6 py-4"
     >
-      <h2 class="text-lg font-medium text-gray-900 dark:text-white">
+      <h2 class="text-lg font-medium text-highlighted">
         {{ t('profile.editProfile') }}
       </h2>
     </div>
     <div :class="props.embedded ? '' : 'px-6 py-6'">
       <form @submit.prevent="handleUpdateProfile" class="space-y-4">
         <div v-if="props.embedded">
-          <p class="text-sm font-semibold text-gray-900 dark:text-white">
+          <p class="text-sm font-semibold text-highlighted">
             {{ t('profile.editProfile') }}
           </p>
         </div>
@@ -19,19 +19,19 @@
           <label for="username" class="input-label">
             {{ t('profile.username') }}
           </label>
-          <input
+          <UInput
             id="username"
             v-model="username"
             type="text"
-            class="input"
+            class="w-full"
             :placeholder="t('profile.enterUsername')"
           />
         </div>
 
         <div class="flex justify-end pt-4">
-          <button type="submit" :disabled="loading" class="btn btn-primary">
+          <UButton type="submit" :disabled="loading" class="justify-center">
             {{ loading ? t('profile.updating') : t('profile.updateProfile') }}
-          </button>
+          </UButton>
         </div>
       </form>
     </div>
@@ -39,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

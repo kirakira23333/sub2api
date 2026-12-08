@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { RouterView, useRouter, useRoute } from 'vue-router'
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import Toast from '@/components/common/Toast.vue'
+import UApp from '@nuxt/ui/components/App.vue'
+import { en, zh_cn } from '@nuxt/ui/locale'
+import { useI18n } from 'vue-i18n'
 import NavigationProgress from '@/components/common/NavigationProgress.vue'
 import AdminComplianceDialog from '@/components/admin/AdminComplianceDialog.vue'
 import { resolveRouteDocumentTitle } from '@/router/title'
@@ -12,6 +14,7 @@ import { updateFavicon } from '@/utils/branding'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 
+const { locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const appStore = useAppStore()
@@ -162,9 +165,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <NavigationProgress />
-  <RouterView />
-  <Toast />
-  <AnnouncementPopup />
-  <AdminComplianceDialog />
+  <UApp :locale="locale === 'zh' ? zh_cn : en" :toaster="{ position: 'top-right', ui: { viewport: 'z-[9999]' } }">
+    <NavigationProgress />
+    <RouterView />
+    <AnnouncementPopup />
+    <AdminComplianceDialog />
+  </UApp>
 </template>

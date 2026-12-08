@@ -1,5 +1,5 @@
 <template>
-  <div class="stat-card">
+  <UCard :ui="{ body: 'flex items-start gap-4 p-5 sm:p-5' }">
     <div :class="['stat-icon', iconClass]">
       <component v-if="icon" :is="icon" class="h-6 w-6" aria-hidden="true" />
     </div>
@@ -18,10 +18,11 @@
         </span>
       </div>
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed } from 'vue'
 import type { Component } from 'vue'
 import Icon from '@/components/icons/Icon.vue'

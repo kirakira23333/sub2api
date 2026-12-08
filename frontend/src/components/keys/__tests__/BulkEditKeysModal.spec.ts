@@ -50,7 +50,7 @@ describe('BulkEditKeysModal', () => {
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).not.toHaveBeenCalled()
 
-    await wrapper.get('[data-test="enable-status"]').setValue(true)
+    await wrapper.get('[data-test="enable-status"]').trigger('click')
     await wrapper.get('[data-test="status-input"]').setValue('inactive')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -61,7 +61,7 @@ describe('BulkEditKeysModal', () => {
 
   it('preserves other fields when changing one window limit, including zero', async () => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-rate_limit_1d"]').setValue(true)
+    await wrapper.get('[data-test="enable-rate_limit_1d"]').trigger('click')
     await wrapper.get('[data-test="rate_limit_1d-input"]').setValue('0')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -70,7 +70,7 @@ describe('BulkEditKeysModal', () => {
 
   it.each(['', '-1', 'not-a-number'])('rejects an invalid selected quota: %s', async (value) => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-quota"]').setValue(true)
+    await wrapper.get('[data-test="enable-quota"]').trigger('click')
     await wrapper.get('[data-test="quota-input"]').setValue(value)
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).not.toHaveBeenCalled()
@@ -79,7 +79,7 @@ describe('BulkEditKeysModal', () => {
 
   it('requires an available group when changing group', async () => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-group"]').setValue(true)
+    await wrapper.get('[data-test="enable-group"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).not.toHaveBeenCalled()
     await wrapper.get('[data-test="group-input"]').setValue('7')
@@ -89,20 +89,20 @@ describe('BulkEditKeysModal', () => {
 
   it('clears only an explicitly selected IP list and expiration', async () => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-ip_whitelist"]').setValue(true)
-    await wrapper.get('[data-test="enable-expiration"]').setValue(true)
+    await wrapper.get('[data-test="enable-ip_whitelist"]').trigger('click')
+    await wrapper.get('[data-test="enable-expiration"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).not.toHaveBeenCalled()
-    await wrapper.get('[data-test="never-expires"]').setValue(true)
+    await wrapper.get('[data-test="never-expires"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).toHaveBeenCalledWith([1, 2], { ip_whitelist: [], expires_at: '' })
   })
 
   it('normalizes IP lines and converts the chosen local date to ISO', async () => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-ip_blacklist"]').setValue(true)
+    await wrapper.get('[data-test="enable-ip_blacklist"]').trigger('click')
     await wrapper.get('[data-test="ip_blacklist-input"]').setValue(' 192.0.2.1 \n\n 198.51.100.0/24\n')
-    await wrapper.get('[data-test="enable-expiration"]').setValue(true)
+    await wrapper.get('[data-test="enable-expiration"]').trigger('click')
     await wrapper.get('[data-test="expiration-input"]').setValue('2030-01-02T03:04')
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).toHaveBeenCalledWith([1, 2], {
@@ -117,7 +117,7 @@ describe('BulkEditKeysModal', () => {
       failures: [{ id: 2, error: { status: 403, message: 'Group access denied' } }]
     }).mockResolvedValueOnce({ succeededIds: [2], failures: [] })
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-quota"]').setValue(true)
+    await wrapper.get('[data-test="enable-quota"]').trigger('click')
     await wrapper.get('[data-test="quota-input"]').setValue('25.50')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -138,7 +138,7 @@ describe('BulkEditKeysModal', () => {
     let finish!: (result: { succeededIds: number[]; failures: [] }) => void
     bulkUpdate.mockReturnValue(new Promise((resolve) => { finish = resolve }))
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-status"]').setValue(true)
+    await wrapper.get('[data-test="enable-status"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await wrapper.get('form').trigger('submit')
     wrapper.findComponent({ name: 'BaseDialog' }).vm.$emit('close')
@@ -151,13 +151,13 @@ describe('BulkEditKeysModal', () => {
 
   it('resets all field choices when reopened for a new selection', async () => {
     const wrapper = mountModal()
-    await wrapper.get('[data-test="enable-quota"]').setValue(true)
+    await wrapper.get('[data-test="enable-quota"]').trigger('click')
     await wrapper.get('[data-test="quota-input"]').setValue('12')
     await wrapper.setProps({ show: false })
     await wrapper.setProps({ show: true, selectedKeys: [{ id: 3, name: 'Third' }] })
     expect(wrapper.get('[data-test="submit"]').attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-test="quota-input"]').exists()).toBe(false)
-    await wrapper.get('[data-test="enable-status"]').setValue(true)
+    await wrapper.get('[data-test="enable-status"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     expect(bulkUpdate).toHaveBeenCalledWith([3], { status: 'active' })
   })

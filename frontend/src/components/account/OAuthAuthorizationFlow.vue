@@ -141,8 +141,8 @@
 
         <!-- Refresh Token Input (OpenAI / Antigravity / Mobile RT) -->
         <div v-if="inputMethod === 'refresh_token' || inputMethod === 'mobile_refresh_token'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t(getOAuthKey('refreshTokenDesc')) }}
@@ -151,7 +151,7 @@
             <!-- Refresh Token Input -->
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="key" size="sm" class="text-blue-500" />
                 Refresh Token
@@ -162,12 +162,12 @@
                   {{ t('admin.accounts.oauth.keysCount', { count: parsedRefreshTokenCount }) }}
                 </span>
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="refreshTokenInput"
-                rows="3"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="3"
+                class="w-full"
                 :placeholder="t(getOAuthKey('refreshTokenPlaceholder'))"
-              ></textarea>
+              ></UTextarea>
               <p
                 v-if="parsedRefreshTokenCount > 1"
                 class="mt-1 text-xs text-blue-600 dark:text-blue-400"
@@ -187,9 +187,9 @@
             </div>
 
             <!-- Validate Button -->
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !refreshTokenInput.trim()"
               @click="handleValidateRefreshToken"
             >
@@ -219,14 +219,14 @@
                   ? t(getOAuthKey('validating'))
                   : t(getOAuthKey('validateAndCreate'))
               }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- SSO Cookie Input (Grok Web -> Grok Build) -->
         <div v-if="inputMethod === 'sso_cookie'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t(getOAuthKey('ssoCookieDesc')) }}
@@ -234,7 +234,7 @@
 
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="key" size="sm" class="text-blue-500" />
                 {{ t(getOAuthKey('ssoCookieLabel')) }}
@@ -245,13 +245,13 @@
                   {{ t('admin.accounts.oauth.keysCount', { count: parsedSSOCount }) }}
                 </span>
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="ssoCookieInput"
-                rows="5"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="5"
+                class="w-full"
                 :placeholder="t(getOAuthKey('ssoCookiePlaceholder'))"
                 spellcheck="false"
-              ></textarea>
+              ></UTextarea>
               <p class="mt-1 text-xs text-blue-600 dark:text-blue-400">
                 {{ t(getOAuthKey('ssoCookieHint')) }}
               </p>
@@ -266,9 +266,9 @@
               </p>
             </div>
 
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !ssoCookieInput.trim()"
               @click="handleImportSSO"
             >
@@ -294,21 +294,21 @@
               </svg>
               <Icon v-else name="sparkles" size="sm" class="mr-2" />
               {{ loading ? t(getOAuthKey('convertingSSO')) : t(getOAuthKey('convertSSOAndCreate')) }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- Grok email + password → ephemeral SSO → Build OAuth (password never stored) -->
         <div v-if="inputMethod === 'email_password'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t(getOAuthKey('emailPasswordDesc')) }}
             </p>
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="user" size="sm" class="text-blue-500" />
                 {{ t(getOAuthKey('emailPasswordInputLabel')) }}
@@ -319,14 +319,14 @@
                   {{ t('admin.accounts.oauth.keysCount', { count: parsedEmailPasswordCount }) }}
                 </span>
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="emailPasswordInput"
-                rows="4"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="4"
+                class="w-full"
                 :placeholder="t(getOAuthKey('emailPasswordPlaceholder'))"
                 spellcheck="false"
                 autocomplete="off"
-              ></textarea>
+              ></UTextarea>
               <p class="mt-1 text-xs text-blue-600 dark:text-blue-400">
                 {{ t(getOAuthKey('emailPasswordHint')) }}
               </p>
@@ -339,9 +339,9 @@
                 {{ error }}
               </p>
             </div>
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !emailPasswordInput.trim()"
               @click="handleAuthorizePassword"
             >
@@ -367,14 +367,14 @@
               </svg>
               <Icon v-else name="sparkles" size="sm" class="mr-2" />
               {{ loading ? t(getOAuthKey('validating')) : t(getOAuthKey('validateAndCreate')) }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- Codex auth.json / session credential batch import -->
         <div v-if="inputMethod === 'codex_session' || inputMethod === 'agent_identity'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t(isAgentIdentityInput ? 'admin.accounts.oauth.openai.agentIdentityDesc' : 'admin.accounts.oauth.openai.codexSessionDesc') }}
@@ -382,7 +382,7 @@
 
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="key" size="sm" class="text-blue-500" />
                 {{ t(isAgentIdentityInput ? 'admin.accounts.oauth.openai.agentIdentityInputLabel' : 'admin.accounts.oauth.openai.codexSessionInputLabel') }}
@@ -393,13 +393,13 @@
                   {{ t('admin.accounts.oauth.keysCount', { count: parsedCodexSessionCount }) }}
                 </span>
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="codexSessionInput"
-                rows="8"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="8"
+                class="w-full"
                 :placeholder="t(isAgentIdentityInput ? 'admin.accounts.oauth.openai.agentIdentityPlaceholder' : 'admin.accounts.oauth.openai.codexSessionPlaceholder')"
                 spellcheck="false"
-              ></textarea>
+              ></UTextarea>
               <p class="mt-1 text-xs text-blue-600 dark:text-blue-400">
                 {{ t(isAgentIdentityInput ? 'admin.accounts.oauth.openai.agentIdentityHint' : 'admin.accounts.oauth.openai.codexSessionHint') }}
               </p>
@@ -414,9 +414,9 @@
               </p>
             </div>
 
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !codexSessionInput.trim()"
               @click="handleImportCodexSession"
             >
@@ -446,14 +446,14 @@
                   ? t('admin.accounts.oauth.openai.validating')
                   : t('admin.accounts.oauth.openai.codexSessionImportAndCreate')
               }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- Codex Personal Access Token -->
         <div v-if="inputMethod === 'codex_pat'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t('admin.accounts.oauth.openai.codexPatDesc') }}
@@ -461,18 +461,18 @@
 
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="key" size="sm" class="text-blue-500" />
                 {{ t('admin.accounts.oauth.openai.codexPatInputLabel') }}
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="codexPATInput"
-                rows="3"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="3"
+                class="w-full"
                 :placeholder="t('admin.accounts.oauth.openai.codexPatPlaceholder')"
                 spellcheck="false"
-              ></textarea>
+              ></UTextarea>
               <p class="mt-1 text-xs text-blue-600 dark:text-blue-400">
                 {{ t('admin.accounts.oauth.openai.codexPatHint') }}
               </p>
@@ -487,9 +487,9 @@
               </p>
             </div>
 
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !codexPATInput.trim()"
               @click="handleImportCodexPAT"
             >
@@ -519,14 +519,14 @@
                   ? t('admin.accounts.oauth.openai.validating')
                   : t('admin.accounts.oauth.openai.codexPatImportAndCreate')
               }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- Cookie Auto-Auth Form -->
         <div v-if="inputMethod === 'cookie'" class="space-y-4">
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
               {{ t('admin.accounts.oauth.cookieAutoAuthDesc') }}
@@ -535,7 +535,7 @@
             <!-- sessionKey Input -->
             <div class="mb-4">
               <label
-                class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300"
+                class="mb-2 flex items-center gap-2 text-sm font-semibold text-default"
               >
                 <Icon name="key" size="sm" class="text-blue-500" />
                 {{ t('admin.accounts.oauth.sessionKey') }}
@@ -566,16 +566,16 @@
                   </svg>
                 </button>
               </label>
-              <textarea
+              <UTextarea :ui="{ base: 'resize-y font-mono text-sm' }"
                 v-model="sessionKeyInput"
-                rows="3"
-                class="input w-full resize-y font-mono text-sm"
+                :rows="3"
+                class="w-full"
                 :placeholder="
                   allowMultiple
                     ? t('admin.accounts.oauth.sessionKeyPlaceholder')
                     : t('admin.accounts.oauth.sessionKeyPlaceholderSingle')
                 "
-              ></textarea>
+              ></UTextarea>
               <p
                 v-if="parsedKeyCount > 1 && allowMultiple"
                 class="mt-1 text-xs text-blue-600 dark:text-blue-400"
@@ -619,9 +619,9 @@
             </div>
 
             <!-- Auth Button -->
-            <button
+            <UButton
               type="button"
-              class="btn btn-primary w-full"
+              class="w-full justify-center"
               :disabled="loading || !sessionKeyInput.trim()"
               @click="handleCookieAuth"
             >
@@ -651,8 +651,8 @@
                   ? t('admin.accounts.oauth.authorizing')
                   : t('admin.accounts.oauth.startAutoAuth')
               }}
-            </button>
-          </div>
+            </UButton>
+          </UCard>
         </div>
 
         <!-- Manual Authorization Flow -->
@@ -662,8 +662,8 @@
           </p>
 
           <!-- Step 1: Generate Auth URL -->
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <div class="flex items-start gap-3">
               <div
@@ -690,21 +690,21 @@
                       {{ t('admin.accounts.oauth.gemini.howToGetProjectId') }}
                     </a>
                   </label>
-                  <input
+                  <UInput :ui="{ base: 'font-mono text-sm' }"
                     v-model="projectId"
                     type="text"
-                    class="input w-full font-mono text-sm"
+                    class="w-full"
                     :placeholder="t('admin.accounts.oauth.gemini.projectIdPlaceholder')"
                   />
-                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <p class="mt-1 text-xs text-muted">
                     {{ t('admin.accounts.oauth.gemini.projectIdHint') }}
                   </p>
                 </div>
-                <button
+                <UButton
                   v-if="!authUrl"
                   type="button"
                   :disabled="loading"
-                  class="btn btn-primary text-sm"
+                  class="text-sm justify-center"
                   @click="handleGenerateUrl"
                 >
                   <svg
@@ -729,7 +729,7 @@
                   </svg>
                   <Icon v-else name="link" size="sm" class="mr-2" />
                   {{ loading ? t('admin.accounts.oauth.generating') : oauthGenerateAuthUrl }}
-                </button>
+                </UButton>
                 <div v-else class="space-y-3">
                   <div class="flex items-center gap-2">
                     <input
@@ -738,9 +738,9 @@
                       type="text"
                       class="input flex-1 bg-gray-50 font-mono text-xs dark:bg-gray-700"
                     />
-                    <button
+                    <UButton color="neutral" variant="outline"
                       type="button"
-                      class="btn btn-secondary p-2"
+                      class="p-2 justify-center"
                       title="Copy URL"
                       @click="handleCopyUrl"
                     >
@@ -765,7 +765,7 @@
                         class="text-green-500"
                         :stroke-width="2"
                       />
-                    </button>
+                    </UButton>
                   </div>
                   <button
                     type="button"
@@ -778,11 +778,11 @@
                 </div>
               </div>
             </div>
-          </div>
+          </UCard>
 
           <!-- Step 2: Open URL and authorize -->
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <div class="flex items-start gap-3">
               <div
@@ -819,11 +819,11 @@
                 </div>
               </div>
             </div>
-          </div>
+          </UCard>
 
           <!-- Step 3: Enter authorization code -->
-          <div
-            class="rounded-lg border border-blue-300 bg-white/80 p-4 dark:border-blue-600 dark:bg-gray-800/80"
+          <UCard :ui="{ body: 'contents' }"
+            class="border-blue-300 p-4 dark:border-blue-600"
           >
             <div class="flex items-start gap-3">
               <div
@@ -844,13 +844,13 @@
                     <Icon name="key" size="sm" class="mr-1 inline text-blue-500" />
                     {{ oauthAuthCode }}
                   </label>
-                  <textarea
+                  <UTextarea :ui="{ base: 'resize-none font-mono text-sm' }"
                     v-model="authCodeInput"
-                    rows="3"
-                    class="input w-full resize-none font-mono text-sm"
+                    :rows="3"
+                    class="w-full"
                     :placeholder="oauthAuthCodePlaceholder"
-                  ></textarea>
-                  <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  ></UTextarea>
+                  <p class="mt-2 text-xs text-muted">
                     <Icon name="infoCircle" size="xs" class="mr-1 inline" />
                     {{ oauthAuthCodeHint }}
                   </p>
@@ -886,7 +886,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </UCard>
         </div>
       </div>
     </div>
@@ -894,6 +894,10 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useClipboard } from '@/composables/useClipboard'

@@ -10,7 +10,6 @@ vi.mock('vue-i18n', () => ({
 describe('BaseDialog', () => {
   afterEach(() => {
     document.body.innerHTML = ''
-    document.body.classList.remove('modal-open')
   })
 
   it('resets body scroll position when reopened', async () => {
@@ -23,7 +22,7 @@ describe('BaseDialog', () => {
 
     await wrapper.setProps({ show: true })
     await nextTick()
-    const body = document.body.querySelector<HTMLElement>('.modal-body')
+    const body = document.body.querySelector<HTMLElement>('[data-slot="body"]')
     expect(body).not.toBeNull()
     body!.scrollTop = 480
 
@@ -31,7 +30,7 @@ describe('BaseDialog', () => {
     await wrapper.setProps({ show: true })
     await nextTick()
 
-    expect(document.body.querySelector<HTMLElement>('.modal-body')?.scrollTop).toBe(0)
+    expect(document.body.querySelector<HTMLElement>('[data-slot="body"]')?.scrollTop).toBe(0)
     wrapper.unmount()
   })
 })

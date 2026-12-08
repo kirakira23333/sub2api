@@ -237,7 +237,7 @@ vi.mock("vue-i18n", async () => {
 });
 
 const AppLayoutStub = { template: "<div><slot /></div>" };
-const ToggleStub = defineComponent({
+const SwitchStub = defineComponent({
   props: {
     modelValue: {
       type: Boolean,
@@ -522,7 +522,7 @@ function mountView() {
       stubs: {
         AppLayout: AppLayoutStub,
         Select: SelectStub,
-        Toggle: ToggleStub,
+        USwitch: SwitchStub,
         Icon: true,
         ConfirmDialog: true,
         PaymentProviderList: true,
@@ -543,7 +543,7 @@ async function openPaymentTab(wrapper: ReturnType<typeof mountView>) {
     .find((node) => node.text().includes("admin.settings.tabs.payment"));
 
   expect(paymentTabButton).toBeDefined();
-  await paymentTabButton?.trigger("click");
+  await paymentTabButton?.trigger("mousedown", { button: 0 });
   await flushPromises();
 }
 
@@ -553,7 +553,7 @@ async function openSecurityTab(wrapper: ReturnType<typeof mountView>) {
     .find((node) => node.text().includes("admin.settings.tabs.security"));
 
   expect(securityTabButton).toBeDefined();
-  await securityTabButton?.trigger("click");
+  await securityTabButton?.trigger("mousedown", { button: 0 });
   await flushPromises();
 }
 
@@ -563,7 +563,7 @@ async function openGatewayTab(wrapper: ReturnType<typeof mountView>) {
     .find((node) => node.text().includes("admin.settings.tabs.gateway"));
 
   expect(gatewayTabButton).toBeDefined();
-  await gatewayTabButton?.trigger("click");
+  await gatewayTabButton?.trigger("mousedown", { button: 0 });
   await flushPromises();
 }
 
@@ -573,7 +573,7 @@ async function openUsersTab(wrapper: ReturnType<typeof mountView>) {
     .find((node) => node.text().includes("admin.settings.tabs.users"));
 
   expect(usersTabButton).toBeDefined();
-  await usersTabButton?.trigger("click");
+  await usersTabButton?.trigger("mousedown", { button: 0 });
   await flushPromises();
 }
 
@@ -1324,7 +1324,7 @@ describe("admin SettingsView payment visible method controls", () => {
         stubs: {
           AppLayout: AppLayoutStub,
           Select: SelectStub,
-          Toggle: ToggleStub,
+          USwitch: SwitchStub,
           Icon: true,
           ConfirmDialog: true,
           PaymentProviderList: PaymentProviderListStub,
@@ -1670,7 +1670,7 @@ describe("admin SettingsView payment visible method controls", () => {
         stubs: {
           AppLayout: AppLayoutStub,
           Select: SelectStub,
-          Toggle: ToggleStub,
+          USwitch: SwitchStub,
           Icon: true,
           ConfirmDialog: true,
           PaymentProviderList: PaymentProviderListCapture,

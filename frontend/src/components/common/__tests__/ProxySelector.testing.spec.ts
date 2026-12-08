@@ -14,9 +14,9 @@ async function openSelector() {
     props: { modelValue: null, proxies: [1, 2].map(id => ({
       id, name: `Proxy ${id}`, host: 'localhost', port: 8080, protocol: 'http'
     } as Proxy)) },
-    global: { stubs: { Icon: true } }
+    global: { stubs: { Teleport: true } }
   })
-  await wrapper.get('.select-trigger').trigger('click')
+  await wrapper.get('button[aria-expanded]').trigger('click')
   return wrapper
 }
 
@@ -27,15 +27,15 @@ describe('proxy connection tests', () => {
       ? new Promise(resolve => { finish = resolve })
       : Promise.resolve({ success: true, country: 'GB' }))
     const wrapper = await openSelector()
-    await wrapper.findAll('.test-btn')[0].trigger('click')
-    await wrapper.get('.batch-test-btn').trigger('click')
+    await wrapper.findAll('button[aria-label="admin.proxies.testConnection"]')[0].trigger('click')
+    await wrapper.get('button[aria-label="admin.proxies.batchTest"]').trigger('click')
     await flushPromises()
     expect(testProxy.mock.calls.map(([id]) => id)).toEqual([1, 2])
-    expect(wrapper.findAll('.test-btn')[0].attributes('disabled')).toBeDefined()
+    expect(wrapper.findAll('button[aria-label="admin.proxies.testConnection"]')[0].attributes('disabled')).toBeDefined()
     finish({ success: true, country: 'US' })
     await flushPromises()
     expect(wrapper.text()).toContain('US')
-    expect(wrapper.findAll('.test-btn')[0].attributes('disabled')).toBeUndefined()
+    expect(wrapper.findAll('button[aria-label="admin.proxies.testConnection"]')[0].attributes('disabled')).toBeUndefined()
   })
 
   it('shows per-proxy outcomes and allows another batch after a failure', async () => {
@@ -43,13 +43,13 @@ describe('proxy connection tests', () => {
       ? Promise.reject(new Error('offline'))
       : Promise.resolve({ success: true, country: 'GB' }))
     const wrapper = await openSelector()
-    await wrapper.get('.batch-test-btn').trigger('click')
+    await wrapper.get('button[aria-label="admin.proxies.batchTest"]').trigger('click')
     await flushPromises()
     expect(testProxy).toHaveBeenCalledTimes(2)
     expect(wrapper.text()).toContain('admin.proxies.testFailed')
     expect(wrapper.text()).toContain('GB')
-    expect(wrapper.get('.batch-test-btn').attributes('disabled')).toBeUndefined()
-    await wrapper.get('.batch-test-btn').trigger('click')
+    expect(wrapper.get('button[aria-label="admin.proxies.batchTest"]').attributes('disabled')).toBeUndefined()
+    await wrapper.get('button[aria-label="admin.proxies.batchTest"]').trigger('click')
     await flushPromises()
     expect(testProxy).toHaveBeenCalledTimes(4)
   })
@@ -63,27 +63,27 @@ describe('proxy connection tests', () => {
           { id: 2, name: 'US West', host: 'Proxy.Example.COM', port: 1080, protocol: 'socks5' } as Proxy
         ]
       },
-      global: { stubs: { Icon: true } }
+      global: { stubs: { Teleport: true } }
     })
-    await wrapper.get('.select-trigger').trigger('click')
+    await wrapper.get('button[aria-expanded]').trigger('click')
 
-    const searchInput = wrapper.get('.select-search-input')
+    const searchInput = wrapper.get('[data-slot="content"] input')
     await searchInput.setValue('  100.10  ')
-    expect(wrapper.findAll('.select-option')).toHaveLength(2)
+    expect(wrapper.findAll('[data-slot="content"] button:not([aria-label])')).toHaveLength(2)
     expect(wrapper.text()).toContain('Tokyo Node')
     expect(wrapper.text()).not.toContain('US West')
 
     await searchInput.setValue('  example.com  ')
-    expect(wrapper.findAll('.select-option')).toHaveLength(2)
+    expect(wrapper.findAll('[data-slot="content"] button:not([aria-label])')).toHaveLength(2)
     expect(wrapper.text()).toContain('US West')
     expect(wrapper.text()).not.toContain('Tokyo Node')
 
     await searchInput.setValue('tokyo')
-    expect(wrapper.findAll('.select-option')).toHaveLength(2)
+    expect(wrapper.findAll('[data-slot="content"] button:not([aria-label])')).toHaveLength(2)
     expect(wrapper.text()).toContain('Tokyo Node')
     expect(wrapper.text()).not.toContain('US West')
 
     await searchInput.setValue('   ')
-    expect(wrapper.findAll('.select-option')).toHaveLength(3)
+    expect(wrapper.findAll('[data-slot="content"] button:not([aria-label])')).toHaveLength(3)
   })
 })

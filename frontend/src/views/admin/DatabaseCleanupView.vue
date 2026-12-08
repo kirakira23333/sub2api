@@ -2,31 +2,31 @@
   <AppLayout>
     <div class="space-y-6">
       <dl class="grid gap-4 sm:grid-cols-3">
-        <div v-for="stat in stats" :key="stat.label" class="card p-5">
-          <dt class="text-sm text-gray-500 dark:text-gray-400">{{ stat.label }}</dt>
-          <dd class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ info ? mb(stat.bytes) + ' MB' : '—' }}</dd>
-        </div>
+        <UCard :ui="{ body: 'contents' }" v-for="stat in stats" :key="stat.label" class="p-5">
+          <dt class="text-sm text-muted">{{ stat.label }}</dt>
+          <dd class="mt-1 text-xl font-bold text-highlighted">{{ info ? mb(stat.bytes) + ' MB' : '—' }}</dd>
+        </UCard>
       </dl>
-      <div class="card overflow-hidden">
-        <div class="space-y-3 border-b border-gray-100 p-5 dark:border-dark-700">
+      <UCard :ui="{ body: 'contents' }" class="overflow-hidden">
+        <div class="space-y-3 border-b border-muted p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 text-sm">
-              <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800" :checked="allSelected"
+              <input type="checkbox" class="h-4 w-4 rounded border-accented text-primary-600 focus:ring-primary-500 dark:bg-dark-800" :checked="allSelected"
                 :indeterminate="selected.length > 0 && !allSelected" :disabled="loading || busy || !cleanable.length"
                 @change="selected = ($event.target as HTMLInputElement).checked ? cleanable.map(row => row.name) : []" />
               {{ t('common.selectAll') }}
               <span>{{ t('common.selectedCount', { count: selected.length }) }}</span>
             </label>
             <div class="flex flex-wrap gap-2">
-              <button class="btn btn-primary" :disabled="loading || busy || !selected.length" @click="confirm('all')">
+              <UButton class="justify-center" :disabled="loading || busy || !selected.length" @click="confirm('all')">
                 <Icon name="trash" size="sm" aria-hidden="true" />{{ t('databaseCleanup.clean') }}
-              </button>
-              <button class="btn btn-secondary" :disabled="loading || busy || !selected.length" @click="confirm('seven_days')">
+              </UButton>
+              <UButton color="neutral" variant="outline" class="justify-center" :disabled="loading || busy || !selected.length" @click="confirm('seven_days')">
                 {{ t('databaseCleanup.sevenDays') }}
-              </button>
-              <button class="btn btn-secondary" :disabled="loading || busy" @click="load">
+              </UButton>
+              <UButton color="neutral" variant="outline" class="justify-center" :disabled="loading || busy" @click="load">
                 <Icon name="refresh" size="sm" aria-hidden="true" />{{ t('common.refresh') }}
-              </button>
+              </UButton>
             </div>
           </div>
           <p class="input-hint">{{ t('databaseCleanup.note') }}</p>
@@ -34,7 +34,7 @@
         </div>
         <DataTable row-key="name" :data="rows" :columns="columns" :loading="loading">
           <template #cell-selection="{ row }">
-            <input v-if="row.cleanable" v-model="selected" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800" :value="row.name"
+            <input v-if="row.cleanable" v-model="selected" type="checkbox" class="h-4 w-4 rounded border-accented text-primary-600 focus:ring-primary-500 dark:bg-dark-800" :value="row.name"
               :disabled="busy" :aria-label="t('common.selectOption') + ' · ' + label(row.name)" />
           </template>
           <template #cell-name="{ row }">
@@ -47,7 +47,7 @@
             </span>
           </template>
         </DataTable>
-      </div>
+      </UCard>
     </div>
     <ConfirmDialog :show="confirmOpen" :title="t(mode === 'all' ? 'databaseCleanup.clean' : 'databaseCleanup.sevenDays')"
       :message="t(mode === 'all' ? 'databaseCleanup.confirm' : 'databaseCleanup.confirmSevenDays', { tables: selected.map(label).join('、') })"
@@ -56,6 +56,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

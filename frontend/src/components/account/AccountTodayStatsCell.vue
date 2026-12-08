@@ -2,9 +2,9 @@
   <div>
     <!-- Loading state -->
     <div v-if="props.loading && !props.stats" class="space-y-0.5">
-      <div class="h-3 w-12 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-      <div class="h-3 w-16 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-      <div class="h-3 w-10 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+      <USkeleton class="h-3 w-12 rounded dark:bg-gray-700"></USkeleton>
+      <USkeleton class="h-3 w-16 rounded dark:bg-gray-700"></USkeleton>
+      <USkeleton class="h-3 w-10 rounded dark:bg-gray-700"></USkeleton>
     </div>
 
     <!-- Error state -->
@@ -16,33 +16,33 @@
     <div v-else-if="props.stats" class="space-y-0.5 text-xs">
       <!-- Requests -->
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 dark:text-gray-400"
+        <span class="text-muted"
           >{{ t('admin.accounts.stats.requests') }}:</span
         >
-        <span class="font-medium text-gray-700 dark:text-gray-300">{{
+        <span class="font-medium text-default">{{
           formatNumber(props.stats.requests)
         }}</span>
       </div>
       <!-- Tokens -->
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 dark:text-gray-400"
+        <span class="text-muted"
           >{{ t('admin.accounts.stats.tokens') }}:</span
         >
-        <span class="font-medium text-gray-700 dark:text-gray-300">{{
+        <span class="font-medium text-default">{{
           formatTokens(props.stats.tokens)
         }}</span>
       </div>
       <!-- Cost (Account) -->
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 dark:text-gray-400">{{ t('usage.accountBilled') }}:</span>
+        <span class="text-muted">{{ t('usage.accountBilled') }}:</span>
         <span class="font-medium text-emerald-600 dark:text-emerald-400">{{
           formatCurrency(props.stats.cost)
         }}</span>
       </div>
       <!-- Cost (User/API Key) -->
       <div v-if="props.stats.user_cost != null" class="flex items-center gap-1">
-        <span class="text-gray-500 dark:text-gray-400">{{ t('usage.userBilled') }}:</span>
-        <span class="font-medium text-gray-700 dark:text-gray-300">{{
+        <span class="text-muted">{{ t('usage.userBilled') }}:</span>
+        <span class="font-medium text-default">{{
           formatCurrency(props.stats.user_cost)
         }}</span>
       </div>
@@ -52,7 +52,7 @@
         class="flex items-center gap-1"
         data-testid="today-upstream-errors"
       >
-        <span class="text-gray-500 dark:text-gray-400"
+        <span class="text-muted"
           >{{ t('admin.accounts.stats.upstreamErrors') }}:</span
         >
         <span
@@ -73,6 +73,7 @@
 </template>
 
 <script setup lang="ts">
+import USkeleton from '@nuxt/ui/components/Skeleton.vue'
 import { useI18n } from 'vue-i18n'
 import type { WindowStats } from '@/types'
 import { formatNumber, formatCurrency } from '@/utils/format'

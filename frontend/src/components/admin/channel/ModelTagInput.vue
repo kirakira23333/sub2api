@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Tags display -->
-    <div class="flex flex-wrap gap-1.5 rounded-lg border border-gray-200 bg-white p-2 dark:border-dark-600 dark:bg-dark-800 min-h-[2.5rem]">
+    <UCard :ui="{ body: 'contents' }" class="flex flex-wrap gap-1.5 p-2 min-h-[2.5rem]">
       <span
         v-for="(model, idx) in models"
         :key="idx"
@@ -9,13 +9,13 @@
         :class="getPlatformTagClass(props.platform || '')"
       >
         {{ model }}
-        <button
+        <UButton color="neutral" variant="ghost"
           type="button"
           @click="removeModel(idx)"
-          class="ml-0.5 rounded-full p-0.5 hover:bg-primary-200 dark:hover:bg-primary-800"
+          class="ml-0.5 p-0.5"
         >
           <Icon name="x" size="xs" />
-        </button>
+        </UButton>
       </span>
       <input
         ref="inputRef"
@@ -29,7 +29,7 @@
         @paste="handlePaste"
         @blur="addModel"
       />
-    </div>
+    </UCard>
     <p class="mt-1 text-xs text-gray-400">
       {{ t('admin.channels.form.modelInputHint', 'Press Enter to add, supports paste for batch import.') }}
     </p>
@@ -37,6 +37,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'

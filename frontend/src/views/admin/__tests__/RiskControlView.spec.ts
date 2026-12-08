@@ -240,7 +240,7 @@ describe('admin RiskControlView', () => {
     const otherEngine = activeEngine === 'openai' ? 'typesafe' : 'openai'
     getConfig.mockResolvedValue({ ...profiles[activeEngine], engine_configs: profiles })
     getStatus.mockResolvedValue({ ...runtimeStatus(), engine: activeEngine, api_key_statuses: profiles[activeEngine].api_key_statuses })
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
     await findButtonByText(wrapper, 'admin.riskControl.openSettings').trigger('click')
     const engine = () => wrapper.findComponent('[data-test="audit-engine-select"]')
@@ -275,7 +275,7 @@ describe('admin RiskControlView', () => {
       created_at: '2026-11-27T00:00:00Z',
     }
     listLogs.mockResolvedValue({ items: [row], total: 1, page: 1, page_size: 20, pages: 1 })
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
 
     const badge = wrapper.findAll('span.rounded-md').find((el) => el.text() === 'admin.riskControl.action.imageSafety')
@@ -286,7 +286,7 @@ describe('admin RiskControlView', () => {
 
   it('shows an empty key panel for an unconfigured draft engine', async () => {
     getStatus.mockResolvedValue({ ...runtimeStatus(), api_key_statuses: [{ masked: '********oa01', configured: true, status: 'ok' }] })
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
     await findButtonByText(wrapper, 'admin.riskControl.openSettings').trigger('click')
     wrapper.findComponent('[data-test="audit-engine-select"]').vm.$emit('update:modelValue', 'typesafe')
@@ -298,7 +298,7 @@ describe('admin RiskControlView', () => {
   })
 
   it('preserves both engine drafts and saves thresholds independently', async () => {
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
     await findButtonByText(wrapper, 'admin.riskControl.openSettings').trigger('click')
     await wrapper.get('[data-test="audit-base-url"]').setValue('https://openai-edited.example')
@@ -329,7 +329,7 @@ describe('admin RiskControlView', () => {
 
   it('tests the draft engine without switching the active engine', async () => {
     testAPIKeys.mockResolvedValue({ items: [{ status: 'ok', configured: false }], image_count: 0 })
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
     await findButtonByText(wrapper, 'admin.riskControl.openSettings').trigger('click')
     wrapper.findComponent('[data-test="audit-engine-select"]').vm.$emit('update:modelValue', 'typesafe')
@@ -345,7 +345,7 @@ describe('admin RiskControlView', () => {
 
   it.each(['openai', 'typesafe'] as const)('restores the shared defaults for %s without replacing saved thresholds on load', async (engine) => {
     getConfig.mockResolvedValue({ ...baseConfig(), engine, thresholds: { sexual: 0.8, harassment: 0.8 } })
-    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
+    const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, USwitch: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
     await flushPromises()
     await findButtonByText(wrapper, 'admin.riskControl.openSettings').trigger('click')
     await findButtonByText(wrapper, 'admin.riskControl.tabs.riskThresholds').trigger('click')
@@ -372,7 +372,7 @@ describe('admin RiskControlView', () => {
           BaseDialog: BaseDialogStub,
           Icon: true,
           Select: true,
-          Toggle: true,
+          USwitch: true,
           Pagination: true,
           ModelWhitelistSelector: ModelWhitelistSelectorStub,
           ProxySelector: true,
@@ -406,7 +406,7 @@ describe('admin RiskControlView', () => {
           BaseDialog: BaseDialogStub,
           Icon: true,
           Select: true,
-          Toggle: true,
+          USwitch: true,
           Pagination: true,
           ModelWhitelistSelector: ModelWhitelistSelectorStub,
           ProxySelector: true,
@@ -447,7 +447,7 @@ describe('admin RiskControlView', () => {
           BaseDialog: BaseDialogStub,
           Icon: true,
           Select: true,
-          Toggle: true,
+          USwitch: true,
           Pagination: true,
           ModelWhitelistSelector: ModelWhitelistSelectorStub,
           ProxySelector: true,
@@ -515,7 +515,7 @@ describe('admin RiskControlView', () => {
           BaseDialog: BaseDialogStub,
           Icon: true,
           Select: true,
-          Toggle: true,
+          USwitch: true,
           Pagination: true,
           ModelWhitelistSelector: ModelWhitelistSelectorStub,
           ProxySelector: true,
@@ -595,7 +595,7 @@ describe('admin RiskControlView', () => {
           BaseDialog: BaseDialogStub,
           Icon: true,
           Select: true,
-          Toggle: true,
+          USwitch: true,
           Pagination: true,
           ModelWhitelistSelector: ModelWhitelistSelectorStub,
           ProxySelector: true,

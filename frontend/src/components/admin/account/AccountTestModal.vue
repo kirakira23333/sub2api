@@ -18,8 +18,8 @@
             <Icon name="play" size="md" class="text-white" :stroke-width="2" />
           </div>
           <div>
-            <div class="font-semibold text-gray-900 dark:text-gray-100">{{ account.name }}</div>
-            <div class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+            <div class="font-semibold text-highlighted">{{ account.name }}</div>
+            <div class="flex items-center gap-1.5 text-xs text-muted">
               <span
                 class="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium uppercase dark:bg-dark-500"
               >
@@ -43,7 +43,7 @@
 
       <!-- Grok: mode first, then optional model / mode params -->
       <div v-if="isGrokAccount" class="space-y-1.5">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ t('admin.accounts.grok.testMode') }}
         </label>
         <Select
@@ -51,13 +51,13 @@
           :options="grokTestModeOptions"
           :disabled="status === 'connecting'"
         />
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-muted">
           {{ t('admin.accounts.grok.testModeHint') }}
         </p>
       </div>
 
       <div v-if="showModelSelect" class="space-y-1.5">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ t('admin.accounts.selectTestModel') }}
         </label>
         <Select
@@ -71,7 +71,7 @@
       </div>
 
       <div v-if="isOpenAIAccount" class="space-y-1.5">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ t('admin.accounts.openai.testMode') }}
         </label>
         <Select
@@ -93,26 +93,26 @@
       </div>
       <p
         v-else-if="isGrokAccount && promptInputHint"
-        class="text-xs text-gray-500 dark:text-gray-400"
+        class="text-xs text-muted"
       >
         {{ promptInputHint }}
       </p>
 
       <!-- Optional media uploads for real generation / transcription -->
       <div v-if="supportsImageUpload" class="space-y-1.5">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ imageUploadLabel }}
         </label>
         <div class="flex items-center gap-3">
-          <button
+          <UButton color="neutral" variant="outline" size="sm"
             type="button"
-            class="btn btn-secondary btn-sm shrink-0"
+            class="shrink-0 justify-center"
             :disabled="status === 'connecting'"
             @click="imageFileInput?.click()"
           >
             {{ t('admin.accounts.grok.chooseImageFile') }}
-          </button>
-          <span class="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">
+          </UButton>
+          <span class="min-w-0 truncate text-xs text-muted">
             {{
               uploadImageName
                 ? t('common.selectedFile', { name: uploadImageName })
@@ -128,7 +128,7 @@
             @change="onImageFileChange"
           />
         </div>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{{ imageUploadHint }}</p>
+        <p class="text-xs text-muted">{{ imageUploadHint }}</p>
         <div v-if="uploadImagePreview" class="overflow-hidden rounded-lg border border-gray-200 dark:border-dark-500">
           <img
             :src="uploadImagePreview"
@@ -139,19 +139,19 @@
       </div>
 
       <div v-if="supportsAudioUpload" class="space-y-1.5">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ t('admin.accounts.grok.audioUploadLabel') }}
         </label>
         <div class="flex items-center gap-3">
-          <button
+          <UButton color="neutral" variant="outline" size="sm"
             type="button"
-            class="btn btn-secondary btn-sm shrink-0"
+            class="shrink-0 justify-center"
             :disabled="status === 'connecting'"
             @click="audioFileInput?.click()"
           >
             {{ t('admin.accounts.grok.chooseAudioFile') }}
-          </button>
-          <span class="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">
+          </UButton>
+          <span class="min-w-0 truncate text-xs text-muted">
             {{
               uploadAudioName
                 ? t('common.selectedFile', { name: uploadAudioName })
@@ -167,7 +167,7 @@
             @change="onAudioFileChange"
           />
         </div>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('admin.accounts.grok.audioUploadHint') }}</p>
+        <p class="text-xs text-muted">{{ t('admin.accounts.grok.audioUploadHint') }}</p>
       </div>
 
       <!-- Terminal Output -->
@@ -225,7 +225,7 @@
       </div>
 
       <div v-if="generatedImages.length > 0" class="space-y-2">
-        <div class="text-xs font-medium text-gray-600 dark:text-gray-300">
+        <div class="text-xs font-medium text-toned">
           {{ t('admin.accounts.imagePreview') }}
         </div>
         <div class="flex flex-wrap justify-center gap-3">
@@ -251,21 +251,21 @@
       </div>
 
       <div v-if="generatedAudios.length > 0" class="space-y-2">
-        <div class="text-xs font-medium text-gray-600 dark:text-gray-300">
+        <div class="text-xs font-medium text-toned">
           {{ t('admin.accounts.audioPreview') }}
         </div>
-        <div
+        <UCard :ui="{ body: 'contents' }"
           v-for="(audio, index) in generatedAudios"
           :key="`audio-${index}`"
-          class="rounded-xl border border-gray-200 bg-white p-3 dark:border-dark-500 dark:bg-dark-700"
+          class="p-3"
         >
           <audio :src="audio.url" controls class="w-full" :type="audio.mimeType" />
           <div class="mt-1 text-xs text-gray-500 dark:text-gray-300">{{ audio.mimeType || 'audio/*' }}</div>
-        </div>
+        </UCard>
       </div>
 
       <div v-if="generatedVideos.length > 0" class="space-y-2">
-        <div class="text-xs font-medium text-gray-600 dark:text-gray-300">
+        <div class="text-xs font-medium text-toned">
           {{ t('admin.accounts.videoPreview') }}
         </div>
         <div
@@ -304,7 +304,7 @@
       </Teleport>
 
       <!-- Test Info -->
-      <div class="flex items-center justify-between px-1 text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex items-center justify-between px-1 text-xs text-muted">
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1">
             <Icon name="grid" size="sm" :stroke-width="2" />
@@ -320,12 +320,12 @@
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button
+        <UButton color="neutral" variant="ghost"
           @click="handleClose"
-          class="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-dark-600 dark:text-gray-300 dark:hover:bg-dark-500"
+          class="px-4 py-2 text-sm font-medium"
         >
           {{ t('common.close') }}
-        </button>
+        </UButton>
         <button
           @click="startTest"
           :disabled="!canStartTest"
@@ -365,6 +365,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed, ref, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'

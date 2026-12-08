@@ -6,15 +6,15 @@
     @close="$emit('close')"
   >
     <div class="space-y-3">
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-muted">
         {{ t('admin.channelMonitor.form.selectKeyHint') }}
       </p>
 
       <div class="relative">
-        <input
+        <UInput :ui="{ base: 'pl-9' }"
           v-model="search"
           type="text"
-          class="input pl-9"
+          class="w-full"
           :placeholder="t('keys.searchPlaceholder')"
         />
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -30,22 +30,22 @@
       </div>
       <div v-else class="max-h-96 overflow-auto rounded-lg border border-gray-200 dark:border-dark-600">
         <table class="w-full text-sm">
-          <thead class="bg-gray-50 dark:bg-dark-800 sticky top-0 z-10">
-            <tr class="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <thead class="bg-muted sticky top-0 z-10">
+            <tr class="text-left text-xs font-medium uppercase tracking-wider text-muted">
               <th class="px-3 py-2">{{ t('common.name') }}</th>
               <th class="px-3 py-2">{{ t('keys.apiKey') }}</th>
               <th class="px-3 py-2">{{ t('keys.group') }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-dark-700">
+          <tbody class="divide-y divide-default">
             <tr
               v-for="k in filteredKeys"
               :key="k.id"
               class="cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-700"
               @click="$emit('pick', k)"
             >
-              <td class="px-3 py-2 font-medium text-gray-900 dark:text-white">{{ k.name }}</td>
-              <td class="px-3 py-2 font-mono text-xs text-gray-500 dark:text-gray-400">{{ maskApiKey(k.key) }}</td>
+              <td class="px-3 py-2 font-medium text-highlighted">{{ k.name }}</td>
+              <td class="px-3 py-2 font-mono text-xs text-muted">{{ maskApiKey(k.key) }}</td>
               <td class="px-3 py-2">
                 <GroupBadge
                   v-if="k.group"
@@ -64,15 +64,17 @@
     </div>
     <template #footer>
       <div class="flex justify-end">
-        <button @click="$emit('close')" class="btn btn-secondary">
+        <UButton color="neutral" variant="outline" @click="$emit('close')" class="justify-center">
           {{ t('common.cancel') }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ApiKey } from '@/types'

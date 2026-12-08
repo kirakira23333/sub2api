@@ -1,45 +1,4 @@
-@import "tailwindcss/theme.css" layer(theme) prefix(nu);
-@import "tailwindcss/utilities.css" layer(utilities) prefix(nu) source(none);
-@import "../../node_modules/.nuxt-ui/ui.static.css";
-@source "../../node_modules/.nuxt-ui/ui/{badge,button,card}.ts";
-@custom-variant dark (&:where(.dark, .dark *));
-
-.nuxt-dashboard {
-  --ui-radius: .375rem;
-  --ui-primary: #047857;
-  --ui-bg: #fff;
-  --ui-bg-muted: #f8fafc;
-  --ui-bg-elevated: #f1f5f9;
-  --ui-bg-accented: #e2e8f0;
-  --ui-bg-inverted: #0f172a;
-  --ui-border: #e2e8f0;
-  --ui-border-accented: #cbd5e1;
-  --ui-text: #334155;
-  --ui-text-muted: #64748b;
-  --ui-text-toned: #475569;
-  --ui-text-highlighted: #0f172a;
-  --ui-text-inverted: #fff;
-  display: grid;
-  gap: 1.25rem;
-  color: var(--ui-text);
-}
-
-.dark .nuxt-dashboard {
-  --ui-primary: #6ee7b7;
-  --ui-bg: #111a28;
-  --ui-bg-muted: #162130;
-  --ui-bg-elevated: #1e293b;
-  --ui-bg-accented: #334155;
-  --ui-bg-inverted: #f1f5f9;
-  --ui-border: #2a394b;
-  --ui-border-accented: #475569;
-  --ui-text: #e2e8f0;
-  --ui-text-muted: #94a3b8;
-  --ui-text-toned: #cbd5e1;
-  --ui-text-highlighted: #f8fafc;
-  --ui-text-inverted: #0f172a;
-}
-
+.nuxt-dashboard { display: grid; gap: 1.25rem; color: var(--ui-text); }
 .dashboard-metrics, .dashboard-pool-groups {
   display: grid;
   gap: .875rem;
@@ -92,9 +51,5 @@
 .dashboard-pool-balance { color: var(--ui-primary); font-size: 1.25rem; font-weight: 650; }
 .dashboard-shortcut { width: 100%; padding: .75rem; gap: .75rem; }
 .dashboard-shortcut-icon { flex: none; color: var(--ui-primary); }
-.nuxt-dashboard .card {
-  background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: .75rem;
-  box-shadow: none; backdrop-filter: none;
-}
 .nuxt-dashboard .dashboard-panel-body { padding: 1rem 1.25rem; }
 .nuxt-dashboard .dashboard-panel-header { padding: .9rem 1.25rem; }

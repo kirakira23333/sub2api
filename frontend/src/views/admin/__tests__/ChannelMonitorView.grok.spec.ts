@@ -78,7 +78,7 @@ function mountDialog() {
     global: {
       stubs: {
         BaseDialog: BaseDialogStub,
-        Toggle: true,
+        USwitch: true,
         Select: true,
         ModelTagInput: true,
         MonitorKeyPickerDialog: true,

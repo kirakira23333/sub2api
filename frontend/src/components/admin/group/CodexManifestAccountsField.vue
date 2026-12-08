@@ -2,14 +2,14 @@
   <div class="border-t border-gray-200 pt-4 mt-4 dark:border-dark-400">
     <div class="mb-3 flex items-start justify-between gap-3">
       <div class="min-w-0 flex-1">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label class="text-sm font-medium text-default">
           {{ t("admin.groups.codexModelsManifest.title") }}
         </label>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-muted">
           {{ t("admin.groups.codexModelsManifest.hint") }}
         </p>
       </div>
-      <Toggle
+      <USwitch
         data-testid="codex-manifest-toggle"
         :aria-label="t('admin.groups.codexModelsManifest.enable')"
         :model-value="config.enabled"
@@ -20,7 +20,7 @@
     <div v-if="config.enabled">
       <p
         v-if="config.enabled"
-        class="mb-2 text-xs text-gray-500 dark:text-gray-400"
+        class="mb-2 text-xs text-muted"
       >
         {{ t("admin.groups.codexModelsManifest.enabledHint") }}
       </p>
@@ -54,18 +54,18 @@
 
       <!-- 搜索输入 + 下拉 -->
       <div class="relative" ref="searchContainerRef">
-        <input
+        <UInput :ui="{ base: 'text-sm' }"
           v-model="searchKeyword"
           type="text"
-          class="input text-sm"
+          class="w-full"
           data-testid="codex-manifest-search"
           :placeholder="t('admin.groups.codexModelsManifest.searchPlaceholder')"
-          @input="searchAccounts"
+          @update:model-value="searchAccounts"
           @focus="onSearchFocus"
         />
         <div
           v-if="showDropdown && (searchResults.length > 0 || searchKeyword.trim() !== '')"
-          class="absolute z-50 mt-1 max-h-48 w-full overflow-auto rounded-lg border bg-white shadow-lg dark:border-dark-600 dark:bg-dark-800"
+          class="absolute z-50 mt-1 max-h-48 w-full overflow-auto rounded-lg border bg-default shadow-lg dark:border-dark-600"
           data-testid="codex-manifest-dropdown"
         >
           <p
@@ -95,14 +95,14 @@
       <!-- 回退子开关 -->
       <div class="mt-3 flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
-          <label class="text-sm text-gray-700 dark:text-gray-300">
+          <label class="text-sm text-default">
             {{ t("admin.groups.codexModelsManifest.fallback") }}
           </label>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-muted">
             {{ t("admin.groups.codexModelsManifest.fallbackHint") }}
           </p>
         </div>
-        <Toggle
+        <USwitch
           data-testid="codex-manifest-fallback-toggle"
           :aria-label="t('admin.groups.codexModelsManifest.fallback')"
           :model-value="config.fallback_to_scheduler"
@@ -119,21 +119,21 @@
         {{ t("admin.groups.codexModelsManifest.selectAtLeastOne") }}
       </p>
     </div>
-    <p v-else class="text-xs text-gray-500 dark:text-gray-400">
+    <p v-else class="text-xs text-muted">
       {{ t("admin.groups.codexModelsManifest.disabledHint") }}
     </p>
 
     <!-- Independent of pinned accounts: also applies to scheduler discovery. -->
     <div class="mt-3 flex items-start justify-between gap-3">
       <div class="min-w-0 flex-1">
-        <label class="text-sm text-gray-700 dark:text-gray-300">
+        <label class="text-sm text-default">
           {{ t("admin.groups.codexModelsManifest.keepHiddenAutoModes") }}
         </label>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-muted">
           {{ t("admin.groups.codexModelsManifest.keepHiddenAutoModesHint") }}
         </p>
       </div>
-      <Toggle
+      <USwitch
         data-testid="codex-manifest-keep-hidden-auto-modes-toggle"
         :aria-label="t('admin.groups.codexModelsManifest.keepHiddenAutoModes')"
         :model-value="config.keep_hidden_auto_modes ?? false"
@@ -144,10 +144,11 @@
 </template>
 
 <script setup lang="ts">
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/components/icons/Icon.vue";
-import Toggle from "@/components/common/Toggle.vue";
+import USwitch from '@nuxt/ui/components/Switch.vue';
 import { useKeyedDebouncedSearch } from "@/composables/useKeyedDebouncedSearch";
 import { adminAPI } from "@/api/admin";
 import type { CodexModelsManifestConfig } from "@/types";

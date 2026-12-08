@@ -1,3 +1,4 @@
+import UBadge from '@nuxt/ui/components/Badge.vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AccountStatusIndicator from '../AccountStatusIndicator.vue'
@@ -130,7 +131,7 @@ describe('AccountStatusIndicator', () => {
       }
     })
 
-    expect(wrapper.find('.badge-warning').text()).toBe('admin.accounts.status.rateLimited')
+    expect(wrapper.findAllComponents(UBadge).some(badge => badge.props('color') === 'warning' && badge.text() === 'admin.accounts.status.rateLimited')).toBe(true)
     expect(wrapper.text()).toContain('admin.accounts.status.rateLimitedAutoResume')
     expect(wrapper.text()).not.toContain('admin.accounts.status.tempUnschedulable')
   })

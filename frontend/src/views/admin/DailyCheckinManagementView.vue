@@ -1,28 +1,31 @@
 <template>
   <AppLayout>
-    <div class="card mx-auto max-w-2xl p-6">
+    <UCard :ui="{ body: 'contents' }" class="mx-auto max-w-2xl p-6">
       <p v-if="loading" role="status">{{ t('common.loading') }}</p>
       <form v-else-if="config" class="space-y-5" @submit.prevent="save">
         <div>
           <label for="checkin-reward" class="input-label">{{ t('dailyCheckin.amount') }}</label>
-          <input id="checkin-reward" v-model.number="config.reward" class="input" type="number" min="0" step="0.00000001" required aria-describedby="reward-hint" />
+          <UInput id="checkin-reward" v-model.number="config.reward" class="w-full" type="number" min="0" step="0.00000001" required aria-describedby="reward-hint" />
           <p id="reward-hint" class="input-hint">{{ t('dailyCheckin.amountHint') }}</p>
         </div>
         <div>
           <label for="checkin-reset" class="input-label">{{ t('dailyCheckin.reset') }}</label>
-          <input id="checkin-reset" v-model="config.reset_time" class="input" type="time" required aria-describedby="reset-hint" />
+          <UInput id="checkin-reset" v-model="config.reset_time" class="w-full" type="time" required aria-describedby="reset-hint" />
           <p id="reset-hint" class="input-hint">{{ t('dailyCheckin.timezone', { timezone: config.timezone }) }}</p>
         </div>
-        <button class="btn btn-primary" type="submit" :disabled="saving">
+        <UButton class="justify-center" type="submit" :disabled="saving">
           {{ t(saving ? 'common.saving' : 'common.save') }}
-        </button>
+        </UButton>
       </form>
-      <button v-else class="btn btn-secondary" @click="load">{{ t('common.refresh') }}</button>
-    </div>
+      <UButton color="neutral" variant="outline" v-else class="justify-center" @click="load">{{ t('common.refresh') }}</UButton>
+    </UCard>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

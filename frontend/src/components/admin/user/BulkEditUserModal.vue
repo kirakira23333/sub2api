@@ -6,30 +6,30 @@
     @close="emit('close')"
   >
     <form id="bulk-edit-user-limits-form" class="space-y-5" @submit.prevent="handleSubmit">
-      <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <p class="text-sm font-medium text-default">
         {{ t('admin.users.bulkLimits.selectedCount', { count: selectedIds.length }) }}
       </p>
 
-      <div class="divide-y divide-gray-200 border-y border-gray-200 dark:divide-dark-700 dark:border-dark-700">
+      <div class="divide-y divide-default border-y border-default">
         <div class="space-y-3 py-4">
           <div class="flex items-center justify-between gap-4">
             <label for="bulk-concurrency" class="input-label mb-0">
               {{ t('admin.users.columns.concurrency') }}
             </label>
-            <Toggle
+            <USwitch
               v-model="enableConcurrency"
               :aria-label="t('admin.users.bulkLimits.enableConcurrency')"
               data-test="enable-concurrency"
             />
           </div>
-          <input
+          <UInput
             v-if="enableConcurrency"
             id="bulk-concurrency"
-            v-model="concurrencyValue"
+            v-model.number="concurrencyValue"
             type="number"
             min="0"
             step="1"
-            class="input"
+            class="w-full"
             data-test="concurrency-input"
           />
         </div>
@@ -39,20 +39,20 @@
             <label for="bulk-rpm-limit" class="input-label mb-0">
               {{ t('admin.users.form.rpmLimit') }}
             </label>
-            <Toggle
+            <USwitch
               v-model="enableRPMLimit"
               :aria-label="t('admin.users.bulkLimits.enableRPMLimit')"
               data-test="enable-rpm-limit"
             />
           </div>
           <div v-if="enableRPMLimit">
-            <input
+            <UInput
               id="bulk-rpm-limit"
-              v-model="rpmLimitValue"
+              v-model.number="rpmLimitValue"
               type="number"
               min="0"
               step="1"
-              class="input"
+              class="w-full"
               data-test="rpm-limit-input"
             />
             <p v-if="parsedRPMLimit === 0" class="input-hint">
@@ -72,24 +72,26 @@
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button type="button" class="btn btn-secondary" @click="emit('close')">
+        <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="emit('close')">
           {{ t('common.cancel') }}
-        </button>
-        <button
+        </UButton>
+        <UButton
           type="submit"
           form="bulk-edit-user-limits-form"
-          class="btn btn-primary"
+          class="justify-center"
           :disabled="!canSubmit"
           data-test="submit"
         >
           {{ submitting ? t('admin.users.bulkLimits.applying') : t('admin.users.bulkLimits.apply') }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'
@@ -97,7 +99,7 @@ import { extractApiErrorMessage } from '@/utils/apiError'
 import type { BatchUpdateUserLimitsRequest } from '@/api/admin/users'
 import { useAppStore } from '@/stores/app'
 import BaseDialog from '@/components/common/BaseDialog.vue'
-import Toggle from '@/components/common/Toggle.vue'
+import USwitch from '@nuxt/ui/components/Switch.vue'
 
 const props = defineProps<{
   show: boolean

@@ -3,7 +3,7 @@
     <Icon :name="icon" size="md" class="dashboard-shortcut-icon" />
     <span class="min-w-0 flex-1 text-left">
       <span class="block font-medium">{{ label }}</span>
-      <span class="block text-xs font-normal text-gray-500 dark:text-gray-400">{{ description }}</span>
+      <span class="block text-xs font-normal text-muted">{{ description }}</span>
     </span>
     <Icon name="chevronRight" size="sm" class="shrink-0 text-gray-400" />
   </UButton>

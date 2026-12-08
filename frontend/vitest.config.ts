@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import { resolve } from 'path'
 import vue from '@vitejs/plugin-vue'
-import dashboardUi from './dashboard-ui.mjs'
+import siteUi from './ui.mjs'
 
 export default defineConfig({
-  plugins: [vue(), dashboardUi()],
+  plugins: [vue(), siteUi()],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

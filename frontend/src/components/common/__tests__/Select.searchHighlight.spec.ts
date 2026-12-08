@@ -25,7 +25,7 @@ async function open(props: Record<string, unknown> = {}) {
 }
 
 async function search(query: string) {
-  const input = document.querySelector<HTMLInputElement>('.select-search-input')!
+  const input = document.querySelector<HTMLInputElement>('[data-slot="input"] input')!
   await new DOMWrapper(input).setValue(query)
 }
 

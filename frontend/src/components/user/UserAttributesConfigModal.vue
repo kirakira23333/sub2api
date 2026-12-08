@@ -3,13 +3,13 @@
     <div class="space-y-4">
       <!-- Header with Add Button -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-gray-500 dark:text-dark-400">
+        <p class="text-sm text-muted">
           {{ t('admin.users.attributes.description') }}
         </p>
-        <button @click="openCreateModal" class="btn btn-primary btn-sm">
+        <UButton size="sm" @click="openCreateModal" class="justify-center">
           <Icon name="plus" size="sm" class="mr-1.5" :stroke-width="2" />
           {{ t('admin.users.attributes.addAttribute') }}
-        </button>
+        </UButton>
       </div>
 
       <!-- Loading State -->
@@ -26,20 +26,20 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
         </svg>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
+        <p class="mt-2 text-sm text-muted">
           {{ t('admin.users.attributes.noAttributes') }}
         </p>
-        <p class="text-xs text-gray-400 dark:text-dark-500">
+        <p class="text-xs text-dimmed">
           {{ t('admin.users.attributes.noAttributesHint') }}
         </p>
       </div>
 
       <!-- Attributes List -->
       <div v-else class="max-h-96 space-y-2 overflow-y-auto">
-        <div
+        <UCard :ui="{ body: 'contents' }"
           v-for="attr in attributes"
           :key="attr.id"
-          class="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 dark:border-dark-600 dark:bg-dark-800"
+          class="flex items-center gap-3 p-3"
         >
           <!-- Drag Handle -->
           <div class="cursor-move text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" :title="t('admin.users.attributes.dragToReorder')">
@@ -49,49 +49,49 @@
           <!-- Attribute Info -->
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
-              <span class="font-medium text-gray-900 dark:text-white">{{ attr.name }}</span>
-              <span class="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-500 dark:bg-dark-700 dark:text-dark-400">
+              <span class="font-medium text-highlighted">{{ attr.name }}</span>
+              <span class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">
                 {{ attr.key }}
               </span>
-              <span v-if="attr.required" class="badge badge-danger text-xs">
+              <UBadge color="error" variant="subtle" v-if="attr.required" class="text-xs">
                 {{ t('admin.users.attributes.required') }}
-              </span>
-              <span v-if="!attr.enabled" class="badge badge-gray text-xs">
+              </UBadge>
+              <UBadge color="neutral" variant="subtle" v-if="!attr.enabled" class="text-xs">
                 {{ t('common.disabled') }}
-              </span>
+              </UBadge>
             </div>
-            <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-500 dark:text-dark-400">
-              <span class="badge badge-gray">{{ t(`admin.users.attributes.types.${attr.type}`) }}</span>
+            <div class="mt-0.5 flex items-center gap-2 text-xs text-muted">
+              <UBadge color="neutral" variant="subtle">{{ t(`admin.users.attributes.types.${attr.type}`) }}</UBadge>
               <span v-if="attr.description" class="truncate">{{ attr.description }}</span>
             </div>
           </div>
 
           <!-- Actions -->
           <div class="flex items-center gap-1">
-            <button
+            <UButton color="neutral" variant="ghost"
               @click="openEditModal(attr)"
-              class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-primary-600 dark:hover:bg-dark-700 dark:hover:text-primary-400"
+              class="p-1.5 hover:text-primary-600 dark:hover:text-primary-400"
               :title="t('common.edit')"
             >
               <Icon name="edit" size="sm" />
-            </button>
-            <button
+            </UButton>
+            <UButton color="neutral" variant="ghost"
               @click="confirmDelete(attr)"
-              class="rounded-lg p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+              class="p-1.5 hover:text-red-600 dark:hover:text-red-400"
               :title="t('common.delete')"
             >
               <Icon name="trash" size="sm" />
-            </button>
+            </UButton>
           </div>
-        </div>
+        </UCard>
       </div>
     </div>
 
     <template #footer>
       <div class="flex justify-end">
-        <button @click="emit('close')" class="btn btn-secondary">
+        <UButton color="neutral" variant="outline" @click="emit('close')" class="justify-center">
           {{ t('common.close') }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
@@ -107,12 +107,12 @@
       <!-- Key -->
       <div>
         <label class="input-label">{{ t('admin.users.attributes.key') }}</label>
-        <input
+        <UInput :ui="{ base: 'font-mono' }"
           v-model="form.key"
           type="text"
           required
           pattern="^[a-zA-Z][a-zA-Z0-9_]*$"
-          class="input font-mono"
+          class="w-full"
           :placeholder="t('admin.users.attributes.keyHint')"
           :disabled="!!editingAttribute"
         />
@@ -122,11 +122,11 @@
       <!-- Name -->
       <div>
         <label class="input-label">{{ t('admin.users.attributes.name') }}</label>
-        <input
+        <UInput
           v-model="form.name"
           type="text"
           required
-          class="input"
+          class="w-full"
           :placeholder="t('admin.users.attributes.nameHint')"
         />
       </div>
@@ -144,41 +144,41 @@
       <div v-if="form.type === 'select' || form.type === 'multi_select'" class="space-y-2">
         <label class="input-label">{{ t('admin.users.attributes.options') }}</label>
         <div v-for="(option, index) in form.options" :key="getOptionKey(option)" class="flex items-center gap-2">
-          <input
+          <UInput :ui="{ base: 'font-mono text-sm' }"
             v-model="option.value"
             type="text"
-            class="input flex-1 font-mono text-sm"
+            class="w-full flex-1"
             :placeholder="t('admin.users.attributes.optionValue')"
             required
           />
-          <input
+          <UInput :ui="{ base: 'text-sm' }"
             v-model="option.label"
             type="text"
-            class="input flex-1 text-sm"
+            class="w-full flex-1"
             :placeholder="t('admin.users.attributes.optionLabel')"
             required
           />
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
             @click="removeOption(index)"
-            class="rounded-lg p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600"
+            class="p-1.5 hover:text-red-600"
           >
             <Icon name="x" size="sm" :stroke-width="2" />
-          </button>
+          </UButton>
         </div>
-        <button type="button" @click="addOption" class="btn btn-secondary btn-sm">
+        <UButton color="neutral" variant="outline" size="sm" type="button" @click="addOption" class="justify-center">
           <Icon name="plus" size="sm" class="mr-1" :stroke-width="2" />
           {{ t('admin.users.attributes.addOption') }}
-        </button>
+        </UButton>
       </div>
 
       <!-- Description -->
       <div>
         <label class="input-label">{{ t('admin.users.attributes.fieldDescription') }}</label>
-        <input
+        <UInput
           v-model="form.description"
           type="text"
-          class="input"
+          class="w-full"
           :placeholder="t('admin.users.attributes.fieldDescriptionHint')"
         />
       </div>
@@ -186,10 +186,10 @@
       <!-- Placeholder -->
       <div>
         <label class="input-label">{{ t('admin.users.attributes.placeholder') }}</label>
-        <input
+        <UInput
           v-model="form.placeholder"
           type="text"
-          class="input"
+          class="w-full"
           :placeholder="t('admin.users.attributes.placeholderHint')"
         />
       </div>
@@ -197,28 +197,36 @@
       <!-- Required & Enabled -->
       <div class="flex items-center gap-6">
         <label class="flex items-center gap-2">
-          <input v-model="form.required" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600" />
-          <span class="text-sm text-gray-700 dark:text-gray-300">{{ t('admin.users.attributes.required') }}</span>
+          <UCheckbox
+            as="span"
+            :model-value="!!(form.required)"
+            @update:model-value="form.required = $event === true"
+          />
+          <span class="text-sm text-default">{{ t('admin.users.attributes.required') }}</span>
         </label>
         <label class="flex items-center gap-2">
-          <input v-model="form.enabled" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600" />
-          <span class="text-sm text-gray-700 dark:text-gray-300">{{ t('admin.users.attributes.enabled') }}</span>
+          <UCheckbox
+            as="span"
+            :model-value="!!(form.enabled)"
+            @update:model-value="form.enabled = $event === true"
+          />
+          <span class="text-sm text-default">{{ t('admin.users.attributes.enabled') }}</span>
         </label>
       </div>
     </form>
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button @click="closeEditModal" type="button" class="btn btn-secondary">
+        <UButton color="neutral" variant="outline" @click="closeEditModal" type="button" class="justify-center">
           {{ t('common.cancel') }}
-        </button>
-        <button type="submit" form="attribute-form" :disabled="saving" class="btn btn-primary">
+        </UButton>
+        <UButton type="submit" form="attribute-form" :disabled="saving" class="justify-center">
           <svg v-if="saving" class="-ml-1 mr-2 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
           </svg>
           {{ saving ? t('common.saving') : (editingAttribute ? t('common.update') : t('common.create')) }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
@@ -237,6 +245,11 @@
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import UBadge from '@nuxt/ui/components/Badge.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

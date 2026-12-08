@@ -29,7 +29,7 @@ async function open(searchable: boolean | 'auto' = 'auto') {
 describe('Select keyboard focus', () => {
   it.each([false, 'auto'] as const)('selects an enabled option without a search input (%s)', async (searchable) => {
     await open(searchable)
-    expect(document.activeElement).toBe(document.querySelector('[role="listbox"]'))
+    expect(document.querySelector('[data-slot="content"]')?.contains(document.activeElement)).toBe(true)
     await press('ArrowDown')
     await press('Enter')
     expect(wrapper.emitted('update:modelValue')).toEqual([['beta']])
@@ -47,7 +47,7 @@ describe('Select keyboard focus', () => {
 
   it('keeps focus in the search input when search is enabled', async () => {
     await open(true)
-    expect(document.activeElement).toBe(document.querySelector('.select-search-input'))
+    expect(document.activeElement).toBe(document.querySelector('[data-slot="input"] input'))
     await press('ArrowDown')
     await press('Enter')
     expect(wrapper.emitted('update:modelValue')).toEqual([['beta']])

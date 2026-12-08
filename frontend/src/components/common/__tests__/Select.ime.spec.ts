@@ -17,7 +17,7 @@ describe('Select IME keyboard input', () => {
     })
     await wrapper.get('button').trigger('click')
     await nextTick()
-    const input = document.querySelector<HTMLInputElement>('.select-search-input')!
+    const input = document.querySelector<HTMLInputElement>('[data-slot="input"] input')!
     expect(document.activeElement).toBe(input)
     const composing = new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true })
     input.dispatchEvent(composing)

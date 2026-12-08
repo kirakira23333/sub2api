@@ -1,17 +1,17 @@
 <template>
-  <div class="card p-4">
-    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+  <UCard :ui="{ body: 'contents' }" class="p-4">
+    <h3 class="mb-4 text-sm font-semibold text-highlighted">
       {{ t('payment.admin.topUsers') }}
     </h3>
     <div
       v-if="!hasUsers(props.users)"
-      class="flex h-32 items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+      class="flex h-32 items-center justify-center text-sm text-muted"
     >
       {{ t('payment.admin.noData') }}
     </div>
     <div v-else class="space-y-2">
       <div v-for="[currency, currencyUsers] in sortedUsers(props.users)" :key="currency" class="space-y-2">
-        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ currency }}</p>
+        <p class="text-xs font-semibold text-muted">{{ currency }}</p>
         <div
           v-for="(user, idx) in currencyUsers"
           :key="user.user_id"
@@ -26,18 +26,19 @@
             >
               {{ idx + 1 }}
             </span>
-            <span class="text-sm text-gray-700 dark:text-gray-300">{{ user.email }}</span>
+            <span class="text-sm text-default">{{ user.email }}</span>
           </div>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
+          <span class="text-sm font-medium text-highlighted">
             {{ formatMoney(currency, user.amount) }}
           </span>
         </div>
       </div>
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { useI18n } from 'vue-i18n'
 import type { TopUserPaymentStats } from '@/types/payment'
 

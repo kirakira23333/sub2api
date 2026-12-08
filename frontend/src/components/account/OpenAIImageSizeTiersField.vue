@@ -38,13 +38,13 @@ const testId = (tier: OpenAIImageSizeTier) => `${props.testIdPrefix ?? 'openai-i
       >
         <input
           type="checkbox"
-          class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-500"
+          class="rounded border-accented text-primary-600 focus:ring-primary-500"
           :data-testid="testId(tier)"
           :checked="model.includes(tier)"
           :disabled="disabled"
           @change="toggleTier(tier, $event)"
         />
-        <span class="text-gray-700 dark:text-gray-200">{{ tier }}</span>
+        <span class="text-default">{{ tier }}</span>
       </label>
     </div>
     <p class="input-hint">{{ t('admin.accounts.openai.imageSizeTiersDesc') }}</p>

@@ -54,7 +54,7 @@ function mountView() {
         Select: true,
         Icon: true,
         PlatformIcon: true,
-        Toggle: true
+        USwitch: true
       }
     }
   })

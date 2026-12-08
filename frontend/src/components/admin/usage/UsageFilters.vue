@@ -7,12 +7,12 @@
         <!-- User Search -->
         <div ref="userSearchRef" class="usage-filter-dropdown relative w-full sm:w-auto sm:min-w-[240px]">
           <label class="input-label">{{ t('admin.usage.userFilter') }}</label>
-          <input
+          <UInput :ui="{ base: 'pr-8' }"
             v-model="userKeyword"
             type="text"
-            class="input pr-8"
+            class="w-full"
             :placeholder="t('admin.usage.searchUserPlaceholder')"
-            @input="debounceUserSearch"
+            @update:model-value="debounceUserSearch"
             @focus="showUserDropdown = true"
           />
           <button
@@ -26,7 +26,7 @@
           </button>
           <div
             v-if="showUserDropdown && (userResults.length > 0 || userKeyword)"
-            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-white shadow-lg dark:bg-dark-800"
+            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-default shadow-lg"
           >
             <button
               v-for="u in userResults"
@@ -44,12 +44,12 @@
         <!-- API Key Search -->
         <div ref="apiKeySearchRef" class="usage-filter-dropdown relative w-full sm:w-auto sm:min-w-[240px]">
           <label class="input-label">{{ t('usage.apiKeyFilter') }}</label>
-          <input
+          <UInput :ui="{ base: 'pr-8' }"
             v-model="apiKeyKeyword"
             type="text"
-            class="input pr-8"
+            class="w-full"
             :placeholder="t('admin.usage.searchApiKeyPlaceholder')"
-            @input="debounceApiKeySearch"
+            @update:model-value="debounceApiKeySearch"
             @focus="onApiKeyFocus"
           />
           <button
@@ -63,7 +63,7 @@
           </button>
           <div
             v-if="showApiKeyDropdown && apiKeyResults.length > 0"
-            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-white shadow-lg dark:bg-dark-800"
+            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-default shadow-lg"
           >
             <button
               v-for="k in apiKeyResults"
@@ -87,12 +87,12 @@
         <!-- Account Filter -->
         <div ref="accountSearchRef" class="usage-filter-dropdown relative w-full sm:w-auto sm:min-w-[220px]">
           <label class="input-label">{{ t('admin.usage.account') }}</label>
-          <input
+          <UInput :ui="{ base: 'pr-8' }"
             v-model="accountKeyword"
             type="text"
-            class="input pr-8"
+            class="w-full"
             :placeholder="t('admin.usage.searchAccountPlaceholder')"
-            @input="debounceAccountSearch"
+            @update:model-value="debounceAccountSearch"
             @focus="showAccountDropdown = true"
           />
           <button
@@ -106,7 +106,7 @@
           </button>
           <div
             v-if="showAccountDropdown && (accountResults.length > 0 || accountKeyword)"
-            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-white shadow-lg dark:bg-dark-800"
+            class="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-default shadow-lg"
           >
             <button
               v-for="a in accountResults"
@@ -178,20 +178,20 @@
 
       <!-- Right: actions -->
       <div v-if="showActions" class="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
-        <button type="button" @click="$emit('refresh')" class="btn btn-secondary">
+        <UButton color="neutral" variant="outline" type="button" @click="$emit('refresh')" class="justify-center">
           {{ t('common.refresh') }}
-        </button>
-        <button type="button" @click="$emit('reset')" class="btn btn-secondary">
+        </UButton>
+        <UButton color="neutral" variant="outline" type="button" @click="$emit('reset')" class="justify-center">
           {{ t('common.reset') }}
-        </button>
+        </UButton>
         <slot name="after-reset" />
         <template v-if="mode === 'usage'">
-          <button type="button" @click="$emit('cleanup')" class="btn btn-danger">
+          <UButton color="error" type="button" @click="$emit('cleanup')" class="justify-center">
             {{ t('admin.usage.cleanup.button') }}
-          </button>
-          <button type="button" @click="$emit('export')" :disabled="exporting" class="btn btn-primary">
+          </UButton>
+          <UButton type="button" @click="$emit('export')" :disabled="exporting" class="justify-center">
             {{ t('usage.exportExcel') }}
-          </button>
+          </UButton>
         </template>
       </div>
     </div>
@@ -199,6 +199,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, onMounted, onUnmounted, toRef, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'

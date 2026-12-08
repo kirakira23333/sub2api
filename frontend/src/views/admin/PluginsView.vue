@@ -2,22 +2,22 @@
   <AppLayout>
     <div class="space-y-6">
       <section
-        class="flex flex-col gap-4 border-b border-gray-200 pb-5 dark:border-dark-700 sm:flex-row sm:items-end sm:justify-between"
+        class="flex flex-col gap-4 border-b border-default pb-5 sm:flex-row sm:items-end sm:justify-between"
       >
         <div class="min-w-0">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-lg font-semibold text-highlighted">
             {{ t("admin.plugins.title") }}
           </h2>
-          <p class="mt-1 max-w-3xl text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 max-w-3xl text-sm text-muted">
             {{ t("admin.plugins.description") }}
           </p>
           <div
-            class="mt-3 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300"
+            class="mt-3 flex flex-wrap gap-2 text-xs text-toned"
           >
-            <span class="rounded bg-gray-100 px-2 py-1 dark:bg-dark-700">{{
+            <span class="rounded bg-elevated px-2 py-1">{{
               t("admin.plugins.onlyOpenAI")
             }}</span>
-            <span class="rounded bg-gray-100 px-2 py-1 dark:bg-dark-700">{{
+            <span class="rounded bg-elevated px-2 py-1">{{
               t("admin.plugins.noAccountCoupling")
             }}</span>
           </div>
@@ -31,29 +31,29 @@
             accept=".s2plugin,application/zip"
             @change="handleFileSelected"
           />
-          <button
+          <UButton
             type="button"
-            class="btn btn-primary"
+            class="justify-center"
             :disabled="uploading"
             @click="fileInput?.click()"
           >
             <Icon name="upload" size="sm" />
             {{ uploading ? t("common.processing") : t("admin.plugins.upload") }}
-          </button>
-          <button
+          </UButton>
+          <UButton color="neutral" variant="outline"
             type="button"
-            class="btn btn-secondary"
+            class="justify-center"
             :disabled="loading"
             :title="t('common.refresh')"
             @click="loadPlugins"
           >
             <Icon name="refresh" size="sm" />
             <span class="sr-only">{{ t("common.refresh") }}</span>
-          </button>
+          </UButton>
         </div>
       </section>
 
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-muted">
         {{ t("admin.plugins.uploadHint") }}
       </p>
 
@@ -73,30 +73,30 @@
 
       <div
         v-else-if="plugins.length === 0"
-        class="flex min-h-56 flex-col items-center justify-center border border-dashed border-gray-300 px-6 text-center dark:border-dark-600"
+        class="flex min-h-56 flex-col items-center justify-center border border-dashed border-accented px-6 text-center"
       >
         <Icon name="cube" size="xl" class="text-gray-400" />
-        <p class="mt-3 font-medium text-gray-800 dark:text-gray-200">
+        <p class="mt-3 font-medium text-highlighted">
           {{ t("admin.plugins.empty") }}
         </p>
-        <p class="mt-1 max-w-lg text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-1 max-w-lg text-sm text-muted">
           {{ t("admin.plugins.emptyHint") }}
         </p>
       </div>
 
       <div v-else class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <article
+        <UCard as="article" :ui="{ body: 'contents' }"
           v-for="plugin in plugins"
           :key="plugin.id"
-          class="card overflow-hidden border border-gray-200 dark:border-dark-700"
+          class="overflow-hidden"
         >
           <div
-            class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 p-5 dark:border-dark-700"
+            class="flex flex-wrap items-start justify-between gap-3 border-b border-muted p-5"
           >
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3
-                  class="truncate text-base font-semibold text-gray-900 dark:text-white"
+                  class="truncate text-base font-semibold text-highlighted"
                 >
                   {{ plugin.name }}
                 </h3>
@@ -116,19 +116,19 @@
               </p>
               <p
                 v-if="plugin.description"
-                class="mt-2 text-sm text-gray-600 dark:text-gray-300"
+                class="mt-2 text-sm text-toned"
               >
                 {{ plugin.description }}
               </p>
             </div>
-            <button
+            <UButton color="neutral" variant="outline" size="sm"
               type="button"
-              class="btn btn-secondary btn-sm"
+              class="justify-center"
               @click="openConfiguration(plugin)"
             >
               <Icon name="cog" size="sm" />
               {{ t("admin.plugins.configure") }}
-            </button>
+            </UButton>
           </div>
 
           <div class="grid grid-cols-1 gap-x-6 gap-y-4 p-5 md:grid-cols-2">
@@ -143,7 +143,7 @@
                 >
                   {{ t(`admin.plugins.${plugin.compatibility.status}`) }}
                 </span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">{{
+                <span class="text-xs text-muted">{{
                   plugin.compatibility.message
                 }}</span>
               </div>
@@ -153,19 +153,19 @@
                 <dt class="text-gray-500">
                   {{ t("admin.plugins.currentVersion") }}
                 </dt>
-                <dd class="font-mono text-gray-800 dark:text-gray-200">
+                <dd class="font-mono text-highlighted">
                   {{ plugin.compatibility.current_sub2api_version }}
                 </dd>
                 <dt class="text-gray-500">
                   {{ t("admin.plugins.requiredVersion") }}
                 </dt>
-                <dd class="font-mono text-gray-800 dark:text-gray-200">
+                <dd class="font-mono text-highlighted">
                   {{ plugin.compatibility.required_sub2api_version }}
                 </dd>
                 <dt class="text-gray-500">
                   {{ t("admin.plugins.recommendedVersion") }}
                 </dt>
-                <dd class="font-mono text-gray-800 dark:text-gray-200">
+                <dd class="font-mono text-highlighted">
                   {{ plugin.compatibility.recommended_sub2api_version || "-" }}
                 </dd>
               </dl>
@@ -191,7 +191,7 @@
                   }}
                 </span>
                 <span
-                  class="rounded bg-gray-100 px-2 py-0.5 text-gray-600 dark:bg-dark-700 dark:text-gray-300"
+                  class="rounded bg-elevated px-2 py-0.5 text-toned"
                 >
                   {{ t("admin.plugins.signature") }}:
                   {{ t(`admin.plugins.${plugin.signature_status}`) }}
@@ -213,7 +213,7 @@
 
             <div class="md:col-span-2">
               <label
-                class="flex items-center justify-between gap-4 text-xs font-medium text-gray-600 dark:text-gray-300"
+                class="flex items-center justify-between gap-4 text-xs font-medium text-toned"
               >
                 <span>{{ t("admin.plugins.rollout") }}</span>
                 <span class="w-11 text-right font-mono"
@@ -236,31 +236,31 @@
           </div>
 
           <div
-            class="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-5 py-4 dark:border-dark-700"
+            class="flex flex-wrap justify-end gap-2 border-t border-muted px-5 py-4"
           >
-            <button
+            <UButton color="neutral" variant="outline" size="sm"
               type="button"
-              class="btn btn-secondary btn-sm"
+              class="justify-center"
               :disabled="busyID === plugin.id"
               @click="testPlugin(plugin)"
             >
               <Icon name="beaker" size="sm" />
               {{ t("admin.plugins.test") }}
-            </button>
-            <button
+            </UButton>
+            <UButton color="neutral" variant="outline" size="sm"
               v-if="hasEnabledBinding(plugin)"
               type="button"
-              class="btn btn-secondary btn-sm"
+              class="justify-center"
               :disabled="busyID === plugin.id"
               @click="disablePlugin(plugin)"
             >
               <Icon name="ban" size="sm" />
               {{ t("admin.plugins.disable") }}
-            </button>
-            <button
+            </UButton>
+            <UButton size="sm"
               v-else
               type="button"
-              class="btn btn-primary btn-sm"
+              class="justify-center"
               :disabled="
                 busyID === plugin.id ||
                 plugin.state === 'starting' ||
@@ -270,18 +270,18 @@
             >
               <Icon name="play" size="sm" />
               {{ t("admin.plugins.enable") }}
-            </button>
-            <button
+            </UButton>
+            <UButton color="error" size="sm"
               type="button"
-              class="btn btn-danger btn-sm"
+              class="justify-center"
               :disabled="busyID === plugin.id || hasEnabledBinding(plugin)"
               @click="uninstallPlugin(plugin)"
             >
               <Icon name="trash" size="sm" />
               {{ t("admin.plugins.uninstall") }}
-            </button>
+            </UButton>
           </div>
-        </article>
+        </UCard>
       </div>
 
       <BaseDialog
@@ -293,7 +293,7 @@
         @close="closeConfiguration"
       >
         <div
-          class="relative min-h-[520px] overflow-hidden bg-gray-50 dark:bg-dark-900"
+          class="relative min-h-[520px] overflow-hidden bg-muted"
           :style="{ height: `${iframeHeight}px` }"
         >
           <div
@@ -307,7 +307,7 @@
             class="absolute inset-0 z-20 flex flex-col items-center justify-center p-8 text-center"
           >
             <Icon name="exclamationTriangle" size="xl" class="text-amber-500" />
-            <p class="mt-3 font-medium text-gray-800 dark:text-gray-200">
+            <p class="mt-3 font-medium text-highlighted">
               {{ t("admin.plugins.uiUnavailable") }}
             </p>
             <p class="mt-1 max-w-xl text-sm text-gray-500">{{ uiError }}</p>
@@ -318,7 +318,7 @@
             :src="uiSession.url"
             sandbox="allow-scripts"
             referrerpolicy="no-referrer"
-            class="h-full w-full border-0 bg-white dark:bg-dark-900"
+            class="h-full w-full border-0 bg-default"
             :title="
               t('admin.plugins.configTitle', { name: configPlugin?.name || '' })
             "
@@ -333,6 +333,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {

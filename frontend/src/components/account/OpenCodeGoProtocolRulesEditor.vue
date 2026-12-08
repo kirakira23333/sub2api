@@ -14,10 +14,10 @@
     <div v-if="rows.length > 0" class="mb-2 space-y-2">
       <div v-for="(row, index) in rows" :key="getRowKey(row)">
         <div class="flex items-center gap-2">
-          <input
+          <UInput :ui="{ base: 'font-mono text-sm' }"
             v-model="row.pattern"
             type="text"
-            class="input flex-1 font-mono text-sm"
+            class="w-full flex-1"
             :placeholder="t('admin.accounts.opencodeGo.protocolRules.patternPlaceholder')"
             :data-testid="`opencode-go-protocol-pattern-${index}`"
           />
@@ -31,18 +31,18 @@
               {{ t(`admin.accounts.cnProviders.apiProtocol.${option.labelKey}`) }}
             </option>
           </select>
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
-            class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
+            class="p-2 text-red-500 hover:text-red-600"
             :aria-label="t('admin.accounts.opencodeGo.protocolRules.remove')"
             @click="removeRow(index)"
           >
             <Icon name="trash" size="sm" />
-          </button>
+          </UButton>
         </div>
         <div
           v-if="protocolOptions.length > 1"
-          class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400"
+          class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted"
           :title="t('admin.accounts.opencodeGo.protocolRules.alsoSupportsHint')"
         >
           <span>{{ t('admin.accounts.opencodeGo.protocolRules.alsoSupports') }}</span>
@@ -64,24 +64,26 @@
       </div>
     </div>
     <div
-      class="mb-2 flex items-center gap-2 rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500 dark:border-dark-600 dark:bg-dark-800/60 dark:text-gray-400"
+      class="mb-2 flex items-center gap-2 rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs text-muted dark:border-dark-600 dark:bg-dark-800/60"
       data-testid="opencode-go-protocol-fallback"
     >
       <span class="flex-1 font-mono">*</span>
       <span>{{ t(`admin.accounts.opencodeGo.protocolRules.${hasModelCatalog ? 'catalogFallback' : 'fallback'}`) }}</span>
     </div>
-    <button
+    <UButton color="neutral" variant="ghost"
       type="button"
-      class="w-full rounded-lg border-2 border-dashed border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-700 dark:border-dark-500 dark:text-gray-400 dark:hover:border-dark-400 dark:hover:text-gray-300"
+      class="w-full border-2 border-dashed px-4 py-2 justify-center"
       data-testid="opencode-go-protocol-add-rule"
       @click="addRow"
     >
       {{ t('admin.accounts.opencodeGo.protocolRules.add') }}
-    </button>
+    </UButton>
   </div>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'

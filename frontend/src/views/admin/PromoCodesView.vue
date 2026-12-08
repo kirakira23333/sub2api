@@ -5,12 +5,12 @@
         <div class="flex flex-wrap items-center gap-3">
           <!-- Left: Search + Filters -->
           <div class="flex-1 sm:max-w-64">
-            <input
+            <UInput
               v-model="searchQuery"
               type="text"
               :placeholder="t('admin.promo.searchCodes')"
-              class="input"
-              @input="handleSearch"
+              class="w-full"
+              @update:model-value="handleSearch"
             />
           </div>
           <Select
@@ -22,18 +22,18 @@
 
           <!-- Right: Action buttons -->
           <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
-            <button
+            <UButton color="neutral" variant="outline"
               @click="loadCodes"
               :disabled="loading"
-              class="btn btn-secondary"
+              class="justify-center"
               :title="t('common.refresh')"
             >
               <Icon name="refresh" size="md" :class="loading ? 'animate-spin' : ''" />
-            </button>
-            <button @click="showCreateDialog = true" class="btn btn-primary">
+            </UButton>
+            <UButton @click="showCreateDialog = true" class="justify-center">
               <Icon name="plus" size="md" class="mr-1" />
               {{ t('admin.promo.createCode') }}
-            </button>
+            </UButton>
           </div>
         </div>
       </template>
@@ -50,7 +50,7 @@
         >
           <template #cell-code="{ value }">
             <div class="flex items-center space-x-2">
-              <code class="font-mono text-sm text-gray-900 dark:text-gray-100">{{ value }}</code>
+              <code class="font-mono text-sm text-highlighted">{{ value }}</code>
               <button
                 @click="copyToClipboard(value)"
                 :class="[
@@ -75,13 +75,13 @@
           </template>
 
           <template #cell-bonus_amount="{ value }">
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-sm font-medium text-highlighted">
               ${{ value.toFixed(2) }}
             </span>
           </template>
 
           <template #cell-usage="{ row }">
-            <span class="text-sm text-gray-600 dark:text-gray-300">
+            <span class="text-sm text-toned">
               {{ row.used_count }} / {{ row.max_uses === 0 ? '∞' : row.max_uses }}
             </span>
           </template>
@@ -98,47 +98,47 @@
           </template>
 
           <template #cell-expires_at="{ value }">
-            <span class="text-sm text-gray-500 dark:text-dark-400">
+            <span class="text-sm text-muted">
               {{ value ? formatDateTime(value) : t('admin.promo.neverExpires') }}
             </span>
           </template>
 
           <template #cell-created_at="{ value }">
-            <span class="text-sm text-gray-500 dark:text-dark-400">
+            <span class="text-sm text-muted">
               {{ formatDateTime(value) }}
             </span>
           </template>
 
           <template #cell-actions="{ row }">
             <div class="flex items-center space-x-1">
-              <button
+              <UButton color="neutral" variant="ghost"
                 @click="copyRegisterLink(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
+                class="flex flex-col items-center gap-0.5 p-1.5 hover:text-green-600 dark:hover:text-green-400"
                 :title="t('admin.promo.copyRegisterLink')"
               >
                 <Icon name="link" size="sm" />
-              </button>
-              <button
+              </UButton>
+              <UButton color="neutral" variant="ghost"
                 @click="handleViewUsages(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+                class="flex flex-col items-center gap-0.5 p-1.5 hover:text-blue-600 dark:hover:text-blue-400"
                 :title="t('admin.promo.viewUsages')"
               >
                 <Icon name="eye" size="sm" />
-              </button>
-              <button
+              </UButton>
+              <UButton color="neutral" variant="ghost"
                 @click="handleEdit(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-600 dark:hover:text-gray-300"
+                class="flex flex-col items-center gap-0.5 p-1.5"
                 :title="t('common.edit')"
               >
                 <Icon name="edit" size="sm" />
-              </button>
-              <button
+              </UButton>
+              <UButton color="neutral" variant="ghost"
                 @click="handleDelete(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                class="flex flex-col items-center gap-0.5 p-1.5 hover:text-red-600 dark:hover:text-red-400"
                 :title="t('common.delete')"
               >
                 <Icon name="trash" size="sm" />
-              </button>
+              </UButton>
             </div>
           </template>
         </DataTable>
@@ -169,22 +169,22 @@
             {{ t('admin.promo.code') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('admin.promo.autoGenerate') }})</span>
           </label>
-          <input
+          <UInput :ui="{ base: 'font-mono uppercase' }"
             v-model="createForm.code"
             type="text"
-            class="input font-mono uppercase"
+            class="w-full"
             :placeholder="t('admin.promo.codePlaceholder')"
           />
         </div>
         <div>
           <label class="input-label">{{ t('admin.promo.bonusAmount') }}</label>
-          <input
+          <UInput
             v-model.number="createForm.bonus_amount"
             type="number"
             step="0.01"
             min="0"
             required
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -192,11 +192,11 @@
             {{ t('admin.promo.maxUses') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('admin.promo.zeroUnlimited') }})</span>
           </label>
-          <input
+          <UInput
             v-model.number="createForm.max_uses"
             type="number"
             min="0"
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -204,10 +204,10 @@
             {{ t('admin.promo.expiresAt') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('common.optional') }})</span>
           </label>
-          <input
+          <UInput
             v-model="createForm.expires_at_str"
             type="datetime-local"
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -215,22 +215,22 @@
             {{ t('admin.promo.notes') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('common.optional') }})</span>
           </label>
-          <textarea
+          <UTextarea
             v-model="createForm.notes"
-            rows="2"
-            class="input"
+            :rows="2"
+            class="w-full"
             :placeholder="t('admin.promo.notesPlaceholder')"
-          ></textarea>
+          ></UTextarea>
         </div>
       </form>
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button type="button" @click="showCreateDialog = false" class="btn btn-secondary">
+          <UButton color="neutral" variant="outline" type="button" @click="showCreateDialog = false" class="justify-center">
             {{ t('common.cancel') }}
-          </button>
-          <button type="submit" form="create-promo-form" :disabled="creating" class="btn btn-primary">
+          </UButton>
+          <UButton type="submit" form="create-promo-form" :disabled="creating" class="justify-center">
             {{ creating ? t('common.creating') : t('common.create') }}
-          </button>
+          </UButton>
         </div>
       </template>
     </BaseDialog>
@@ -245,21 +245,21 @@
       <form id="edit-promo-form" @submit.prevent="handleUpdate" class="space-y-4">
         <div>
           <label class="input-label">{{ t('admin.promo.code') }}</label>
-          <input
+          <UInput :ui="{ base: 'font-mono uppercase' }"
             v-model="editForm.code"
             type="text"
-            class="input font-mono uppercase"
+            class="w-full"
           />
         </div>
         <div>
           <label class="input-label">{{ t('admin.promo.bonusAmount') }}</label>
-          <input
+          <UInput
             v-model.number="editForm.bonus_amount"
             type="number"
             step="0.01"
             min="0"
             required
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -267,11 +267,11 @@
             {{ t('admin.promo.maxUses') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('admin.promo.zeroUnlimited') }})</span>
           </label>
-          <input
+          <UInput
             v-model.number="editForm.max_uses"
             type="number"
             min="0"
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -283,10 +283,10 @@
             {{ t('admin.promo.expiresAt') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('common.optional') }})</span>
           </label>
-          <input
+          <UInput
             v-model="editForm.expires_at_str"
             type="datetime-local"
-            class="input"
+            class="w-full"
           />
         </div>
         <div>
@@ -294,21 +294,21 @@
             {{ t('admin.promo.notes') }}
             <span class="ml-1 text-xs font-normal text-gray-400">({{ t('common.optional') }})</span>
           </label>
-          <textarea
+          <UTextarea
             v-model="editForm.notes"
-            rows="2"
-            class="input"
-          ></textarea>
+            :rows="2"
+            class="w-full"
+          ></UTextarea>
         </div>
       </form>
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button type="button" @click="closeEditDialog" class="btn btn-secondary">
+          <UButton color="neutral" variant="outline" type="button" @click="closeEditDialog" class="justify-center">
             {{ t('common.cancel') }}
-          </button>
-          <button type="submit" form="edit-promo-form" :disabled="updating" class="btn btn-primary">
+          </UButton>
+          <UButton type="submit" form="edit-promo-form" :disabled="updating" class="justify-center">
             {{ updating ? t('common.saving') : t('common.save') }}
-          </button>
+          </UButton>
         </div>
       </template>
     </BaseDialog>
@@ -323,7 +323,7 @@
       <div v-if="usagesLoading" class="flex items-center justify-center py-8">
         <Icon name="refresh" size="lg" class="animate-spin text-gray-400" />
       </div>
-      <div v-else-if="usages.length === 0" class="py-8 text-center text-gray-500 dark:text-gray-400">
+      <div v-else-if="usages.length === 0" class="py-8 text-center text-muted">
         {{ t('admin.promo.noUsages') }}
       </div>
       <div v-else class="space-y-3">
@@ -337,10 +337,10 @@
               <Icon name="user" size="sm" class="text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 {{ usage.user?.email || t('admin.promo.userPrefix', { id: usage.user_id }) }}
               </p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
+              <p class="text-xs text-muted">
                 {{ formatDateTime(usage.used_at) }}
               </p>
             </div>
@@ -364,9 +364,9 @@
       </div>
       <template #footer>
         <div class="flex justify-end">
-          <button type="button" @click="showUsagesDialog = false" class="btn btn-secondary">
+          <UButton color="neutral" variant="outline" type="button" @click="showUsagesDialog = false" class="justify-center">
             {{ t('common.close') }}
-          </button>
+          </UButton>
         </div>
       </template>
     </BaseDialog>
@@ -386,6 +386,9 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

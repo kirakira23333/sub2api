@@ -12,29 +12,7 @@ vi.mock('vue-i18n', async () => {
   }
 })
 
-const originalInnerWidth = window.innerWidth
 let unmountWrapper: (() => void) | undefined
-
-const setViewportWidth = (width: number) => {
-  Object.defineProperty(window, 'innerWidth', {
-    configurable: true,
-    value: width,
-  })
-}
-
-const mockTriggerRect = (left: number, width: number) => {
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    x: left,
-    y: 20,
-    top: 20,
-    right: left + width,
-    bottom: 60,
-    left,
-    width,
-    height: 40,
-    toJSON: () => ({}),
-  })
-}
 
 const openSelect = async () => {
   const wrapper = mount(Select, {
@@ -53,65 +31,22 @@ const openSelect = async () => {
   await wrapper.get('button').trigger('click')
   await nextTick()
 
-  return document.body.querySelector<HTMLElement>('.select-dropdown-portal')
+  return document.body.querySelector<HTMLElement>('[data-slot="content"]')
 }
 
 afterEach(() => {
   unmountWrapper?.()
   unmountWrapper = undefined
   document.body.innerHTML = ''
-  setViewportWidth(originalInnerWidth)
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
 describe('Select dropdown viewport constraints', () => {
-  it('preserves the existing 200px minimum width when space is available', async () => {
-    setViewportWidth(1024)
-    mockTriggerRect(20, 80)
-
+  it('keeps long options in a panel bounded by the viewport', async () => {
     const dropdown = await openSelect()
-
-    expect(dropdown).not.toBeNull()
-    expect(dropdown?.style.left).toBe('20px')
-    expect(dropdown?.style.minWidth).toBe('200px')
-    expect(dropdown?.style.maxWidth).toBe('996px')
-  })
-
-  it('shrinks the minimum width to fit near the right viewport edge', async () => {
-    setViewportWidth(320)
-    mockTriggerRect(220, 80)
-
-    const dropdown = await openSelect()
-
-    expect(dropdown).not.toBeNull()
-    expect(dropdown?.style.left).toBe('220px')
-    expect(dropdown?.style.minWidth).toBe('92px')
-    expect(dropdown?.style.maxWidth).toBe('92px')
-  })
-
-  it('clamps a trigger left of the viewport to the safe padding', async () => {
-    setViewportWidth(320)
-    mockTriggerRect(-20, 80)
-
-    const dropdown = await openSelect()
-
-    expect(dropdown).not.toBeNull()
-    expect(dropdown?.style.left).toBe('8px')
-    expect(dropdown?.style.minWidth).toBe('200px')
-    expect(dropdown?.style.maxWidth).toBe('304px')
-  })
-
-  it('clamps an offscreen-right trigger position to the viewport boundary', async () => {
-    setViewportWidth(320)
-    mockTriggerRect(400, 80)
-
-    const dropdown = await openSelect()
-
-    expect(dropdown).not.toBeNull()
-    expect(dropdown?.style.left).toBe('312px')
-    expect(dropdown?.style.minWidth).toBe('0px')
-    expect(dropdown?.style.maxWidth).toBe('0px')
+    expect(dropdown?.classList.contains('max-w-[95vw]')).toBe(true)
+    expect(dropdown?.querySelector('[role="option"]')?.textContent).toContain('very-long-unbroken-option-value')
   })
 })
 
@@ -133,14 +68,14 @@ describe('Select remote search', () => {
   }
 
   const openDropdown = async () => {
-    const dropdown = document.body.querySelector<HTMLElement>('.select-dropdown-portal')
+    const dropdown = document.body.querySelector<HTMLElement>('[data-slot="content"]')
     expect(dropdown).not.toBeNull()
     return dropdown as HTMLElement
   }
 
   const typeSearchQuery = async (query: string) => {
     const dropdown = await openDropdown()
-    const input = dropdown.querySelector<HTMLInputElement>('.select-search-input')
+    const input = dropdown.querySelector<HTMLInputElement>('[data-slot="input"] input')
     expect(input).not.toBeNull()
     input!.value = query
     input!.dispatchEvent(new Event('input'))
@@ -162,7 +97,7 @@ describe('Select remote search', () => {
     expect(wrapper.emitted('search')).toEqual([['zzz']])
     // 远程模式不做本地过滤：无命中的 query 下选项仍完整展示（由父组件更新 options）。
     const dropdown = await openDropdown()
-    const labels = [...dropdown.querySelectorAll('.select-option-label')].map((el) => el.textContent)
+    const labels = [...dropdown.querySelectorAll('[data-slot="itemLabel"]')].map((el) => el.textContent)
     expect(labels).toContain('Alpha account')
     expect(labels).toContain('Beta account')
   })
@@ -189,7 +124,7 @@ describe('Select remote search', () => {
     await nextTick()
 
     const dropdown = await openDropdown()
-    expect(dropdown.querySelector('.select-empty')?.textContent).toContain('common.loading')
+    expect(dropdown.querySelector('[data-slot="empty"]')?.textContent).toContain('common.loading')
   })
 
   it('keeps local filtering and emits nothing when remote is not set', async () => {
@@ -213,7 +148,7 @@ describe('Select remote search', () => {
 
     expect(wrapper.emitted('search')).toBeUndefined()
     const dropdown = await openDropdown()
-    const labels = [...dropdown.querySelectorAll('.select-option-label')].map((el) => el.textContent)
+    const labels = [...dropdown.querySelectorAll('[data-slot="itemLabel"]')].map((el) => el.textContent)
     expect(labels).toEqual(['Alpha account'])
   })
 })

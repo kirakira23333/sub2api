@@ -1,6 +1,6 @@
 <template>
   <AppLayout>
-    <div class="card mx-auto max-w-2xl space-y-5 p-6">
+    <UCard :ui="{ body: 'space-y-5 p-6' }" class="mx-auto max-w-2xl">
       <p v-if="loading" role="status">{{ t('common.loading') }}</p>
       <template v-else-if="status">
         <p v-if="!status.enabled">{{ t('dailyCheckin.disabled') }}</p>
@@ -8,23 +8,25 @@
         <template v-else>
           <div>
             <p class="input-label">{{ t('dailyCheckin.amount') }}</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">${{ amount }}</p>
+            <p class="text-2xl font-bold text-highlighted">${{ amount }}</p>
           </div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-toned">
             {{ t('dailyCheckin.nextReset') }} · <time :datetime="status.next_reset">{{ formatDateTime(status.next_reset) }}</time>
           </p>
-          <button class="btn btn-primary" :disabled="claiming || status.checked_in" @click="claim">
+          <UButton class="justify-center" :disabled="claiming || status.checked_in" @click="claim">
             <Icon name="checkCircle" size="sm" aria-hidden="true" />
             {{ t(status.checked_in ? 'dailyCheckin.claimed' : 'dailyCheckin.claim') }}
-          </button>
+          </UButton>
         </template>
       </template>
-      <button v-else class="btn btn-secondary" @click="load">{{ t('common.refresh') }}</button>
-    </div>
+      <UButton color="neutral" variant="outline" v-else class="justify-center" @click="load">{{ t('common.refresh') }}</UButton>
+    </UCard>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

@@ -115,7 +115,7 @@ function mountDialog(monitor: ChannelMonitor | null = null) {
     global: {
       stubs: {
         BaseDialog: BaseDialogStub,
-        Toggle: true,
+        USwitch: true,
         ModelTagInput: true,
         MonitorKeyPickerDialog: true,
         MonitorAdvancedRequestConfig: true,
@@ -132,13 +132,13 @@ const accountTrigger = (wrapper: VueWrapper) =>
 const openAccountDropdown = async (wrapper: VueWrapper) => {
   await accountTrigger(wrapper).trigger('click')
   await nextTick()
-  const dropdown = document.body.querySelector<HTMLElement>('.select-dropdown-portal')
+  const dropdown = document.body.querySelector<HTMLElement>('[data-slot="content"]')
   expect(dropdown).not.toBeNull()
   return dropdown as HTMLElement
 }
 
 const clickOption = (dropdown: HTMLElement, text: string) => {
-  const option = [...dropdown.querySelectorAll('.select-option')].find((el) =>
+  const option = [...dropdown.querySelectorAll('[role="option"]')].find((el) =>
     el.textContent?.includes(text),
   )
   expect(option, `option containing "${text}" not found`).toBeDefined()
@@ -146,7 +146,7 @@ const clickOption = (dropdown: HTMLElement, text: string) => {
 }
 
 const typeAccountSearch = async (dropdown: HTMLElement, query: string) => {
-  const input = dropdown.querySelector<HTMLInputElement>('.select-search-input')
+  const input = dropdown.querySelector<HTMLInputElement>('[data-slot="input"] input')
   expect(input).not.toBeNull()
   input!.value = query
   input!.dispatchEvent(new Event('input'))

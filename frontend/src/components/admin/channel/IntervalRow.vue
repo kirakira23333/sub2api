@@ -95,13 +95,14 @@
       </div>
     </template>
 
-    <button type="button" @click="emit('remove')" class="mt-4 rounded p-0.5 text-gray-400 hover:text-red-500">
+    <UButton color="neutral" variant="ghost" type="button" @click="emit('remove')" class="mt-4 p-0.5 hover:text-red-500">
       <Icon name="x" size="sm" />
-    </button>
+    </UButton>
   </div>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'

@@ -5,16 +5,16 @@
         <h2 id="prompt-pool-title" class="text-base font-semibold text-gray-950 dark:text-white">{{ t('admin.promptAudit.pool.title') }}</h2>
         <p class="mt-1 text-sm text-gray-500 dark:text-dark-300">{{ t('admin.promptAudit.pool.description') }}</p>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" data-test="add-endpoint" @click="openCreate">
+      <UButton size="sm" type="button" class="justify-center" data-test="add-endpoint" @click="openCreate">
         {{ t('admin.promptAudit.pool.add') }}
-      </button>
+      </UButton>
     </div>
 
-    <div v-if="endpoints.length === 0" class="mt-5 rounded-xl border border-dashed border-gray-300 px-5 py-10 text-center text-sm text-gray-500 dark:border-dark-600 dark:bg-dark-900/20 dark:text-dark-300">
+    <div v-if="endpoints.length === 0" class="mt-5 rounded-xl border border-dashed border-accented px-5 py-10 text-center text-sm text-gray-500 dark:bg-dark-900/20 dark:text-dark-300">
       {{ t('admin.promptAudit.pool.empty') }}
     </div>
     <div v-else class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-dark-700/60 dark:bg-dark-900/20">
-      <div class="hidden grid-cols-[minmax(260px,1.45fr)_minmax(210px,1fr)_minmax(190px,.8fr)_minmax(230px,1.15fr)_auto] gap-5 border-b border-l-[3px] border-b-gray-200 border-l-transparent bg-gray-50/80 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500 dark:border-b-dark-700/60 dark:bg-dark-900/70 dark:text-dark-400 xl:grid">
+      <div class="hidden grid-cols-[minmax(260px,1.45fr)_minmax(210px,1fr)_minmax(190px,.8fr)_minmax(230px,1.15fr)_auto] gap-5 border-b border-l-[3px] border-b-gray-200 border-l-transparent bg-gray-50/80 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted dark:border-b-dark-700/60 dark:bg-dark-900/70 xl:grid">
         <span>{{ t('admin.promptAudit.pool.node') }}</span>
         <span>{{ t('admin.promptAudit.pool.model') }}</span>
         <span>{{ t('admin.promptAudit.pool.limits') }}</span>
@@ -49,20 +49,20 @@
                 <p class="truncate font-semibold text-gray-950 dark:text-white">{{ endpoint.name }}</p>
                 <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="endpoint.enabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-dark-500'" aria-hidden="true" />
               </div>
-              <p class="mt-0.5 truncate font-mono text-[11px] text-gray-500 dark:text-dark-400" :title="endpoint.base_url">{{ endpoint.base_url }}</p>
+              <p class="mt-0.5 truncate font-mono text-[11px] text-muted" :title="endpoint.base_url">{{ endpoint.base_url }}</p>
             </div>
           </div>
 
           <div class="min-w-0 xl:block">
             <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 xl:hidden">{{ t('admin.promptAudit.pool.model') }}</p>
-            <p class="truncate text-sm font-medium text-gray-700 dark:text-dark-200" :title="endpoint.model">{{ endpoint.model }}</p>
+            <p class="truncate text-sm font-medium text-default" :title="endpoint.model">{{ endpoint.model }}</p>
           </div>
 
           <div>
             <p class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 xl:hidden">{{ t('admin.promptAudit.pool.limits') }}</p>
-            <div class="flex flex-wrap gap-1.5 text-xs text-gray-600 dark:text-dark-300">
-              <span class="rounded-md bg-gray-100 px-2 py-1 tabular-nums dark:bg-dark-800">{{ endpoint.timeout_ms }} ms</span>
-              <span class="rounded-md bg-gray-100 px-2 py-1 tabular-nums dark:bg-dark-800">{{ endpoint.input_limit }} chars</span>
+            <div class="flex flex-wrap gap-1.5 text-xs text-toned">
+              <span class="rounded-md bg-elevated px-2 py-1 tabular-nums">{{ endpoint.timeout_ms }} ms</span>
+              <span class="rounded-md bg-elevated px-2 py-1 tabular-nums">{{ endpoint.input_limit }} chars</span>
             </div>
           </div>
 
@@ -81,12 +81,12 @@
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-1 border-t border-gray-100 pt-3 dark:border-dark-800 xl:flex-nowrap xl:border-0 xl:pt-0">
-            <button type="button" class="btn btn-secondary btn-sm" :disabled="probingIds.includes(endpoint.id)" @click="$emit('probe', endpoint)">
+          <div class="flex flex-wrap items-center justify-end gap-1 border-t border-muted pt-3 xl:flex-nowrap xl:border-0 xl:pt-0">
+            <UButton color="neutral" variant="outline" size="sm" type="button" class="justify-center" :disabled="probingIds.includes(endpoint.id)" @click="$emit('probe', endpoint)">
               {{ probingIds.includes(endpoint.id) ? t('admin.promptAudit.pool.probing') : t('admin.promptAudit.pool.probe') }}
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm" @click="openEdit(endpoint)">{{ t('common.edit') }}</button>
-            <button type="button" class="btn btn-ghost btn-sm text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30" @click="removeEndpoint(endpoint)">{{ t('common.delete') }}</button>
+            </UButton>
+            <UButton color="neutral" variant="ghost" size="sm" type="button" class="justify-center" @click="openEdit(endpoint)">{{ t('common.edit') }}</UButton>
+            <UButton color="neutral" variant="ghost" size="sm" type="button" class="text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30 justify-center" @click="removeEndpoint(endpoint)">{{ t('common.delete') }}</UButton>
           </div>
         </article>
       </div>
@@ -94,44 +94,49 @@
 
     <BaseDialog :show="Boolean(editing)" :title="editingIndex < 0 ? t('admin.promptAudit.pool.add') : t('admin.promptAudit.pool.edit')" width="wide" @close="closeEditor">
       <form v-if="editing" class="grid gap-4 sm:grid-cols-2" @submit.prevent="saveEditor">
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200">
+        <label class="space-y-1 text-sm text-default">
           <span>{{ t('admin.promptAudit.pool.name') }}</span>
-          <input v-model="editing.name" class="input w-full" required :aria-label="t('admin.promptAudit.pool.name')" />
+          <UInput v-model="editing.name" class="w-full" required :aria-label="t('admin.promptAudit.pool.name')" />
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200">
+        <label class="space-y-1 text-sm text-default">
           <span>{{ t('admin.promptAudit.pool.id') }}</span>
-          <input v-model="editing.id" class="input w-full" required :disabled="editingIndex >= 0" :aria-label="t('admin.promptAudit.pool.id')" />
+          <UInput v-model="editing.id" class="w-full" required :disabled="editingIndex >= 0" :aria-label="t('admin.promptAudit.pool.id')" />
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200 sm:col-span-2">
+        <label class="space-y-1 text-sm text-default sm:col-span-2">
           <span>{{ t('admin.promptAudit.pool.baseUrl') }}</span>
-          <input v-model="editing.base_url" class="input w-full" required inputmode="url" :aria-label="t('admin.promptAudit.pool.baseUrl')" />
+          <UInput v-model="editing.base_url" class="w-full" required inputmode="url" :aria-label="t('admin.promptAudit.pool.baseUrl')" />
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200 sm:col-span-2">
+        <label class="space-y-1 text-sm text-default sm:col-span-2">
           <span>{{ t('admin.promptAudit.pool.apiKey') }}</span>
-          <input v-model="editing.token" class="input w-full" type="password" autocomplete="new-password" :placeholder="editing.has_token ? (editing.token_status === 'invalid' ? t('admin.promptAudit.pool.reenterSecret') : t('admin.promptAudit.pool.keepSecret')) : ''" :aria-label="t('admin.promptAudit.pool.apiKey')" />
-          <span class="block text-xs text-gray-500 dark:text-dark-400">{{ t('admin.promptAudit.pool.secretHint') }}</span>
+          <UInput v-model="editing.token" class="w-full" type="password" autocomplete="new-password" :placeholder="editing.has_token ? (editing.token_status === 'invalid' ? t('admin.promptAudit.pool.reenterSecret') : t('admin.promptAudit.pool.keepSecret')) : ''" :aria-label="t('admin.promptAudit.pool.apiKey')" />
+          <span class="block text-xs text-muted">{{ t('admin.promptAudit.pool.secretHint') }}</span>
         </label>
         <label v-if="editing.has_token" class="flex items-center gap-2 text-sm text-red-600 dark:text-red-300 sm:col-span-2">
-          <input v-model="editing.clear_token" type="checkbox" :aria-label="t('admin.promptAudit.pool.clearSecret')" />
+          <UCheckbox
+            as="span"
+            :model-value="!!(editing.clear_token)"
+            @update:model-value="editing.clear_token = $event === true"
+            :aria-label="t('admin.promptAudit.pool.clearSecret')"
+          />
           {{ t('admin.promptAudit.pool.clearSecret') }}
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200 sm:col-span-2">
+        <label class="space-y-1 text-sm text-default sm:col-span-2">
           <span>{{ t('admin.promptAudit.pool.model') }}</span>
-          <input v-model="editing.model" class="input w-full" :aria-label="t('admin.promptAudit.pool.model')" />
+          <UInput v-model="editing.model" class="w-full" :aria-label="t('admin.promptAudit.pool.model')" />
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200">
+        <label class="space-y-1 text-sm text-default">
           <span>{{ t('admin.promptAudit.pool.timeout') }}</span>
-          <input v-model.number="editing.timeout_ms" class="input w-full" type="number" min="100" max="30000" required :aria-label="t('admin.promptAudit.pool.timeout')" />
+          <UInput v-model.number="editing.timeout_ms" class="w-full" type="number" min="100" max="30000" required :aria-label="t('admin.promptAudit.pool.timeout')" />
         </label>
-        <label class="space-y-1 text-sm text-gray-700 dark:text-dark-200">
+        <label class="space-y-1 text-sm text-default">
           <span>{{ t('admin.promptAudit.pool.inputLimit') }}</span>
-          <input v-model.number="editing.input_limit" class="input w-full" type="number" min="128" max="100000" required :aria-label="t('admin.promptAudit.pool.inputLimit')" />
+          <UInput v-model.number="editing.input_limit" class="w-full" type="number" min="128" max="100000" required :aria-label="t('admin.promptAudit.pool.inputLimit')" />
         </label>
       </form>
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button type="button" class="btn btn-secondary" @click="closeEditor">{{ t('common.cancel') }}</button>
-          <button type="button" class="btn btn-primary" data-test="save-endpoint" @click="saveEditor">{{ t('common.save') }}</button>
+          <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="closeEditor">{{ t('common.cancel') }}</UButton>
+          <UButton type="button" class="justify-center" data-test="save-endpoint" @click="saveEditor">{{ t('common.save') }}</UButton>
         </div>
       </template>
     </BaseDialog>
@@ -139,6 +144,9 @@
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseDialog from '@/components/common/BaseDialog.vue'

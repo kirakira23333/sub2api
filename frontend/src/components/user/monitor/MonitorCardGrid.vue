@@ -4,10 +4,10 @@
       v-if="loading && items.length === 0"
       class="grid gap-5 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
     >
-      <div
+      <UCard :ui="{ body: 'contents' }"
         v-for="i in 6"
         :key="i"
-        class="p-5 rounded-2xl min-h-[280px] bg-white/70 dark:bg-dark-800/60 border border-gray-200/80 dark:border-dark-700/70 animate-pulse"
+        class="p-5 min-h-[280px] animate-pulse"
       >
         <div class="flex items-start gap-3">
           <div class="w-9 h-9 rounded-xl bg-gray-200 dark:bg-dark-700"></div>
@@ -22,7 +22,7 @@
           <div class="h-16 rounded-xl bg-gray-100 dark:bg-dark-900/40"></div>
         </div>
         <div class="mt-6 h-5 w-full rounded bg-gray-100 dark:bg-dark-900/40"></div>
-      </div>
+      </UCard>
     </div>
 
     <EmptyState
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { useI18n } from 'vue-i18n'
 import type { UserMonitorView, UserMonitorDetail } from '@/api/channelMonitor'
 import EmptyState from '@/components/common/EmptyState.vue'

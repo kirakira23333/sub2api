@@ -302,8 +302,8 @@ export function useOnboardingTour(options: OnboardingOptions) {
           }
 
           // Enhanced Select component detection - check both children and self
-          const isSelectComponent = htmlElement.querySelector('.select-trigger') !== null ||
-                                    htmlElement.classList.contains('select-trigger')
+          const isSelectComponent = htmlElement.matches('[role="combobox"]') ||
+                                    !!htmlElement.querySelector('[role="combobox"]')
 
           // Select dropdowns are teleported to <body>, so click events on options
           // won't bubble through this element. Skip auto-advance for Select components.

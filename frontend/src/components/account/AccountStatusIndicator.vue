@@ -2,14 +2,14 @@
   <div class="flex items-center gap-2">
     <!-- Rate Limit Display (429) - Two-line layout -->
     <div v-if="isRateLimited" class="flex flex-col items-center gap-1">
-      <span class="badge text-xs badge-warning">{{ t('admin.accounts.status.rateLimited') }}</span>
-      <span class="text-[11px] text-gray-400 dark:text-gray-500">{{ rateLimitResumeText }}</span>
+      <UBadge color="warning" variant="subtle" class="text-xs">{{ t('admin.accounts.status.rateLimited') }}</UBadge>
+      <span class="text-[11px] text-dimmed">{{ rateLimitResumeText }}</span>
     </div>
 
     <!-- Overload Display (529) - Two-line layout -->
     <div v-else-if="isOverloaded" class="flex flex-col items-center gap-1">
-      <span class="badge text-xs badge-danger">{{ t('admin.accounts.status.overloaded') }}</span>
-      <span class="text-[11px] text-gray-400 dark:text-gray-500">{{ overloadCountdown }}</span>
+      <UBadge color="error" variant="subtle" class="text-xs">{{ t('admin.accounts.status.overloaded') }}</UBadge>
+      <span class="text-[11px] text-dimmed">{{ overloadCountdown }}</span>
     </div>
 
     <!-- Main Status Badge (shown when not rate limited/overloaded) -->
@@ -23,7 +23,7 @@
         >
           {{ statusText }}
         </button>
-        <span class="max-w-[180px] text-center text-[11px] leading-4 text-gray-500 dark:text-gray-400">
+        <span class="max-w-[180px] text-center text-[11px] leading-4 text-muted">
           {{ tempUnschedRecoveryText }}
         </span>
       </div>
@@ -159,6 +159,7 @@
 </template>
 
 <script setup lang="ts">
+import UBadge from '@nuxt/ui/components/Badge.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'

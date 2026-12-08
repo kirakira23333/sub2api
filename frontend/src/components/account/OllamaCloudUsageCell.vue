@@ -35,7 +35,7 @@
     />
     <div
       v-if="balanceText"
-      class="truncate text-[10px] text-gray-500 dark:text-gray-400"
+      class="truncate text-[10px] text-muted"
       data-testid="ollama-cloud-balance"
     >
       {{ balanceLabel }}
@@ -43,15 +43,15 @@
     <!-- credits 模式标注快照新鲜度（余额是采样值，不是实时值）。 -->
     <div
       v-if="isCredits && snapshotTimeLabel"
-      class="truncate text-[10px] text-gray-400 dark:text-dark-500"
+      class="truncate text-[10px] text-dimmed"
       data-testid="ollama-cloud-snapshot-time"
     >
       {{ snapshotTimeLabel }}
     </div>
     <div v-if="state.configured" class="flex items-center pt-0.5">
-      <button
+      <UButton color="neutral" variant="ghost"
         type="button"
-        class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-600 transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400 dark:hover:bg-blue-900/30"
+        class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400"
         :disabled="refreshing"
         data-testid="ollama-cloud-usage-query"
         @click="refreshUsage"
@@ -71,7 +71,7 @@
           />
         </svg>
         {{ t('admin.accounts.usageWindow.activeQuery') }}
-      </button>
+      </UButton>
     </div>
   </div>
   <!-- 不合格：展示后端原因码的可解释提示，而不是空白占位。 -->
@@ -81,10 +81,11 @@
     :title="eligibleReasonLabel"
     data-testid="ollama-cloud-usage-ineligible"
   >{{ eligibleReasonLabel }}</span>
-  <span v-else class="text-sm text-gray-400 dark:text-dark-500">-</span>
+  <span v-else class="text-sm text-dimmed">-</span>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'

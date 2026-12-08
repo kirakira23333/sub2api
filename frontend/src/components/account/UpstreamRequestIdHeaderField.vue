@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HelpTooltip from '@/components/common/HelpTooltip.vue'
@@ -67,11 +68,11 @@ const examples = computed<HeaderExample[]>(() => {
         </template>
       </HelpTooltip>
     </div>
-    <input
+    <UInput
       v-model="model"
       data-testid="upstream-request-id-header"
       type="text"
-      class="input"
+      class="w-full"
       :placeholder="t('admin.accounts.upstreamRequestIdHeaderPlaceholder')"
     />
   </div>

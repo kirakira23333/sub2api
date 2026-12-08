@@ -3,13 +3,13 @@
     <div class="flex min-h-full items-center justify-center p-4">
       <div class="fixed inset-0 bg-black/50 transition-opacity" @click="$emit('close')"></div>
 
-      <div class="relative w-full max-w-md transform rounded-xl bg-white p-6 shadow-xl transition-all dark:bg-dark-800">
+      <div class="relative w-full max-w-md transform rounded-xl bg-default p-6 shadow-xl transition-all">
         <!-- Header -->
         <div class="mb-6 text-center">
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+          <h3 class="text-xl font-semibold text-highlighted">
             {{ t('profile.totp.setupTitle') }}
           </h3>
-          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-2 text-sm text-muted">
             {{ stepDescription }}
           </p>
         </div>
@@ -27,22 +27,22 @@
               <div>
                 <label class="input-label">{{ t('profile.totp.emailCode') }}</label>
                 <div class="flex gap-2">
-                  <input
+                  <UInput
                     v-model="verifyForm.emailCode"
                     type="text"
                     maxlength="6"
                     inputmode="numeric"
-                    class="input flex-1"
+                    class="w-full flex-1"
                     :placeholder="t('profile.totp.enterEmailCode')"
                   />
-                  <button
+                  <UButton color="neutral" variant="outline"
                     type="button"
-                    class="btn btn-secondary whitespace-nowrap"
+                    class="whitespace-nowrap justify-center"
                     :disabled="sendingCode || codeCooldown > 0"
                     @click="handleSendCode"
                   >
                     {{ codeCooldown > 0 ? `${codeCooldown}s` : (sendingCode ? t('common.sending') : t('profile.totp.sendCode')) }}
-                  </button>
+                  </UButton>
                 </div>
               </div>
             </div>
@@ -51,28 +51,28 @@
             <div v-else class="space-y-4">
               <div>
                 <label class="input-label">{{ t('profile.currentPassword') }}</label>
-                <input
+                <UInput
                   v-model="verifyForm.password"
                   type="password"
                   autocomplete="current-password"
-                  class="input"
+                  class="w-full"
                   :placeholder="t('profile.totp.enterPassword')"
                 />
               </div>
             </div>
 
             <div class="flex justify-end gap-3 pt-4">
-              <button type="button" class="btn btn-secondary" @click="$emit('close')">
+              <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="$emit('close')">
                 {{ t('common.cancel') }}
-              </button>
-              <button
+              </UButton>
+              <UButton
                 type="button"
-                class="btn btn-primary"
+                class="justify-center"
                 :disabled="!canProceedFromVerify || setupLoading"
                 @click="handleVerifyAndSetup"
               >
                 {{ setupLoading ? t('common.loading') : t('common.next') }}
-              </button>
+              </UButton>
             </div>
           </template>
         </div>
@@ -82,44 +82,44 @@
           <!-- QR Code and Secret -->
           <template v-if="setupData">
             <div class="flex justify-center">
-              <div class="rounded-lg border border-gray-200 p-4 bg-white dark:border-dark-600 dark:bg-white">
+              <UCard :ui="{ body: 'contents' }" class="p-4 dark:bg-white">
                 <img :src="qrCodeDataUrl" alt="QR Code" class="h-48 w-48" />
-              </div>
+              </UCard>
             </div>
 
             <div class="text-center">
-              <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+              <p class="text-sm text-muted mb-2">
                 {{ t('profile.totp.manualEntry') }}
               </p>
               <div class="flex items-center justify-center gap-2">
-                <code class="rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-dark-700">
+                <code class="rounded bg-elevated px-3 py-2 font-mono text-sm">
                   {{ setupData.secret }}
                 </code>
-                <button
+                <UButton color="neutral" variant="ghost"
                   type="button"
-                  class="rounded p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-dark-700"
+                  class="p-1.5"
                   @click="copySecret"
                 >
                   <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
                   </svg>
-                </button>
+                </UButton>
               </div>
             </div>
           </template>
 
           <div class="flex justify-end gap-3 pt-4">
-            <button type="button" class="btn btn-secondary" @click="$emit('close')">
+            <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="$emit('close')">
               {{ t('common.cancel') }}
-            </button>
-            <button
+            </UButton>
+            <UButton
               type="button"
-              class="btn btn-primary"
+              class="justify-center"
               :disabled="!setupData"
               @click="step = 2"
             >
               {{ t('common.next') }}
-            </button>
+            </UButton>
           </div>
         </div>
 
@@ -140,7 +140,7 @@
                   maxlength="1"
                   inputmode="numeric"
                   pattern="[0-9]"
-                  class="h-12 w-10 rounded-lg border border-gray-300 text-center text-lg font-semibold focus:border-primary-500 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-700"
+                  class="h-12 w-10 rounded-lg border border-accented text-center text-lg font-semibold focus:border-primary-500 focus:ring-primary-500 dark:bg-dark-700"
                   @input="handleCodeInput($event, index)"
                   @keydown="handleKeydown($event, index)"
                   @paste="handlePaste"
@@ -149,16 +149,16 @@
             </div>
 
             <div class="flex justify-end gap-3">
-              <button type="button" class="btn btn-secondary" @click="step = 1">
+              <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="step = 1">
                 {{ t('common.back') }}
-              </button>
-              <button
+              </UButton>
+              <UButton
                 type="submit"
-                class="btn btn-primary"
+                class="justify-center"
                 :disabled="verifying || code.join('').length !== 6"
               >
                 {{ verifying ? t('common.verifying') : t('profile.totp.verify') }}
-              </button>
+              </UButton>
             </div>
           </form>
         </div>
@@ -168,6 +168,9 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

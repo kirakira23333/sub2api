@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import '@/styles/nuxt-dashboard.css'
+import '@/styles/dashboard.css'
 import SharedPoolOverview from "@/components/shared-pool/SharedPoolOverview.vue"
 import { ref, computed, onMounted } from 'vue'; import { useAuthStore } from '@/stores/auth'; import { usageAPI, type UserDashboardStats as UserStatsType } from '@/api/usage'
 import AppLayout from '@/components/layout/AppLayout.vue'; import LoadingSpinner from '@/components/common/LoadingSpinner.vue'

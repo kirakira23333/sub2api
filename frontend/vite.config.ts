@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import checker from 'vite-plugin-checker'
 import { resolve } from 'path'
-import dashboardUi from './dashboard-ui.mjs'
+import siteUi from './ui.mjs'
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -87,7 +87,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       vue(),
-      dashboardUi(),
+      siteUi(),
       checker({
         vueTsc: true
       }),

@@ -8,27 +8,27 @@
           {{ t('admin.groups.platforms.' + group.platform, platformLabel(group.platform)) }}
         </span>
         <span class="text-gray-400">|</span>
-        <span class="font-medium text-gray-900 dark:text-white">{{ group.name }}</span>
+        <span class="font-medium text-highlighted">{{ group.name }}</span>
         <span class="text-gray-400">|</span>
-        <span class="text-gray-600 dark:text-gray-400">
+        <span class="text-toned">
           {{ t('admin.groups.groupRpmDefault') }}: {{ group.rpm_limit || 0 }}
         </span>
       </div>
 
       <!-- 操作区：添加用户 -->
       <div class="rounded-lg border border-gray-200 p-3 dark:border-dark-600">
-        <h4 class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <h4 class="mb-2 text-sm font-medium text-default">
           {{ t('admin.groups.addUserRpm') }}
         </h4>
         <div class="flex items-end gap-2">
           <div class="relative flex-1">
-            <input
+            <UInput
               v-model="searchQuery"
               type="text"
               autocomplete="off"
-              class="input w-full"
+              class="w-full"
               :placeholder="t('admin.groups.searchUserPlaceholder')"
-              @input="handleSearchUsers"
+              @update:model-value="handleSearchUsers"
               @focus="showDropdown = true"
             />
             <div
@@ -43,42 +43,42 @@
                 @click="selectUser(user)"
               >
                 <span class="text-gray-400">#{{ user.id }}</span>
-                <span class="text-gray-900 dark:text-white">{{ user.username || user.email }}</span>
+                <span class="text-highlighted">{{ user.username || user.email }}</span>
                 <span v-if="user.username" class="text-xs text-gray-400">{{ user.email }}</span>
               </button>
             </div>
           </div>
           <div class="w-24">
-            <input
+            <UInput :ui="{ base: 'hide-spinner' }"
               v-model.number="newRpm"
               type="number"
               step="1"
               min="0"
               autocomplete="off"
-              class="hide-spinner input w-full"
+              class="w-full"
               placeholder="100"
             />
           </div>
-          <button
+          <UButton
             type="button"
-            class="btn btn-primary shrink-0"
+            class="shrink-0 justify-center"
             :disabled="!selectedUser || newRpm == null || !Number.isInteger(newRpm) || newRpm < 0"
             @click="handleAddLocal"
           >
             {{ t('common.add') }}
-          </button>
+          </UButton>
         </div>
 
         <div v-if="localEntries.length > 0" class="mt-3 flex items-center justify-end border-t border-gray-100 pt-3 dark:border-dark-600">
-          <button
+          <UButton color="neutral" variant="outline"
             type="button"
             :disabled="clearing"
-            class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40"
+            class="px-3 py-1.5 text-sm font-medium text-red-600 disabled:opacity-50 dark:text-red-400"
             @click="clearAllLocal"
           >
             <Icon v-if="clearing" name="refresh" size="sm" class="mr-1 inline animate-spin" />
             {{ t('admin.groups.clearAll') }}
-          </button>
+          </UButton>
         </div>
       </div>
 
@@ -92,11 +92,11 @@
 
       <!-- 列表 -->
       <div v-else>
-        <h4 class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <h4 class="mb-2 text-sm font-medium text-default">
           {{ t('admin.groups.rpmOverrides') }} ({{ localEntries.length }})
         </h4>
 
-        <div v-if="localEntries.length === 0" class="py-6 text-center text-sm text-gray-400 dark:text-gray-500">
+        <div v-if="localEntries.length === 0" class="py-6 text-center text-sm text-dimmed">
           {{ t('admin.groups.noRpmOverrides') }}
         </div>
 
@@ -106,12 +106,12 @@
               <table class="w-full min-w-max text-sm">
                 <thead class="sticky top-0 z-[1]">
                   <tr class="border-b border-gray-200 bg-gray-50 dark:border-dark-600 dark:bg-dark-700">
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">{{ t('admin.groups.columns.userEmail') }}</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">ID</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">{{ t('admin.groups.columns.userName') }}</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">{{ t('admin.groups.columns.userNotes') }}</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">{{ t('admin.groups.columns.userStatus') }}</th>
-                    <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400" :title="t('admin.groups.columns.rpmOverrideHint')">{{ t('admin.groups.columns.rpmOverride') }}</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted">{{ t('admin.groups.columns.userEmail') }}</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted">ID</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted">{{ t('admin.groups.columns.userName') }}</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted">{{ t('admin.groups.columns.userNotes') }}</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted">{{ t('admin.groups.columns.userStatus') }}</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-muted" :title="t('admin.groups.columns.rpmOverrideHint')">{{ t('admin.groups.columns.rpmOverride') }}</th>
                     <th class="w-10 px-2 py-2"></th>
                   </tr>
                 </thead>
@@ -121,10 +121,10 @@
                     :key="entry.user_id"
                     class="hover:bg-gray-50 dark:hover:bg-dark-700/50"
                   >
-                    <td class="px-3 py-2 text-gray-600 dark:text-gray-400">{{ entry.user_email }}</td>
-                    <td class="whitespace-nowrap px-3 py-2 text-gray-400 dark:text-gray-500">{{ entry.user_id }}</td>
-                    <td class="whitespace-nowrap px-3 py-2 text-gray-900 dark:text-white">{{ entry.user_name || '-' }}</td>
-                    <td class="max-w-[160px] truncate px-3 py-2 text-gray-500 dark:text-gray-400" :title="entry.user_notes">{{ entry.user_notes || '-' }}</td>
+                    <td class="px-3 py-2 text-toned">{{ entry.user_email }}</td>
+                    <td class="whitespace-nowrap px-3 py-2 text-dimmed">{{ entry.user_id }}</td>
+                    <td class="whitespace-nowrap px-3 py-2 text-highlighted">{{ entry.user_name || '-' }}</td>
+                    <td class="max-w-[160px] truncate px-3 py-2 text-muted" :title="entry.user_notes">{{ entry.user_notes || '-' }}</td>
                     <td class="whitespace-nowrap px-3 py-2">
                       <span
                         :class="[
@@ -149,13 +149,13 @@
                       />
                     </td>
                     <td class="px-2 py-2">
-                      <button
+                      <UButton color="neutral" variant="ghost"
                         type="button"
-                        class="rounded p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                        class="p-1 hover:text-red-600 dark:hover:text-red-400"
                         @click="removeLocal(entry.user_id)"
                       >
                         <Icon name="trash" size="sm" />
-                      </button>
+                      </UButton>
                     </td>
                   </tr>
                 </tbody>
@@ -186,19 +186,19 @@
           </button>
         </template>
         <div class="ml-auto flex items-center gap-3">
-          <button type="button" class="btn btn-sm px-4 py-1.5" @click="handleClose">
+          <UButton color="neutral" size="sm" type="button" class="px-4 py-1.5 justify-center" @click="handleClose">
             {{ t('common.close') }}
-          </button>
-          <button
+          </UButton>
+          <UButton size="sm"
             v-if="isDirty"
             type="button"
-            class="btn btn-primary btn-sm px-4 py-1.5"
+            class="px-4 py-1.5 justify-center"
             :disabled="saving"
             @click="handleSave"
           >
             <Icon v-if="saving" name="refresh" size="sm" class="mr-1 animate-spin" />
             {{ t('common.save') }}
-          </button>
+          </UButton>
         </div>
       </div>
     </div>
@@ -206,6 +206,8 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

@@ -45,16 +45,16 @@
             >
               {{ t('admin.accounts.openai.oauthPassthrough') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.oauthPassthroughDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAIPassthrough"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIPassthrough)"
+            @update:model-value="enableOpenAIPassthrough = $event === true"
             id="bulk-edit-openai-passthrough-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-passthrough-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -63,22 +63,7 @@
           role="group"
           aria-labelledby="bulk-edit-openai-passthrough-label"
         >
-          <button
-            id="bulk-edit-openai-passthrough-toggle"
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              openaiPassthroughEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="openaiPassthroughEnabled = !openaiPassthroughEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                openaiPassthroughEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="openaiPassthroughEnabled" id="bulk-edit-openai-passthrough-toggle" />
         </div>
       </div>
 
@@ -96,16 +81,16 @@
             >
               {{ t('admin.accounts.openai.passthroughModelFilter') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.passthroughModelFilterDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAIPassthroughModelFilter"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIPassthroughModelFilter)"
+            @update:model-value="enableOpenAIPassthroughModelFilter = $event === true"
             id="bulk-edit-openai-passthrough-model-filter-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-passthrough-model-filter-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -115,12 +100,12 @@
           aria-labelledby="bulk-edit-openai-passthrough-model-filter-label"
         >
           <label class="flex items-center gap-2 text-sm">
-            <input
-              v-model="openaiPassthroughModelFilterEnabled"
-              type="checkbox"
+            <UCheckbox
+              as="span"
+              :model-value="!!(openaiPassthroughModelFilterEnabled)"
+              @update:model-value="openaiPassthroughModelFilterEnabled = $event === true"
               data-testid="bulk-openai-passthrough-model-filter"
               :disabled="!enableOpenAIPassthroughModelFilter"
-              class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
             {{ t('common.enabled') }}
           </label>
@@ -141,16 +126,16 @@
             >
               {{ t('admin.accounts.openai.flattenNamespaces') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.flattenNamespacesDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAIFlattenNamespaces"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIFlattenNamespaces)"
+            @update:model-value="enableOpenAIFlattenNamespaces = $event === true"
             id="bulk-edit-openai-flatten-namespaces-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-flatten-namespaces-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -159,22 +144,7 @@
           role="group"
           aria-labelledby="bulk-edit-openai-flatten-namespaces-label"
         >
-          <button
-            id="bulk-edit-openai-flatten-namespaces-toggle"
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              openaiFlattenNamespacesEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="openaiFlattenNamespacesEnabled = !openaiFlattenNamespacesEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                openaiFlattenNamespacesEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="openaiFlattenNamespacesEnabled" id="bulk-edit-openai-flatten-namespaces-toggle" />
         </div>
       </div>
 
@@ -192,16 +162,16 @@
             >
               {{ t('admin.accounts.openai.longContextBilling') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.longContextBillingDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAILongContextBilling"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAILongContextBilling)"
+            @update:model-value="enableOpenAILongContextBilling = $event === true"
             id="bulk-edit-openai-long-context-billing-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-long-context-billing-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -210,25 +180,11 @@
           role="group"
           aria-labelledby="bulk-edit-openai-long-context-billing-label"
         >
-          <button
-            type="button"
+          <USwitch
+            v-model="openAILongContextBillingEnabled"
             data-testid="bulk-edit-openai-long-context-billing-toggle"
-            role="switch"
             :disabled="!enableOpenAILongContextBilling"
-            :aria-checked="openAILongContextBillingEnabled"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              openAILongContextBillingEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="openAILongContextBillingEnabled = !openAILongContextBillingEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                openAILongContextBillingEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          />
         </div>
         <p
           class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
@@ -251,13 +207,13 @@
           >
             {{ t('admin.accounts.openai.imageSizeTiers') }}
           </label>
-          <input
-            v-model="enableOpenAIImageSizeTiers"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIImageSizeTiers)"
+            @update:model-value="enableOpenAIImageSizeTiers = $event === true"
             id="bulk-edit-openai-image-size-tiers-enabled"
             data-testid="bulk-edit-openai-image-size-tiers-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-image-size-tiers-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -285,12 +241,12 @@
           >
             {{ t('admin.accounts.baseUrl') }}
           </label>
-          <input
-            v-model="enableBaseUrl"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableBaseUrl)"
+            @update:model-value="enableBaseUrl = $event === true"
             id="bulk-edit-base-url-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-base-url"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <input
@@ -323,12 +279,12 @@
           >
             {{ t('admin.accounts.modelRestriction') }}
           </label>
-          <input
-            v-model="enableModelRestriction"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableModelRestriction)"
+            @update:model-value="enableModelRestriction = $event === true"
             id="bulk-edit-model-restriction-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-model-restriction-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
 
@@ -429,7 +385,7 @@
                 :platforms="targetSelectedPlatforms"
               />
 
-              <p class="text-xs text-gray-500 dark:text-gray-400">
+              <p class="text-xs text-muted">
                 {{ t('admin.accounts.selectedModels', { count: allowedModels.length }) }}
                 <span v-if="allowedModels.length === 0">{{
                   t('admin.accounts.supportsAllModels')
@@ -465,10 +421,10 @@
                   :key="index"
                   class="flex items-center gap-2"
                 >
-                  <input
+                  <UInput
                     v-model="mapping.from"
                     type="text"
-                    class="input flex-1"
+                    class="w-full flex-1"
                     :placeholder="t('admin.accounts.requestModel')"
                   />
                   <svg
@@ -484,15 +440,15 @@
                       d="M14 5l7 7m0 0l-7 7m7-7H3"
                     />
                   </svg>
-                  <input
+                  <UInput
                     v-model="mapping.to"
                     type="text"
-                    class="input flex-1"
+                    class="w-full flex-1"
                     :placeholder="t('admin.accounts.actualModel')"
                   />
-                  <button
+                  <UButton color="neutral" variant="ghost"
                     type="button"
-                    class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
+                    class="p-2 text-red-500 hover:text-red-600"
                     @click="removeModelMapping(index)"
                   >
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -503,13 +459,13 @@
                         d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                       />
                     </svg>
-                  </button>
+                  </UButton>
                 </div>
               </div>
 
-              <button
+              <UButton color="neutral" variant="ghost"
                 type="button"
-                class="mb-3 w-full rounded-lg border-2 border-dashed border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-700 dark:border-dark-500 dark:text-gray-400 dark:hover:border-dark-400 dark:hover:text-gray-300"
+                class="mb-3 w-full border-2 border-dashed px-4 py-2 justify-center"
                 @click="addModelMapping"
               >
                 <svg
@@ -526,7 +482,7 @@
                   />
                 </svg>
                 {{ t('admin.accounts.addMapping') }}
-              </button>
+              </UButton>
 
               <!-- Quick Add Buttons -->
               <div class="flex flex-wrap gap-2">
@@ -556,16 +512,16 @@
             >
               {{ t('admin.accounts.customErrorCodes') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.customErrorCodesHint') }}
             </p>
           </div>
-          <input
-            v-model="enableCustomErrorCodes"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableCustomErrorCodes)"
+            @update:model-value="enableCustomErrorCodes = $event === true"
             id="bulk-edit-custom-error-codes-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-custom-error-codes-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
 
@@ -597,18 +553,18 @@
 
           <!-- Manual input -->
           <div class="flex items-center gap-2">
-            <input
+            <UInput
               v-model="customErrorCodeInput"
               id="bulk-edit-custom-error-code-input"
               type="number"
               min="100"
               max="599"
-              class="input flex-1"
+              class="w-full flex-1"
               :placeholder="t('admin.accounts.enterErrorCode')"
               aria-labelledby="bulk-edit-custom-error-codes-label"
               @keyup.enter="addCustomErrorCode"
             />
-            <button type="button" class="btn btn-secondary px-3" @click="addCustomErrorCode">
+            <UButton color="neutral" variant="outline" type="button" class="px-3 justify-center" @click="addCustomErrorCode">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   stroke-linecap="round"
@@ -617,7 +573,7 @@
                   d="M12 4v16m8-8H4"
                 />
               </svg>
-            </button>
+            </UButton>
           </div>
 
           <!-- Selected codes summary -->
@@ -654,34 +610,20 @@
             >
               {{ t('admin.accounts.interceptWarmupRequests') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.interceptWarmupRequestsDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableInterceptWarmup"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableInterceptWarmup)"
+            @update:model-value="enableInterceptWarmup = $event === true"
             id="bulk-edit-intercept-warmup-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-intercept-warmup-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div v-if="enableInterceptWarmup" id="bulk-edit-intercept-warmup-body" class="mt-3">
-          <button
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              interceptWarmupRequests ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="interceptWarmupRequests = !interceptWarmupRequests"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                interceptWarmupRequests ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="interceptWarmupRequests" />
         </div>
       </div>
 
@@ -696,34 +638,20 @@
             >
               {{ t('admin.accounts.headerOverride.title') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.headerOverride.hint') }}
             </p>
           </div>
-          <input
-            v-model="enableHeaderOverride"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableHeaderOverride)"
+            @update:model-value="enableHeaderOverride = $event === true"
             id="bulk-edit-header-override-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-header-override-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div v-if="enableHeaderOverride" id="bulk-edit-header-override-body" class="mt-3 space-y-3">
-          <button
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              headerOverrideEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="headerOverrideEnabled = !headerOverrideEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                headerOverrideEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="headerOverrideEnabled" />
 
           <div v-if="headerOverrideEnabled" class="space-y-3">
             <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-900/20">
@@ -743,7 +671,7 @@
               @update:rows="headerOverrideRows = $event"
             />
           </div>
-          <p v-else class="text-xs text-gray-500 dark:text-gray-400">
+          <p v-else class="text-xs text-muted">
             {{ t('admin.accounts.headerOverride.bulkDisableHint') }}
           </p>
         </div>
@@ -759,12 +687,12 @@
           >
             {{ t('admin.accounts.proxy') }}
           </label>
-          <input
-            v-model="enableProxy"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableProxy)"
+            @update:model-value="enableProxy = $event === true"
             id="bulk-edit-proxy-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-proxy-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div id="bulk-edit-proxy-body" :class="!enableProxy && 'pointer-events-none opacity-50'">
@@ -787,12 +715,12 @@
             >
               {{ t('admin.accounts.concurrency') }}
             </label>
-            <input
-              v-model="enableConcurrency"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enableConcurrency)"
+              @update:model-value="enableConcurrency = $event === true"
               id="bulk-edit-concurrency-enabled"
-              type="checkbox"
               aria-controls="bulk-edit-concurrency"
-              class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
           </div>
           <input
@@ -816,12 +744,12 @@
             >
               {{ t('admin.accounts.loadFactor') }}
             </label>
-            <input
-              v-model="enableLoadFactor"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enableLoadFactor)"
+              @update:model-value="enableLoadFactor = $event === true"
               id="bulk-edit-load-factor-enabled"
-              type="checkbox"
               aria-controls="bulk-edit-load-factor"
-              class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
           </div>
           <input
@@ -846,12 +774,12 @@
             >
               {{ t('admin.accounts.priority') }}
             </label>
-            <input
-              v-model="enablePriority"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enablePriority)"
+              @update:model-value="enablePriority = $event === true"
               id="bulk-edit-priority-enabled"
-              type="checkbox"
               aria-controls="bulk-edit-priority"
-              class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
           </div>
           <input
@@ -874,12 +802,12 @@
             >
               {{ t('admin.accounts.billingRateMultiplier') }}
             </label>
-            <input
-              v-model="enableRateMultiplier"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enableRateMultiplier)"
+              @update:model-value="enableRateMultiplier = $event === true"
               id="bulk-edit-rate-multiplier-enabled"
-              type="checkbox"
               aria-controls="bulk-edit-rate-multiplier"
-              class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
           </div>
           <input
@@ -915,12 +843,12 @@
           >
             {{ t('common.status') }}
           </label>
-          <input
-            v-model="enableStatus"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableStatus)"
+            @update:model-value="enableStatus = $event === true"
             id="bulk-edit-status-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-status"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div id="bulk-edit-status" :class="!enableStatus && 'pointer-events-none opacity-50'">
@@ -942,22 +870,22 @@
           >
             {{ t('admin.accounts.openai.wsMode') }}
           </label>
-          <input
-            v-model="enableOpenAIWSMode"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIWSMode)"
+            @update:model-value="enableOpenAIWSMode = $event === true"
             id="bulk-edit-openai-ws-mode-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-ws-mode"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
           id="bulk-edit-openai-ws-mode"
           :class="!enableOpenAIWSMode && 'pointer-events-none opacity-50'"
         >
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mb-3 text-xs text-muted">
             {{ t('admin.accounts.openai.wsModeDesc') }}
           </p>
-          <p v-if="openAIWSModeHintKey" class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p v-if="openAIWSModeHintKey" class="mb-3 text-xs text-muted">
             {{ t(openAIWSModeHintKey) }}
           </p>
           <Select
@@ -979,37 +907,22 @@
           >
             {{ t('admin.accounts.openai.codexCLIOnly') }}
           </label>
-          <input
-            v-model="enableCodexCLIOnly"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableCodexCLIOnly)"
+            @update:model-value="enableCodexCLIOnly = $event === true"
             id="bulk-edit-openai-codex-cli-only-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-codex-cli-only"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
           id="bulk-edit-openai-codex-cli-only"
           :class="!enableCodexCLIOnly && 'pointer-events-none opacity-50'"
         >
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mb-3 text-xs text-muted">
             {{ t('admin.accounts.openai.codexCLIOnlyDesc') }}
           </p>
-          <button
-            id="bulk-edit-openai-codex-cli-only-toggle"
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              codexCLIOnlyEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="codexCLIOnlyEnabled = !codexCLIOnlyEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                codexCLIOnlyEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="codexCLIOnlyEnabled" id="bulk-edit-openai-codex-cli-only-toggle" />
         </div>
       </div>
 
@@ -1023,37 +936,22 @@
           >
             {{ t('admin.accounts.openai.codexCLIOnlyAppServer') }}
           </label>
-          <input
-            v-model="enableCodexCLIOnlyAppServer"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableCodexCLIOnlyAppServer)"
+            @update:model-value="enableCodexCLIOnlyAppServer = $event === true"
             id="bulk-edit-openai-codex-app-server-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-codex-app-server"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
           id="bulk-edit-openai-codex-app-server"
           :class="!enableCodexCLIOnlyAppServer && 'pointer-events-none opacity-50'"
         >
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mb-3 text-xs text-muted">
             {{ t('admin.accounts.openai.codexCLIOnlyAppServerDesc') }}
           </p>
-          <button
-            id="bulk-edit-openai-codex-app-server-toggle"
-            type="button"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              codexCLIOnlyAppServerEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="codexCLIOnlyAppServerEnabled = !codexCLIOnlyAppServerEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                codexCLIOnlyAppServerEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          <USwitch v-model="codexCLIOnlyAppServerEnabled" id="bulk-edit-openai-codex-app-server-toggle" />
         </div>
       </div>
 
@@ -1061,15 +959,15 @@
       <div v-if="allOpenAIOAuth" class="border-t border-gray-200 pt-4 dark:border-dark-600">
         <div class="mb-3 flex items-center justify-between">
           <label class="input-label mb-0">{{ t('admin.accounts.openai.codexFingerprintMode') }}</label>
-          <input
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableCodexFingerprintMode)"
+            @update:model-value="enableCodexFingerprintMode = $event === true"
             id="bulk-edit-openai-codex-fingerprint-mode-enabled"
-            v-model="enableCodexFingerprintMode"
-            type="checkbox"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div :class="!enableCodexFingerprintMode && 'pointer-events-none opacity-50'">
-          <p class="mb-2 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mb-2 text-xs text-muted">
             {{ t('admin.accounts.openai.codexFingerprintModeDesc') }}
           </p>
           <Select v-model="codexFingerprintMode" data-testid="bulk-codex-fingerprint-mode-select" :options="codexFingerprintModeOptions" />
@@ -1087,16 +985,16 @@
             >
               {{ t('admin.accounts.upstreamBilling.autoProbe') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.upstreamBilling.autoProbeHint') }}
             </p>
           </div>
-          <input
-            v-model="enableUpstreamBillingAutoProbe"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableUpstreamBillingAutoProbe)"
+            @update:model-value="enableUpstreamBillingAutoProbe = $event === true"
             id="bulk-edit-upstream-billing-auto-probe-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-upstream-billing-auto-probe"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -1126,16 +1024,16 @@
             >
               {{ t('admin.accounts.openai.endpointCapabilities') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.endpointCapabilitiesDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAIEndpointCapabilities"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIEndpointCapabilities)"
+            @update:model-value="enableOpenAIEndpointCapabilities = $event === true"
             id="bulk-edit-openai-endpoint-capabilities-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-endpoint-capabilities-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -1153,12 +1051,12 @@
               <input
                 type="checkbox"
                 :disabled="!enableOpenAIEndpointCapabilities"
-                class="rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-500"
+                class="rounded border-accented text-primary-600 focus:ring-primary-500"
                 :data-testid="`bulk-edit-openai-endpoint-capability-${option.value}`"
                 :checked="openAIEndpointCapabilities.includes(option.value)"
                 @change="toggleOpenAIEndpointCapability(option.value, $event)"
               />
-              <span class="text-gray-700 dark:text-gray-200">{{ option.label }}</span>
+              <span class="text-default">{{ option.label }}</span>
             </label>
           </div>
         </div>
@@ -1175,16 +1073,16 @@
             >
               {{ t('admin.accounts.openai.responsesMode') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.responsesModeDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAIResponsesMode"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIResponsesMode)"
+            @update:model-value="enableOpenAIResponsesMode = $event === true"
             id="bulk-edit-openai-responses-mode-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-responses-mode-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -1220,22 +1118,22 @@
           >
             {{ t('admin.accounts.openai.wsMode') }}
           </label>
-          <input
-            v-model="enableOpenAIAPIKeyWSMode"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAIAPIKeyWSMode)"
+            @update:model-value="enableOpenAIAPIKeyWSMode = $event === true"
             id="bulk-edit-openai-apikey-ws-mode-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-apikey-ws-mode"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
           id="bulk-edit-openai-apikey-ws-mode"
           :class="!enableOpenAIAPIKeyWSMode && 'pointer-events-none opacity-50'"
         >
-          <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mb-3 text-xs text-muted">
             {{ t('admin.accounts.openai.wsModeDesc') }}
           </p>
-          <p v-if="openAIAPIKeyWSModeHintKey" class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+          <p v-if="openAIAPIKeyWSModeHintKey" class="mb-3 text-xs text-muted">
             {{ t(openAIAPIKeyWSModeHintKey) }}
           </p>
           <Select
@@ -1258,16 +1156,16 @@
             >
               {{ t('admin.accounts.openai.compactMode') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.compactModeDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAICompactMode"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAICompactMode)"
+            @update:model-value="enableOpenAICompactMode = $event === true"
             id="bulk-edit-openai-compact-mode-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-compact-mode"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -1294,16 +1192,16 @@
             >
               {{ t('admin.accounts.openai.compactModelMapping') }}
             </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-muted">
               {{ t('admin.accounts.openai.compactModelMappingDesc') }}
             </p>
           </div>
-          <input
-            v-model="enableOpenAICompactModelMapping"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableOpenAICompactModelMapping)"
+            @update:model-value="enableOpenAICompactModelMapping = $event === true"
             id="bulk-edit-openai-compact-model-mapping-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-openai-compact-model-mapping"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div
@@ -1316,38 +1214,38 @@
               :key="index"
               class="flex items-center gap-2"
             >
-              <input
+              <UInput
                 v-model="mapping.from"
                 type="text"
-                class="input flex-1"
+                class="w-full flex-1"
                 :placeholder="t('admin.accounts.fromModel')"
                 data-testid="bulk-edit-openai-compact-model-mapping-input"
               />
               <span class="text-gray-400">→</span>
-              <input
+              <UInput
                 v-model="mapping.to"
                 type="text"
-                class="input flex-1"
+                class="w-full flex-1"
                 :placeholder="t('admin.accounts.toModel')"
                 data-testid="bulk-edit-openai-compact-model-mapping-input"
               />
-              <button
+              <UButton color="neutral" variant="ghost"
                 type="button"
-                class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
+                class="p-2 text-red-500 hover:text-red-600"
                 @click="removeOpenAICompactModelMapping(index)"
               >
                 <Icon name="trash" size="sm" />
-              </button>
+              </UButton>
             </div>
           </div>
-          <button
+          <UButton color="neutral" variant="ghost"
             type="button"
-            class="mb-3 w-full rounded-lg border-2 border-dashed border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-700 dark:border-dark-500 dark:text-gray-400 dark:hover:border-dark-400 dark:hover:text-gray-300"
+            class="mb-3 w-full border-2 border-dashed px-4 py-2 justify-center"
             data-testid="bulk-edit-openai-compact-model-mapping-add"
             @click="addOpenAICompactModelMapping"
           >
             + {{ t('admin.accounts.addMapping') }}
-          </button>
+          </UButton>
         </div>
       </div>
 
@@ -1361,12 +1259,12 @@
           >
             {{ t('admin.accounts.quotaControl.rpmLimit.label') }}
           </label>
-          <input
-            v-model="enableRpmLimit"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableRpmLimit)"
+            @update:model-value="enableRpmLimit = $event === true"
             id="bulk-edit-rpm-limit-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-rpm-limit-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
 
@@ -1377,34 +1275,20 @@
           aria-labelledby="bulk-edit-rpm-limit-label"
         >
           <div class="mb-3 flex items-center justify-between">
-            <span class="text-sm text-gray-700 dark:text-gray-300">{{ t('admin.accounts.quotaControl.rpmLimit.hint') }}</span>
-            <button
-              type="button"
-              @click="rpmLimitEnabled = !rpmLimitEnabled"
-              :class="[
-                'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-                rpmLimitEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-              ]"
-            >
-              <span
-                :class="[
-                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                  rpmLimitEnabled ? 'translate-x-5' : 'translate-x-0'
-                ]"
-              />
-            </button>
+            <span class="text-sm text-default">{{ t('admin.accounts.quotaControl.rpmLimit.hint') }}</span>
+            <USwitch v-model="rpmLimitEnabled" />
           </div>
 
           <div v-if="rpmLimitEnabled" class="space-y-3">
             <div>
               <label class="input-label text-xs">{{ t('admin.accounts.quotaControl.rpmLimit.baseRpm') }}</label>
-              <input
+              <UInput
                 v-model.number="bulkBaseRpm"
                 type="number"
                 min="1"
                 max="1000"
                 step="1"
-                class="input"
+                class="w-full"
                 :placeholder="t('admin.accounts.quotaControl.rpmLimit.baseRpmPlaceholder')"
               />
               <p class="input-hint">{{ t('admin.accounts.quotaControl.rpmLimit.baseRpmHint') }}</p>
@@ -1442,12 +1326,12 @@
 
             <div v-if="bulkRpmStrategy === 'tiered'">
               <label class="input-label text-xs">{{ t('admin.accounts.quotaControl.rpmLimit.stickyBuffer') }}</label>
-              <input
+              <UInput
                 v-model.number="bulkRpmStickyBuffer"
                 type="number"
                 min="1"
                 step="1"
-                class="input"
+                class="w-full"
                 :placeholder="t('admin.accounts.quotaControl.rpmLimit.stickyBufferPlaceholder')"
               />
               <p class="input-hint">{{ t('admin.accounts.quotaControl.rpmLimit.stickyBufferHint') }}</p>
@@ -1459,7 +1343,7 @@
         <!-- 用户消息限速模式（独立于 RPM 开关，始终可见） -->
         <div class="mt-4">
           <label class="input-label">{{ t('admin.accounts.quotaControl.rpmLimit.userMsgQueue') }}</label>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 mb-2">
+          <p class="mt-1 text-xs text-muted mb-2">
             {{ t('admin.accounts.quotaControl.rpmLimit.userMsgQueueHint') }}
           </p>
           <div class="flex space-x-2">
@@ -1487,12 +1371,12 @@
           >
             {{ t('nav.groups') }}
           </label>
-          <input
-            v-model="enableGroups"
+          <UCheckbox
+            as="span"
+            :model-value="!!(enableGroups)"
+            @update:model-value="enableGroups = $event === true"
             id="bulk-edit-groups-enabled"
-            type="checkbox"
             aria-controls="bulk-edit-groups"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
         </div>
         <div id="bulk-edit-groups" :class="!enableGroups && 'pointer-events-none opacity-50'">
@@ -1507,14 +1391,14 @@
 
     <template #footer>
       <div class="flex justify-end gap-3">
-        <button type="button" class="btn btn-secondary" @click="handleClose">
+        <UButton color="neutral" variant="outline" type="button" class="justify-center" @click="handleClose">
           {{ t('common.cancel') }}
-        </button>
-        <button
+        </UButton>
+        <UButton
           type="submit"
           form="bulk-edit-account-form"
           :disabled="submitting"
-          class="btn btn-primary"
+          class="justify-center"
         >
           <svg
             v-if="submitting"
@@ -1539,7 +1423,7 @@
           {{
             submitting ? t('admin.accounts.bulkEdit.updating') : t('admin.accounts.bulkEdit.submit')
           }}
-        </button>
+        </UButton>
       </div>
     </template>
   </BaseDialog>
@@ -1557,6 +1441,10 @@
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import USwitch from '@nuxt/ui/components/Switch.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

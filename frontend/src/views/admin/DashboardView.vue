@@ -73,7 +73,7 @@
           <UCard :ui="{ body: 'dashboard-panel-body' }">
             <div class="flex flex-wrap items-center gap-4">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                <span class="text-sm font-medium text-default"
                   >{{ t('admin.dashboard.timeRange') }}:</span
                 >
                 <DateRangePicker
@@ -86,7 +86,7 @@
                 {{ t('common.refresh') }}
               </UButton>
               <div class="ml-auto flex items-center gap-2">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                <span class="text-sm font-medium text-default"
                   >{{ t('admin.dashboard.granularity') }}:</span
                 >
                 <div class="w-28">
@@ -122,7 +122,7 @@
           <!-- User Usage Trend (Full Width) -->
           <UCard :ui="{ body: 'dashboard-panel-body' }">
             <div class="mb-4 flex items-center justify-between gap-3">
-              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ t('admin.dashboard.recentUsage') }} (Top 12)</h3>
+              <h3 class="text-sm font-semibold text-highlighted">{{ t('admin.dashboard.recentUsage') }} (Top 12)</h3>
               <div class="flex gap-1" role="group" :aria-label="t('admin.dashboard.recentUsage')">
                 <UButton v-for="metric in (['tokens', 'actual_cost'] as const)" :key="metric" size="sm"
                   :color="userTrendMetric === metric ? 'primary' : 'neutral'"
@@ -139,7 +139,7 @@
               <Line v-else-if="userTrendChartData" :data="userTrendChartData" :options="lineOptions" />
               <div
                 v-else
-                class="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+                class="flex h-full items-center justify-center text-sm text-muted"
               >
                 {{ t('admin.dashboard.noDataAvailable') }}
               </div>
@@ -152,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import '@/styles/nuxt-dashboard.css'
+import '@/styles/dashboard.css'
 import UCard from '@nuxt/ui/components/Card.vue'
 import UButton from '@nuxt/ui/components/Button.vue'
 import DashboardMetric from '@/components/dashboard/DashboardMetric.vue'

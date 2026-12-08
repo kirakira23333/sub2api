@@ -5,7 +5,8 @@
 
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Toast, ToastType, PublicSettings } from '@/types'
+import { useToast } from '@nuxt/ui/composables/useToast'
+import type { ToastType, PublicSettings } from '@/types'
 import { i18n } from '@/i18n'
 import {
   checkUpdates as checkUpdatesAPI,
@@ -21,7 +22,7 @@ export const useAppStore = defineStore('app', () => {
   const mobileOpen = ref<boolean>(false)
   const sidebarScrollTop = ref<number>(0)
   const loading = ref<boolean>(false)
-  const toasts = ref<Toast[]>([])
+  const { toasts, add, remove: hideToast, clear: clearAllToasts } = useToast()
 
   // Public settings cache state
   const publicSettingsLoaded = ref<boolean>(false)
@@ -43,9 +44,6 @@ export const useAppStore = defineStore('app', () => {
   const hasUpdate = ref<boolean>(false)
   const buildType = ref<string>('source')
   const releaseInfo = ref<ReleaseInfo | null>(null)
-
-  // Auto-incrementing ID for toasts
-  let toastIdCounter = 0
 
   // ==================== Computed ====================
 
@@ -107,25 +105,7 @@ export const useAppStore = defineStore('app', () => {
    * @returns Toast ID for manual dismissal
    */
   function showToast(type: ToastType, message: string, duration?: number): string {
-    const id = `toast-${++toastIdCounter}`
-    const toast: Toast = {
-      id,
-      type,
-      message,
-      duration,
-      startTime: duration !== undefined ? Date.now() : undefined
-    }
-
-    toasts.value.push(toast)
-
-    // Auto-dismiss if duration is specified
-    if (duration !== undefined) {
-      setTimeout(() => {
-        hideToast(id)
-      }, duration)
-    }
-
-    return id
+    return String(add({ title: message, color: type, duration: duration ?? 0 }).id)
   }
 
   /**
@@ -162,24 +142,6 @@ export const useAppStore = defineStore('app', () => {
    */
   function showWarning(message: string, duration: number = 4000): string {
     return showToast('warning', message, duration)
-  }
-
-  /**
-   * Hide a specific toast by ID
-   * @param id - Toast ID to hide
-   */
-  function hideToast(id: string): void {
-    const index = toasts.value.findIndex((t) => t.id === id)
-    if (index !== -1) {
-      toasts.value.splice(index, 1)
-    }
-  }
-
-  /**
-   * Clear all toasts
-   */
-  function clearAllToasts(): void {
-    toasts.value = []
   }
 
   /**
@@ -231,7 +193,7 @@ export const useAppStore = defineStore('app', () => {
     sidebarCollapsed.value = false
     loading.value = false
     loadingCount.value = 0
-    toasts.value = []
+    clearAllToasts()
   }
 
   // ==================== Version Management ====================

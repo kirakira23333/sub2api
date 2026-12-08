@@ -6,7 +6,7 @@
     @close="$emit('close')"
   >
     <!-- provider tabs -->
-    <div class="mb-4 border-b border-gray-200 dark:border-dark-700">
+    <div class="mb-4 border-b border-default">
       <div role="tablist" class="flex flex-wrap gap-1">
         <button
           v-for="tab in providerTabs"
@@ -21,7 +21,7 @@
           {{ tab.label }}
           <span
             v-if="countByProvider[tab.value] > 0"
-            class="ml-1.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs dark:bg-dark-700"
+            class="ml-1.5 rounded-full bg-elevated px-2 py-0.5 text-xs"
           >
             {{ countByProvider[tab.value] }}
           </span>
@@ -32,10 +32,10 @@
     <!-- active provider list -->
     <div v-if="!editing" class="space-y-2">
       <div class="flex justify-end">
-        <button class="btn btn-primary btn-sm" @click="openCreateForm">
+        <UButton size="sm" class="justify-center" @click="openCreateForm">
           <Icon name="plus" size="sm" class="mr-1" />
           {{ t('admin.channelMonitor.template.createButton') }}
-        </button>
+        </UButton>
       </div>
 
       <div v-if="loading" class="py-8 text-center text-sm text-gray-400">
@@ -49,16 +49,16 @@
         {{ t('admin.channelMonitor.template.emptyState') }}
       </div>
 
-      <div
+      <UCard :ui="{ body: 'contents' }"
         v-for="tpl in templatesForActiveProvider"
         v-else
         :key="tpl.id"
-        class="rounded-lg border border-gray-200 bg-white p-4 dark:border-dark-700 dark:bg-dark-800"
+        class="p-4"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <span class="font-medium text-gray-900 dark:text-white">{{ tpl.name }}</span>
+              <span class="font-medium text-highlighted">{{ tpl.name }}</span>
               <span
                 class="inline-flex items-center rounded-md px-1.5 py-0.5 text-xs"
                 :class="modeBadgeClass(tpl.body_override_mode)"
@@ -74,12 +74,12 @@
               </span>
               <span
                 v-if="tpl.associated_monitors > 0"
-                class="text-xs text-gray-500 dark:text-gray-400"
+                class="text-xs text-muted"
               >
                 {{ t('admin.channelMonitor.template.associatedCount', { n: tpl.associated_monitors }) }}
               </span>
             </div>
-            <p v-if="tpl.description" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+            <p v-if="tpl.description" class="mt-0.5 text-xs text-muted">
               {{ tpl.description }}
             </p>
             <p class="mt-1 text-xs text-gray-400">
@@ -89,24 +89,24 @@
             </p>
           </div>
           <div class="flex flex-shrink-0 gap-2">
-            <button
-              class="btn btn-secondary btn-sm"
+            <UButton color="neutral" variant="outline" size="sm"
+              class="justify-center"
               :disabled="tpl.associated_monitors === 0"
               :title="t('admin.channelMonitor.template.applyTooltip')"
               @click="confirmApply(tpl)"
             >
               <Icon name="refresh" size="sm" class="mr-1" />
               {{ t('admin.channelMonitor.template.applyButton') }}
-            </button>
-            <button class="btn btn-secondary btn-sm" @click="openEditForm(tpl)">
+            </UButton>
+            <UButton color="neutral" variant="outline" size="sm" class="justify-center" @click="openEditForm(tpl)">
               {{ t('common.edit') }}
-            </button>
-            <button class="btn btn-secondary btn-sm text-red-600" @click="handleDelete(tpl)">
+            </UButton>
+            <UButton color="neutral" variant="outline" size="sm" class="text-red-600 justify-center" @click="handleDelete(tpl)">
               {{ t('common.delete') }}
-            </button>
+            </UButton>
           </div>
         </div>
-      </div>
+      </UCard>
     </div>
 
     <!-- edit / create form -->
@@ -116,11 +116,11 @@
           {{ t('admin.channelMonitor.template.form.name') }}
           <span class="text-red-500">*</span>
         </label>
-        <input
+        <UInput
           v-model="form.name"
           type="text"
           required
-          class="input"
+          class="w-full"
           :placeholder="t('admin.channelMonitor.template.form.namePlaceholder')"
         />
       </div>
@@ -165,10 +165,10 @@
         <label class="input-label">
           {{ t('admin.channelMonitor.template.form.description') }}
         </label>
-        <input
+        <UInput
           v-model="form.description"
           type="text"
-          class="input"
+          class="w-full"
           :placeholder="t('admin.channelMonitor.template.form.descriptionPlaceholder')"
         />
       </div>
@@ -189,18 +189,18 @@
       <div class="flex w-full items-center justify-between">
         <!-- Left: back to list / nothing -->
         <div>
-          <button v-if="editing" class="btn btn-secondary" @click="backToList">
+          <UButton color="neutral" variant="outline" v-if="editing" class="justify-center" @click="backToList">
             {{ t('common.back') }}
-          </button>
+          </UButton>
         </div>
         <!-- Right: save or close -->
         <div class="flex gap-2">
-          <button class="btn btn-secondary" @click="$emit('close')">
+          <UButton color="neutral" variant="outline" class="justify-center" @click="$emit('close')">
             {{ t('common.close') }}
-          </button>
-          <button v-if="editing" class="btn btn-primary" :disabled="submitting" @click="handleSubmit">
+          </UButton>
+          <UButton v-if="editing" class="justify-center" :disabled="submitting" @click="handleSubmit">
             {{ submitting ? t('common.submitting') : editing === 'new' ? t('common.create') : t('common.update') }}
-          </button>
+          </UButton>
         </div>
       </div>
     </template>
@@ -227,6 +227,9 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

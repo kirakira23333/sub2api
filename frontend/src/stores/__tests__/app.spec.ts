@@ -1,3 +1,4 @@
+import { flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useAppStore } from '@/stores/app'
@@ -77,6 +78,7 @@ vi.mock('@/api/auth', () => ({
 describe('useAppStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    useAppStore().clearAllToasts()
     vi.useFakeTimers()
     localStorage.clear()
     vi.mocked(getPublicSettings).mockReset()
@@ -92,70 +94,76 @@ describe('useAppStore', () => {
   // --- Toast 消息管理 ---
 
   describe('Toast 消息管理', () => {
-    it('showSuccess 创建 success 类型 toast', () => {
+    it('showSuccess 创建 success 类型 toast', async () => {
       const store = useAppStore()
       const id = store.showSuccess('操作成功')
+      await flushPromises()
 
-      expect(id).toMatch(/^toast-/)
+      expect(store.toasts[0].id).toBe(id)
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('success')
-      expect(store.toasts[0].message).toBe('操作成功')
+      expect(store.toasts[0].color).toBe('success')
+      expect(store.toasts[0].title).toBe('操作成功')
     })
 
-    it('showError 创建 error 类型 toast', () => {
+    it('showError 创建 error 类型 toast', async () => {
       const store = useAppStore()
       store.showError('出错了')
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('error')
-      expect(store.toasts[0].message).toBe('出错了')
+      expect(store.toasts[0].color).toBe('error')
+      expect(store.toasts[0].title).toBe('出错了')
     })
 
-    it('showWarning 创建 warning 类型 toast', () => {
+    it('showWarning 创建 warning 类型 toast', async () => {
       const store = useAppStore()
       store.showWarning('警告信息')
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('warning')
+      expect(store.toasts[0].color).toBe('warning')
     })
 
-    it('showInfo 创建 info 类型 toast', () => {
+    it('showInfo 创建 info 类型 toast', async () => {
       const store = useAppStore()
       store.showInfo('提示信息')
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('info')
+      expect(store.toasts[0].color).toBe('info')
     })
 
-    it('toast 在指定 duration 后自动消失', () => {
+    it('toast 将显示时长传给通知组件', async () => {
       const store = useAppStore()
       store.showSuccess('临时消息', 3000)
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(1)
 
-      vi.advanceTimersByTime(3000)
-
-      expect(store.toasts).toHaveLength(0)
+      expect(store.toasts[0].duration).toBe(3000)
     })
 
-    it('hideToast 移除指定 toast', () => {
+    it('hideToast 移除指定 toast', async () => {
       const store = useAppStore()
       const id = store.showSuccess('消息1')
       store.showError('消息2')
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(2)
 
       store.hideToast(id)
+      await vi.runAllTimersAsync()
 
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('error')
+      expect(store.toasts[0].color).toBe('error')
     })
 
-    it('clearAllToasts 清除所有 toast', () => {
+    it('clearAllToasts 清除所有 toast', async () => {
       const store = useAppStore()
       store.showSuccess('消息1')
       store.showError('消息2')
       store.showWarning('消息3')
+      await flushPromises()
 
       expect(store.toasts).toHaveLength(3)
 
@@ -164,22 +172,24 @@ describe('useAppStore', () => {
       expect(store.toasts).toHaveLength(0)
     })
 
-    it('hasActiveToasts 正确反映 toast 状态', () => {
+    it('hasActiveToasts 正确反映 toast 状态', async () => {
       const store = useAppStore()
       expect(store.hasActiveToasts).toBe(false)
 
       store.showSuccess('消息')
+      await flushPromises()
       expect(store.hasActiveToasts).toBe(true)
 
       store.clearAllToasts()
       expect(store.hasActiveToasts).toBe(false)
     })
 
-    it('多个 toast 的 ID 唯一', () => {
+    it('多个 toast 的 ID 唯一', async () => {
       const store = useAppStore()
       const id1 = store.showSuccess('消息1')
       const id2 = store.showSuccess('消息2')
       const id3 = store.showSuccess('消息3')
+      await flushPromises()
 
       expect(id1).not.toBe(id2)
       expect(id2).not.toBe(id3)
@@ -301,19 +311,20 @@ describe('useAppStore', () => {
       expect(result).toBeNull()
       expect(store.loading).toBe(false)
       expect(store.toasts).toHaveLength(1)
-      expect(store.toasts[0].type).toBe('error')
+      expect(store.toasts[0].color).toBe('error')
     })
   })
 
   // --- reset ---
 
   describe('reset', () => {
-    it('重置所有 UI 状态', () => {
+    it('重置所有 UI 状态', async () => {
       const store = useAppStore()
 
       store.setSidebarCollapsed(true)
       store.setLoading(true)
       store.showSuccess('消息')
+      await flushPromises()
 
       store.reset()
 

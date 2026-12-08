@@ -1,6 +1,6 @@
 <template>
-  <div class="card p-4">
-    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+  <UCard :ui="{ body: 'contents' }" class="p-4">
+    <h3 class="mb-4 text-sm font-semibold text-highlighted">
       {{ t('admin.dashboard.tokenUsageTrend') }}
     </h3>
     <div v-if="loading" class="flex h-48 items-center justify-center">
@@ -11,14 +11,15 @@
     </div>
     <div
       v-else
-      class="flex h-48 items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+      class="flex h-48 items-center justify-center text-sm text-muted"
     >
       {{ t('admin.dashboard.noDataAvailable') }}
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
 import { cacheHitRate } from "@/utils/cacheHitRate"
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'

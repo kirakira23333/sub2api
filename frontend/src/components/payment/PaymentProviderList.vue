@@ -1,36 +1,34 @@
 <template>
-  <div class="card">
+  <UCard :ui="{ body: 'contents' }">
     <!-- Header -->
-    <div class="border-b border-gray-100 px-4 py-3 dark:border-dark-700">
+    <div class="border-b border-muted px-4 py-3">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-base font-semibold text-highlighted">
             {{ t('admin.settings.payment.providerManagement') }}
           </h2>
-          <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-0.5 text-xs text-muted">
             {{ t('admin.settings.payment.providerManagementDesc') }}
           </p>
         </div>
         <div class="flex items-center gap-2">
-          <button
+          <UButton color="neutral" variant="outline" size="sm"
             type="button"
             @click="emit('refresh')"
             :disabled="loading"
-            class="btn btn-secondary btn-sm"
+            class="justify-center"
             :title="t('common.refresh')"
           >
             <Icon name="refresh" size="sm" :class="loading ? 'animate-spin' : ''" />
-          </button>
-          <button
+          </UButton>
+          <UButton
             type="button"
             @click="emit('create')"
             :disabled="!canCreate"
-            :class="canCreate
-              ? 'btn btn-primary btn-sm'
-              : 'btn btn-secondary btn-sm cursor-not-allowed opacity-50'"
+            size="sm"
           >
             {{ t('admin.settings.payment.createProvider') }}
-          </button>
+          </UButton>
         </div>
       </div>
     </div>
@@ -73,25 +71,27 @@
 
       <!-- Empty -->
       <div v-else-if="!loading" class="py-6 text-center">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-muted">
           {{ canCreate
             ? t('admin.settings.payment.noProviders')
             : t('admin.settings.payment.enableTypesFirst') }}
         </p>
-        <button
+        <UButton size="sm"
           type="button"
           v-if="canCreate"
           @click="emit('create')"
-          class="btn btn-primary btn-sm mt-2"
+          class="mt-2 justify-center"
         >
           {{ t('admin.settings.payment.createProvider') }}
-        </button>
+        </UButton>
       </div>
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UCard from '@nuxt/ui/components/Card.vue'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'

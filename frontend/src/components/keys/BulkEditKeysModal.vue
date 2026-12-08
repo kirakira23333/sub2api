@@ -9,16 +9,21 @@
   >
     <form id="bulk-edit-keys-form" class="space-y-5" @submit.prevent="submit">
       <div class="space-y-1 text-sm">
-        <p class="font-medium text-gray-900 dark:text-white">
+        <p class="font-medium text-highlighted">
           {{ t('keys.bulkEdit.selectedCount', { count: pendingKeys.length }) }}
         </p>
-        <p class="text-gray-500 dark:text-gray-400">{{ t('keys.bulkEdit.hint') }}</p>
+        <p class="text-muted">{{ t('keys.bulkEdit.hint') }}</p>
       </div>
 
       <fieldset :disabled="submitting" class="space-y-5">
         <div class="space-y-2">
           <label class="flex items-center gap-2 text-sm font-medium">
-            <input v-model="enabled.group_id" type="checkbox" class="checkbox" data-test="enable-group" />
+            <UCheckbox
+              as="span"
+              :model-value="!!(enabled.group_id)"
+              @update:model-value="enabled.group_id = $event === true"
+              data-test="enable-group"
+            />
             {{ t('keys.groupLabel') }}
           </label>
           <Select
@@ -35,7 +40,12 @@
 
         <div class="space-y-2">
           <label class="flex items-center gap-2 text-sm font-medium">
-            <input v-model="enabled.status" type="checkbox" class="checkbox" data-test="enable-status" />
+            <UCheckbox
+              as="span"
+              :model-value="!!(enabled.status)"
+              @update:model-value="enabled.status = $event === true"
+              data-test="enable-status"
+            />
             {{ t('keys.statusLabel') }}
           </label>
           <Select
@@ -50,22 +60,22 @@
 
         <div v-for="field in limitFields" :key="field.key" class="space-y-2">
           <label class="flex items-center gap-2 text-sm font-medium">
-            <input
-              v-model="enabled[field.key]"
-              type="checkbox"
-              class="checkbox"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enabled[field.key])"
+              @update:model-value="enabled[field.key] = $event === true"
               :data-test="`enable-${field.key}`"
             />
             {{ t(field.label) }}
           </label>
           <div v-if="enabled[field.key]">
-            <input
-              v-model="limits[field.key]"
+            <UInput
+              v-model.number="limits[field.key]"
               type="number"
               min="0"
               step="any"
               required
-              class="input"
+              class="w-full"
               :aria-label="t(field.label)"
               :data-test="`${field.key}-input`"
             />
@@ -75,20 +85,30 @@
 
         <div class="space-y-2">
           <label class="flex items-center gap-2 text-sm font-medium">
-            <input v-model="enabled.expires_at" type="checkbox" class="checkbox" data-test="enable-expiration" />
+            <UCheckbox
+              as="span"
+              :model-value="!!(enabled.expires_at)"
+              @update:model-value="enabled.expires_at = $event === true"
+              data-test="enable-expiration"
+            />
             {{ t('keys.expiration') }}
           </label>
           <div v-if="enabled.expires_at" class="space-y-2">
             <label class="flex items-center gap-2 text-sm">
-              <input v-model="neverExpires" type="checkbox" class="checkbox" data-test="never-expires" />
+              <UCheckbox
+                as="span"
+                :model-value="!!(neverExpires)"
+                @update:model-value="neverExpires = $event === true"
+                data-test="never-expires"
+              />
               {{ t('keys.noExpiration') }}
             </label>
-            <input
+            <UInput
               v-if="!neverExpires"
               v-model="expirationDate"
               type="datetime-local"
               required
-              class="input"
+              class="w-full"
               :aria-label="t('keys.expirationDate')"
               data-test="expiration-input"
             />
@@ -97,19 +117,19 @@
 
         <div v-for="field in ipFields" :key="field.key" class="space-y-2">
           <label class="flex items-center gap-2 text-sm font-medium">
-            <input
-              v-model="enabled[field.key]"
-              type="checkbox"
-              class="checkbox"
+            <UCheckbox
+              as="span"
+              :model-value="!!(enabled[field.key])"
+              @update:model-value="enabled[field.key] = $event === true"
               :data-test="`enable-${field.key}`"
             />
             {{ t(field.label) }}
           </label>
           <div v-if="enabled[field.key]">
-            <textarea
+            <UTextarea :ui="{ base: 'font-mono text-sm' }"
               v-model="ipLists[field.key]"
-              rows="3"
-              class="input font-mono text-sm"
+              :rows="3"
+              class="w-full"
               :aria-label="t(field.label)"
               :data-test="`${field.key}-input`"
             />
@@ -132,23 +152,27 @@
     </form>
 
     <template #footer>
-      <button type="button" class="btn btn-secondary" :disabled="submitting" @click="close">
+      <UButton color="neutral" variant="outline" type="button" class="justify-center" :disabled="submitting" @click="close">
         {{ t('common.cancel') }}
-      </button>
-      <button
+      </UButton>
+      <UButton
         type="submit"
         form="bulk-edit-keys-form"
-        class="btn btn-primary"
+        class="justify-center"
         :disabled="!canSubmit"
         data-test="submit"
       >
         {{ submitting ? t('keys.saving') : t('keys.bulkEdit.apply', { count: pendingKeys.length }) }}
-      </button>
+      </UButton>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import UCheckbox from '@nuxt/ui/components/Checkbox.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
+import UTextarea from '@nuxt/ui/components/Textarea.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { keysAPI } from '@/api'

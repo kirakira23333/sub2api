@@ -47,14 +47,14 @@ async function openDropdown(wrapper: VueWrapper, id: string) {
   await new Promise(resolve => setTimeout(resolve, 50))
   await wrapper.get(`#${id}`).trigger('click')
   await nextTick()
-  const portals = document.body.querySelectorAll<HTMLElement>('.select-dropdown-portal')
+  const portals = document.body.querySelectorAll<HTMLElement>('[data-slot="content"]')
   expect(portals.length, `expected exactly one open dropdown portal for #${id}, got ${portals.length}`).toBe(1)
   return portals[0]
 }
 
 async function pickOption(wrapper: VueWrapper, id: string, label: string) {
   const dropdown = await openDropdown(wrapper, id)
-  const option = [...dropdown.querySelectorAll('.select-option')].find((el) => el.textContent?.includes(label))
+  const option = [...dropdown.querySelectorAll('[role="option"]')].find((el) => el.textContent?.includes(label))
   expect(option, `option containing "${label}" not found`).toBeDefined()
   ;(option as HTMLElement).click()
   await nextTick()
@@ -84,7 +84,7 @@ describe('MCP OAuth consent', () => {
     expect(wrapper.text()).toContain('mcp.untrustedApplicationHint')
     expect(authorize).not.toHaveBeenCalled()
     expect(assign).not.toHaveBeenCalled()
-    const scopeLabels = [...(await openDropdown(wrapper, 'mcp-consent-scope')).querySelectorAll('.select-option-label')].map((el) => el.textContent?.trim())
+    const scopeLabels = [...(await openDropdown(wrapper, 'mcp-consent-scope')).querySelectorAll('[data-slot="itemLabel"]')].map((el) => el.textContent?.trim())
     expect(scopeLabels).toEqual(['mcp.userScope'])
     await wrapper.get('#mcp-consent-scope').trigger('click')
     await nextTick()
@@ -97,9 +97,9 @@ describe('MCP OAuth consent', () => {
   it('renders the scope and permission pickers as themed custom dropdown panels', async () => {
     const wrapper = render()
     await flushPromises()
-    const permissionsLabels = [...(await openDropdown(wrapper, 'mcp-consent-permissions')).querySelectorAll('.select-option-label')].map((el) => el.textContent?.trim())
+    const permissionsLabels = [...(await openDropdown(wrapper, 'mcp-consent-permissions')).querySelectorAll('[data-slot="itemLabel"]')].map((el) => el.textContent?.trim())
     expect(permissionsLabels).toEqual(['mcp.readOnly', 'mcp.readWrite'])
-    const scopeLabels = [...(await openDropdown(wrapper, 'mcp-consent-scope')).querySelectorAll('.select-option-label')].map((el) => el.textContent?.trim())
+    const scopeLabels = [...(await openDropdown(wrapper, 'mcp-consent-scope')).querySelectorAll('[data-slot="itemLabel"]')].map((el) => el.textContent?.trim())
     expect(scopeLabels).toEqual(['mcp.userScope'])
   })
 

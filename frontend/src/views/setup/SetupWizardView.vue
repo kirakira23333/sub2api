@@ -1,17 +1,17 @@
 <template>
   <div
-    class="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4 dark:from-dark-900 dark:to-dark-800"
+    class="flex min-h-screen items-center justify-center bg-muted p-4"
   >
     <div class="w-full max-w-2xl">
       <!-- Logo & Title -->
       <div class="mb-8 text-center">
         <div
-          class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg"
+          class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-xl bg-primary"
         >
-          <Icon name="cog" size="xl" class="text-white" />
+          <Icon name="cog" size="xl" class="text-inverted" />
         </div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{{ t('setup.title') }}</h1>
-        <p class="mt-2 text-gray-500 dark:text-dark-400">{{ t('setup.description') }}</p>
+        <h1 class="text-3xl font-bold text-highlighted">{{ t('setup.title') }}</h1>
+        <p class="mt-2 text-muted">{{ t('setup.description') }}</p>
       </div>
 
       <!-- Progress Steps -->
@@ -58,14 +58,14 @@
       </div>
 
       <!-- Step Content -->
-      <div class="rounded-2xl bg-white p-8 shadow-xl dark:bg-dark-800">
+      <div class="rounded-2xl bg-default p-8 shadow-xl">
         <!-- Step 1: Database -->
         <div v-if="currentStep === 0" class="space-y-6">
           <div class="mb-6 text-center">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-highlighted">
               {{ t('setup.database.title') }}
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">
+            <p class="mt-1 text-sm text-muted">
               {{ t('setup.database.description') }}
             </p>
           </div>
@@ -73,52 +73,52 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label class="input-label">{{ t('setup.database.host') }}</label>
-              <input
+              <UInput
                 v-model="formData.database.host"
                 type="text"
-                class="input"
+                class="w-full"
                 placeholder="localhost"
               />
             </div>
             <div>
               <label class="input-label">{{ t('setup.database.port') }}</label>
-              <input
+              <UInput
                 v-model.number="formData.database.port"
                 type="number"
-                class="input"
+                class="w-full"
                 placeholder="5432"
               />
             </div>
           </div>
 
-          <div class="flex items-center justify-between rounded-xl border border-gray-200 p-3 dark:border-dark-700">
+          <div class="flex items-center justify-between rounded-xl border border-default p-3">
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 {{ t("setup.redis.enableTls") }}
               </p>
-              <p class="text-xs text-gray-500 dark:text-dark-400">
+              <p class="text-xs text-muted">
                 {{ t("setup.redis.enableTlsHint") }}
               </p>
             </div>
-            <Toggle v-model="formData.redis.enable_tls" />
+            <USwitch v-model="formData.redis.enable_tls" />
           </div>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label class="input-label">{{ t('setup.database.username') }}</label>
-              <input
+              <UInput
                 v-model="formData.database.user"
                 type="text"
-                class="input"
+                class="w-full"
                 placeholder="postgres"
               />
             </div>
             <div>
               <label class="input-label">{{ t('setup.database.password') }}</label>
-              <input
+              <UInput
                 v-model="formData.database.password"
                 type="password"
-                class="input"
+                class="w-full"
                 :placeholder="t('setup.database.passwordPlaceholder')"
               />
             </div>
@@ -127,10 +127,10 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label class="input-label">{{ t('setup.database.databaseName') }}</label>
-              <input
+              <UInput
                 v-model="formData.database.dbname"
                 type="text"
-                class="input"
+                class="w-full"
                 placeholder="sub2api"
               />
             </div>
@@ -148,10 +148,10 @@
             </div>
           </div>
 
-          <button
+          <UButton color="neutral" variant="outline"
             @click="testDatabaseConnection"
             :disabled="testingDb"
-            class="btn btn-secondary w-full"
+            class="w-full justify-center"
           >
             <svg
               v-if="testingDb"
@@ -181,16 +181,16 @@
                   ? t('setup.status.success')
                   : t('setup.status.testConnection')
             }}
-          </button>
+          </UButton>
         </div>
 
         <!-- Step 2: Redis -->
         <div v-if="currentStep === 1" class="space-y-6">
           <div class="mb-6 text-center">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-highlighted">
               {{ t('setup.redis.title') }}
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">
+            <p class="mt-1 text-sm text-muted">
               {{ t('setup.redis.description') }}
             </p>
           </div>
@@ -198,19 +198,19 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label class="input-label">{{ t('setup.redis.host') }}</label>
-              <input
+              <UInput
                 v-model="formData.redis.host"
                 type="text"
-                class="input"
+                class="w-full"
                 placeholder="localhost"
               />
             </div>
             <div>
               <label class="input-label">{{ t('setup.redis.port') }}</label>
-              <input
+              <UInput
                 v-model.number="formData.redis.port"
                 type="number"
-                class="input"
+                class="w-full"
                 placeholder="6379"
               />
             </div>
@@ -219,49 +219,49 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label class="input-label">{{ t('setup.redis.username') }}</label>
-              <input
+              <UInput
                 v-model="formData.redis.username"
                 type="text"
-                class="input"
+                class="w-full"
                 :placeholder="t('setup.redis.usernamePlaceholder')"
               />
             </div>
             <div>
               <label class="input-label">{{ t('setup.redis.password') }}</label>
-              <input
+              <UInput
                 v-model="formData.redis.password"
                 type="password"
-                class="input"
+                class="w-full"
                 :placeholder="t('setup.redis.passwordPlaceholder')"
               />
             </div>
             <div>
               <label class="input-label">{{ t('setup.redis.database') }}</label>
-              <input
+              <UInput
                 v-model.number="formData.redis.db"
                 type="number"
-                class="input"
+                class="w-full"
                 placeholder="0"
               />
             </div>
           </div>
 
-          <div class="flex items-center justify-between rounded-xl border border-gray-200 p-3 dark:border-dark-700">
+          <div class="flex items-center justify-between rounded-xl border border-default p-3">
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 {{ t("setup.redis.enableTls") }}
               </p>
-              <p class="text-xs text-gray-500 dark:text-dark-400">
+              <p class="text-xs text-muted">
                 {{ t("setup.redis.enableTlsHint") }}
               </p>
             </div>
-            <Toggle v-model="formData.redis.enable_tls" />
+            <USwitch v-model="formData.redis.enable_tls" />
           </div>
 
-          <button
+          <UButton color="neutral" variant="outline"
             @click="testRedisConnection"
             :disabled="testingRedis"
-            class="btn btn-secondary w-full"
+            class="w-full justify-center"
           >
             <svg
               v-if="testingRedis"
@@ -297,46 +297,46 @@
                   ? t('setup.status.success')
                   : t('setup.status.testConnection')
             }}
-          </button>
+          </UButton>
         </div>
 
         <!-- Step 3: Admin -->
         <div v-if="currentStep === 2" class="space-y-6">
           <div class="mb-6 text-center">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-highlighted">
               {{ t('setup.admin.title') }}
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">
+            <p class="mt-1 text-sm text-muted">
               {{ t('setup.admin.description') }}
             </p>
           </div>
 
           <div>
             <label class="input-label">{{ t('setup.admin.email') }}</label>
-            <input
+            <UInput
               v-model="formData.admin.email"
               type="email"
-              class="input"
+              class="w-full"
               placeholder="admin@example.com"
             />
           </div>
 
           <div>
             <label class="input-label">{{ t('setup.admin.password') }}</label>
-            <input
+            <UInput
               v-model="formData.admin.password"
               type="password"
-              class="input"
+              class="w-full"
               :placeholder="t('setup.admin.passwordPlaceholder')"
             />
           </div>
 
           <div>
             <label class="input-label">{{ t('setup.admin.confirmPassword') }}</label>
-            <input
+            <UInput
               v-model="confirmPassword"
               type="password"
-              class="input"
+              class="w-full"
               :placeholder="t('setup.admin.confirmPasswordPlaceholder')"
             />
             <p
@@ -351,20 +351,20 @@
         <!-- Step 4: Complete -->
         <div v-if="currentStep === 3" class="space-y-6">
           <div class="mb-6 text-center">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-highlighted">
               {{ t('setup.ready.title') }}
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">
+            <p class="mt-1 text-sm text-muted">
               {{ t('setup.ready.description') }}
             </p>
           </div>
 
           <div class="space-y-4">
             <div class="rounded-xl bg-gray-50 p-4 dark:bg-dark-700">
-              <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-dark-400">
+              <h3 class="mb-2 text-sm font-medium text-muted">
                 {{ t('setup.ready.database') }}
               </h3>
-              <p class="text-gray-900 dark:text-white">
+              <p class="text-highlighted">
                 {{ formData.database.user }}@{{ formData.database.host }}:{{
                   formData.database.port
                 }}/{{ formData.database.dbname }}
@@ -372,19 +372,19 @@
             </div>
 
             <div class="rounded-xl bg-gray-50 p-4 dark:bg-dark-700">
-              <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-dark-400">
+              <h3 class="mb-2 text-sm font-medium text-muted">
                 {{ t('setup.ready.redis') }}
               </h3>
-              <p class="text-gray-900 dark:text-white">
+              <p class="text-highlighted">
                 {{ formData.redis.host }}:{{ formData.redis.port }}
               </p>
             </div>
 
             <div class="rounded-xl bg-gray-50 p-4 dark:bg-dark-700">
-              <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-dark-400">
+              <h3 class="mb-2 text-sm font-medium text-muted">
                 {{ t('setup.ready.adminEmail') }}
               </h3>
-              <p class="text-gray-900 dark:text-white">{{ formData.admin.email }}</p>
+              <p class="text-highlighted">{{ formData.admin.email }}</p>
             </div>
           </div>
         </div>
@@ -444,31 +444,31 @@
 
         <!-- Navigation Buttons -->
         <div class="mt-8 flex justify-between">
-          <button
+          <UButton color="neutral" variant="outline"
             v-if="currentStep > 0 && !installSuccess"
             @click="currentStep--"
-            class="btn btn-secondary"
+            class="justify-center"
           >
             <Icon name="chevronLeft" size="sm" class="mr-2" :stroke-width="2" />
             {{ t('common.back') }}
-          </button>
+          </UButton>
           <div v-else></div>
 
-          <button
+          <UButton
             v-if="currentStep < 3"
             @click="nextStep"
             :disabled="!canProceed"
-            class="btn btn-primary"
+            class="justify-center"
           >
             {{ t('common.next') }}
             <Icon name="chevronRight" size="sm" class="ml-2" :stroke-width="2" />
-          </button>
+          </UButton>
 
-          <button
+          <UButton
             v-else-if="!installSuccess"
             @click="performInstall"
             :disabled="installing"
-            class="btn btn-primary"
+            class="justify-center"
           >
             <svg
               v-if="installing"
@@ -491,7 +491,7 @@
               ></path>
             </svg>
             {{ installing ? t('setup.status.installing') : t('setup.status.completeInstallation') }}
-          </button>
+          </UButton>
         </div>
       </div>
     </div>
@@ -499,12 +499,14 @@
 </template>
 
 <script setup lang="ts">
+import UButton from '@nuxt/ui/components/Button.vue'
+import UInput from '@nuxt/ui/components/Input.vue'
 import { ref, reactive, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { testDatabase, testRedis, install, type InstallRequest } from '@/api/setup'
 import { buildGatewayUrl } from '@/api/client'
 import Select from '@/components/common/Select.vue'
-import Toggle from '@/components/common/Toggle.vue'
+import USwitch from '@nuxt/ui/components/Switch.vue'
 import Icon from '@/components/icons/Icon.vue'
 
 const { t } = useI18n()

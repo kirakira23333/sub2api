@@ -13,16 +13,16 @@ function read(rel: string) {
 }
 
 describe('channel-monitor-v2 design system structure', () => {
-  it('user ChannelStatus V2 shell uses page-header, card, btn, tabs utilities', () => {
+  it('renders the status toolbar with Nuxt UI controls and range tabs', () => {
     // Route wrapper may switch V1/V2; design chrome lives on the V2 implementation.
     const src = read('views/user/ChannelStatusV2View.vue')
     expect(src).toContain('page-header')
     expect(src).toContain('page-title')
-    expect(src).toContain('class="card')
-    expect(src).toContain('btn btn-secondary')
+    expect(src).toContain('<UCard')
+    expect(src).toContain('<UButton color="neutral" variant="outline"')
     expect(src).toContain('class="tab')
     expect(src).toContain('tab-active')
-    expect(src).toContain('badge badge-warning')
+    expect(src).toContain('<UBadge color="warning"')
     // Compact single-row toolbar
     expect(src).toContain('monitor-toolbar')
     expect(src).toContain('clearFilters')
@@ -47,7 +47,7 @@ describe('channel-monitor-v2 design system structure', () => {
 
   it('RelayPulseMatrix uses card chrome, matrix scroll, and hover tooltips (no click modal)', () => {
     const src = read('features/channel-monitor-v2/RelayPulseMatrix.vue')
-    expect(src).toContain('class="card')
+    expect(src).toContain('<UCard')
     expect(src).toContain('card-header')
     expect(src).toContain('card-body')
     expect(src).toContain('matrix-scroll')
@@ -60,35 +60,35 @@ describe('channel-monitor-v2 design system structure', () => {
     expect(src).not.toContain('modal-content')
   })
 
-  it('MetricCell uses stat-card utility', () => {
+  it('MetricCell presents the label, value, and health state in a card', () => {
     const src = read('features/channel-monitor-v2/MetricCell.vue')
-    expect(src).toContain('stat-card')
-    expect(src).toContain('stat-label')
-    expect(src).toContain('stat-value')
-    expect(src).toContain('rounded-3xl')
+    expect(src).toContain('<UCard')
+    expect(src).toContain('{{ label }}')
+    expect(src).toContain('{{ value }}')
+    expect(src).toContain('stateClass')
   })
 
   it('MonitorTrendChart uses Ops chart shell tokens', () => {
     const src = read('features/channel-monitor-v2/MonitorTrendChart.vue')
-    expect(src).toContain('class="card')
+    expect(src).toContain('<UCard')
     expect(src).toContain('rounded-3xl')
     expect(src).toContain('ring-1 ring-gray-900/5')
     expect(src).toContain('EmptyState')
     expect(src).toContain('min-h-[360px]')
   })
 
-  it('FilterMultiSelect uses rounded-xl input chrome and dropdown utility', () => {
+  it('FilterMultiSelect supports multiple values and clearing the selection', () => {
     const src = read('features/channel-monitor-v2/FilterMultiSelect.vue')
-    expect(src).toContain('rounded-xl')
-    expect(src).toContain('dropdown')
-    expect(src).toContain('dropdown-item')
+    expect(src).toContain('<USelectMenu')
+    expect(src).toContain('multiple')
+    expect(src).toContain("emit('update:modelValue', [])")
   })
 
-  it('MonitorSettingsPanel uses page-header, card, btn-primary, tabs', () => {
+  it('MonitorSettingsPanel uses shared cards and a save button', () => {
     const src = read('features/channel-monitor-v2/MonitorSettingsPanel.vue')
     expect(src).toContain('page-header')
-    expect(src).toContain('btn btn-primary')
-    expect(src).toContain('class="card')
+    expect(src).toContain('<UButton')
+    expect(src).toContain('<UCard')
     expect(src).toContain('tab-active')
     expect(src).toMatch(/max-h-\[min\(40vh/)
   })
