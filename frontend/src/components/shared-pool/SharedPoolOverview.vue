@@ -1,5 +1,5 @@
 <template>
-  <UCard v-if="enabled && groups.length" as="section" class="dashboard-pool" aria-labelledby="shared-pool-title"
+  <UCard v-if="enabled && groups.length" as="section" aria-labelledby="shared-pool-title"
     :ui="{ header: 'dashboard-panel-header', body: 'dashboard-panel-body' }">
     <template #header>
       <div class="dashboard-section-heading">

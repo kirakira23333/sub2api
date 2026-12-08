@@ -42,7 +42,6 @@
 .dashboard-section-heading h2, .dashboard-section-heading h3 {
   color: var(--ui-text-highlighted); font-size: 1rem; font-weight: 650; line-height: 1.4;
 }
-.dashboard-pool { border-top: 3px solid var(--ui-primary); }
 .dashboard-pool-group { padding: .85rem 1rem; border: 1px solid var(--ui-border); border-radius: .6rem; background: var(--ui-bg-muted); }
 .dashboard-pool-group h3 { font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
 .dashboard-pool-group dl { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: .65rem; }
