@@ -14,7 +14,7 @@
 [![Redis](https://img.shields.io/badge/Redis-7+-DC382D.svg)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
 
-[English](README.md) | [中文](README_CN.md) | 日本語
+[中文](README.md) | [English](README_EN.md) | 日本語
 
 </div>
 
