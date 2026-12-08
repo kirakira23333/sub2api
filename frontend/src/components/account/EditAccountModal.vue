@@ -1880,11 +1880,12 @@
         </div>
       </div>
 
-
-      <label class="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-dark-600">
-        {{ t('admin.accounts.compressInputImages') }}
-        <input v-model="compressInputImages" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
-      </label>
+      <div class="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-dark-600">
+        <label for="edit-account-compress-input-images" class="input-label mb-0">
+          {{ t('admin.accounts.compressInputImages') }}
+        </label>
+        <Toggle id="edit-account-compress-input-images" v-model="compressInputImages" />
+      </div>
 
       <div
         v-if="supportsAccountSchedulingThresholdOverride"
@@ -1893,13 +1894,15 @@
       >
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <label class="input-label mb-0">{{ t('admin.accounts.accountSchedulingThresholdOverride') }}</label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <label for="edit-account-threshold-override" class="input-label mb-0">{{ t('admin.accounts.accountSchedulingThresholdOverride') }}</label>
+            <p id="edit-account-threshold-override-hint" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
               {{ t('admin.accounts.accountSchedulingThresholdOverrideHint') }}
             </p>
           </div>
           <input
+            id="edit-account-threshold-override"
             v-model="accountSchedulingThresholdOverrideEnabled"
+            aria-describedby="edit-account-threshold-override-hint"
             data-testid="account-scheduling-threshold-override-enabled"
             type="checkbox"
             class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
