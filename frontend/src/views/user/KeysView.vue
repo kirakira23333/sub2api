@@ -549,7 +549,7 @@
           <Select
             :key="showEditModal ? 'edit' : createProvider"
             id="key-form-group"
-            :aria-label="t('keys.groupLabel')"
+            :aria-label="formGroupOptions.find(group => group.value === formData.group_id)?.label ?? t('keys.selectGroup')"
             v-model="formData.group_id"
             :options="formGroupOptions"
             :placeholder="t('keys.selectGroup')"
