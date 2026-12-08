@@ -16,7 +16,9 @@ export async function getDatabaseUsage(): Promise<DatabaseUsage> {
   return (await apiClient.get<DatabaseUsage>('/admin/database-cleanup')).data
 }
 
-export async function cleanDatabaseBatch(table: string, before: string): Promise<number> {
-  const { data } = await apiClient.post<{ deleted: number }>('/admin/database-cleanup', { table, before })
+export type CleanupMode = 'all' | 'seven_days'
+
+export async function cleanDatabase(tables: string[], mode: CleanupMode): Promise<number> {
+  const { data } = await apiClient.post<{ deleted: number }>('/admin/database-cleanup', { tables, mode })
   return data.deleted
 }

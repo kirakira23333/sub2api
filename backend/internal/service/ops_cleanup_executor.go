@@ -75,10 +75,10 @@ func opsCleanupRunOne(
 	if truncate {
 		return truncateOpsTable(ctx, db, table)
 	}
-	return deleteOldRowsByID(ctx, db, table, timeCol, cutoff, batchSize, castDate)
+	return deleteOldRows(ctx, db, table, timeCol, cutoff, batchSize, castDate)
 }
 
-func deleteOldRowsByID(
+func deleteOldRows(
 	ctx context.Context,
 	db *sql.DB,
 	table string,
@@ -101,13 +101,12 @@ func deleteOldRowsByID(
 
 	q := fmt.Sprintf(`
 WITH batch AS (
-  SELECT id FROM %s
+  SELECT tableoid, ctid FROM %s
   WHERE %s
-  ORDER BY id
   LIMIT $2
 )
 DELETE FROM %s
-WHERE id IN (SELECT id FROM batch)
+WHERE (tableoid, ctid) IN (SELECT tableoid, ctid FROM batch)
 `, table, where, table)
 
 	var total int64
@@ -131,11 +130,20 @@ WHERE id IN (SELECT id FROM batch)
 	return total, nil
 }
 
-// truncateOpsTable 用 TRUNCATE TABLE 清空指定表，先 SELECT COUNT(*) 取得清空前行数用于 heartbeat。
 func truncateOpsTable(ctx context.Context, db *sql.DB, table string) (int64, error) {
 	if db == nil {
 		return 0, nil
 	}
+	return truncateLogTables(ctx, db, table)
+}
+
+type cleanupSQLExecutor interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}
+
+// related 包含与主表一起清空的派生数据表，返回主表记录数。
+func truncateLogTables(ctx context.Context, db cleanupSQLExecutor, table string, related ...string) (int64, error) {
 	var count int64
 	if err := db.QueryRowContext(ctx, fmt.Sprintf("SELECT COUNT(*) FROM %s", table)).Scan(&count); err != nil {
 		if isMissingRelationError(err) {
@@ -143,10 +151,8 @@ func truncateOpsTable(ctx context.Context, db *sql.DB, table string) (int64, err
 		}
 		return 0, fmt.Errorf("count %s: %w", table, err)
 	}
-	if count == 0 {
-		return 0, nil
-	}
-	if _, err := db.ExecContext(ctx, fmt.Sprintf("TRUNCATE TABLE %s", table)); err != nil {
+	tables := strings.Join(append([]string{table}, related...), ", ")
+	if _, err := db.ExecContext(ctx, fmt.Sprintf("TRUNCATE TABLE %s", tables)); err != nil {
 		if isMissingRelationError(err) {
 			return 0, nil
 		}

@@ -9,19 +9,34 @@
       </dl>
       <div class="card overflow-hidden">
         <div class="space-y-3 border-b border-gray-100 p-5 dark:border-dark-700">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <label for="cleanup-cutoff" class="input-label">{{ t('databaseCleanup.before') }}</label>
-              <input id="cleanup-cutoff" v-model="cutoff" class="input" type="date" :max="formatDateLocalInput(new Date())" :disabled="busy" />
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800" :checked="allSelected"
+                :indeterminate="selected.length > 0 && !allSelected" :disabled="loading || busy || !cleanable.length"
+                @change="selected = ($event.target as HTMLInputElement).checked ? cleanable.map(row => row.name) : []" />
+              {{ t('common.selectAll') }}
+              <span>{{ t('common.selectedCount', { count: selected.length }) }}</span>
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-primary" :disabled="loading || busy || !selected.length" @click="confirm('all')">
+                <Icon name="trash" size="sm" aria-hidden="true" />{{ t('databaseCleanup.clean') }}
+              </button>
+              <button class="btn btn-secondary" :disabled="loading || busy || !selected.length" @click="confirm('seven_days')">
+                {{ t('databaseCleanup.sevenDays') }}
+              </button>
+              <button class="btn btn-secondary" :disabled="loading || busy" @click="load">
+                <Icon name="refresh" size="sm" aria-hidden="true" />{{ t('common.refresh') }}
+              </button>
             </div>
-            <button class="btn btn-secondary" :disabled="loading || busy" @click="load">
-              <Icon name="refresh" size="sm" aria-hidden="true" />{{ t('common.refresh') }}
-            </button>
           </div>
           <p class="input-hint">{{ t('databaseCleanup.note') }}</p>
           <p v-if="progress" role="status" class="text-sm">{{ progress }}</p>
         </div>
         <DataTable row-key="name" :data="rows" :columns="columns" :loading="loading">
+          <template #cell-selection="{ row }">
+            <input v-if="row.cleanable" v-model="selected" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800" :value="row.name"
+              :disabled="busy" :aria-label="t('common.selectOption') + ' · ' + label(row.name)" />
+          </template>
           <template #cell-name="{ row }">
             <span class="break-all">{{ label(row.name) }}</span>
           </template>
@@ -31,34 +46,25 @@
               {{ t(value ? 'databaseCleanup.allowed' : 'databaseCleanup.retained') }}
             </span>
           </template>
-          <template #cell-actions="{ row }">
-            <button v-if="row.cleanable" class="btn btn-secondary btn-sm" :disabled="busy"
-              :aria-label="t('databaseCleanup.clean') + ' · ' + label(row.name)" @click="select(row.name)">
-              <Icon name="trash" size="sm" aria-hidden="true" />{{ t('databaseCleanup.clean') }}
-            </button>
-          </template>
         </DataTable>
       </div>
     </div>
-    <ConfirmDialog :show="!!selected" :title="t('databaseCleanup.clean')"
-      :message="t('databaseCleanup.confirm', { table: label(selected), time: cutoff })"
-      :confirm-text="t('databaseCleanup.clean')" danger @cancel="selected = ''" @confirm="clean" />
-    <UsageCleanupDialog :show="usageOpen" :filters="{}" :start-date="usageStart" :end-date="usageEnd" @close="closeUsage" />
+    <ConfirmDialog :show="confirmOpen" :title="t(mode === 'all' ? 'databaseCleanup.clean' : 'databaseCleanup.sevenDays')"
+      :message="t(mode === 'all' ? 'databaseCleanup.confirm' : 'databaseCleanup.confirmSevenDays', { tables: selected.map(label).join('、') })"
+      :confirm-text="t('common.confirm')" danger @cancel="confirmOpen = false" @confirm="clean" />
   </AppLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import UsageCleanupDialog from '@/components/admin/usage/UsageCleanupDialog.vue'
 import Icon from '@/components/icons/Icon.vue'
-import { cleanDatabaseBatch, getDatabaseUsage, type DatabaseUsage } from '@/api/admin/databaseCleanup'
+import { cleanDatabase, getDatabaseUsage, type DatabaseUsage, type CleanupMode } from '@/api/admin/databaseCleanup'
 import { useAppStore } from '@/stores/app'
 import { extractApiErrorMessage } from '@/utils/apiError'
-import { formatDateLocalInput } from '@/utils/format'
 
 const { t, te, locale } = useI18n()
 const app = useAppStore()
@@ -66,14 +72,11 @@ const info = ref<DatabaseUsage>()
 const loading = ref(true)
 const busy = ref(false)
 const progress = ref('')
-const selected = ref('')
-const usageOpen = ref(false)
-const usageStart = ref('')
-const usageEnd = ref('')
-const initialCutoff = new Date()
-initialCutoff.setDate(initialCutoff.getDate() - 30)
-const cutoff = ref(formatDateLocalInput(initialCutoff))
-let active = true
+const selected = ref<string[]>([])
+const confirmOpen = ref(false)
+const mode = ref<CleanupMode>('all')
+const cleanable = computed(() => info.value?.tables.filter(row => row.cleanable) ?? [])
+const allSelected = computed(() => cleanable.value.length > 0 && selected.value.length === cleanable.value.length)
 
 const stats = computed(() => {
   const total = info.value?.total_bytes ?? 0
@@ -85,10 +88,10 @@ const stats = computed(() => {
   ]
 })
 const columns = computed(() => [
+  { key: 'selection', label: t('common.selectOption') },
   { key: 'name', label: t('databaseCleanup.type') },
   { key: 'bytes', label: t('databaseCleanup.size') },
-  { key: 'cleanable', label: t('databaseCleanup.status') },
-  { key: 'actions', label: t('common.actions') }
+  { key: 'cleanable', label: t('databaseCleanup.status') }
 ])
 const rows = computed(() => {
   if (!info.value) return []
@@ -114,48 +117,24 @@ async function load() {
     loading.value = false
   }
 }
-function select(name: string) {
-  const date = new Date(cutoff.value + 'T00:00:00')
-  if (!Number.isFinite(date.getTime()) || date.getTime() > Date.now()) {
-    app.showError(t('databaseCleanup.invalidDate'))
-    return
-  }
-  if (name === 'usage_logs') {
-    date.setDate(date.getDate() - 1)
-    usageEnd.value = formatDateLocalInput(date)
-    date.setDate(date.getDate() - 6)
-    usageStart.value = formatDateLocalInput(date)
-    usageOpen.value = true
-  } else {
-    selected.value = name
-  }
-}
-function closeUsage() {
-  usageOpen.value = false
-  void load()
+function confirm(action: CleanupMode) {
+  mode.value = action
+  confirmOpen.value = true
 }
 async function clean() {
-  const table = selected.value
-  const before = new Date(cutoff.value + 'T00:00:00').toISOString()
-  selected.value = ''
+  confirmOpen.value = false
   busy.value = true
-  let count = 0
+  progress.value = t('common.processing')
   try {
-    let deleted
-    do {
-      deleted = await cleanDatabaseBatch(table, before)
-      count += deleted
-      progress.value = t('databaseCleanup.running', { count })
-    } while (active && deleted === 5000)
-    if (active) progress.value = t('databaseCleanup.done', { count })
+    const count = await cleanDatabase(selected.value, mode.value)
+    progress.value = t('databaseCleanup.done', { count })
   } catch (error) {
-    progress.value = t('databaseCleanup.running', { count }) + ' · ' + t('databaseCleanup.cleanFailed')
+    progress.value = t('databaseCleanup.cleanFailed')
     app.showError(extractApiErrorMessage(error, t('databaseCleanup.cleanFailed')))
   } finally {
     busy.value = false
-    if (active) await load()
+    await load()
   }
 }
 onMounted(load)
-onBeforeUnmount(() => { active = false })
 </script>

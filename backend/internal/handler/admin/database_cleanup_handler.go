@@ -1,8 +1,6 @@
 package admin
 
 import (
-	"time"
-
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 	"github.com/gin-gonic/gin"
@@ -27,14 +25,14 @@ func (h *DatabaseCleanupHandler) Usage(c *gin.Context) {
 
 func (h *DatabaseCleanupHandler) Clean(c *gin.Context) {
 	var req struct {
-		Table  string    `json:"table" binding:"required"`
-		Before time.Time `json:"before" binding:"required"`
+		Tables []string `json:"tables" binding:"required,min=1"`
+		Mode   string   `json:"mode" binding:"required,oneof=all seven_days"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		response.BadRequest(c, "Invalid cleanup request")
 		return
 	}
-	deleted, err := h.service.CleanBatch(c.Request.Context(), req.Table, req.Before)
+	deleted, err := h.service.Clean(c.Request.Context(), req.Tables, req.Mode)
 	if err != nil {
 		response.ErrorFrom(c, err)
 		return
