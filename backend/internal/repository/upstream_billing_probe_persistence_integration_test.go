@@ -27,10 +27,11 @@ func TestAccountUpdatePreservesConcurrentProbeSnapshot(t *testing.T) {
 	stale, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.NotContains(t, stale.Extra, service.UpstreamBillingProbeExtraKey)
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, stale, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, stale, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
-	}, nil, service.BillingGroupInfo{}))
+	}, nil, service.BillingGroupInfo{})
+	require.NoError(t, err)
 
 	stale.Name = "ordinary-edit"
 	require.NoError(t, repo.Update(ctx, stale))
@@ -69,10 +70,11 @@ func TestAdminAccountEditPreservesRateSynchronizedAfterLoad(t *testing.T) {
 	require.NoError(t, err)
 
 	synchronizedRate := 0.2
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, probeAccount, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, probeAccount, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
-	}, &synchronizedRate, service.BillingGroupInfo{}))
+	}, &synchronizedRate, service.BillingGroupInfo{})
+	require.NoError(t, err)
 
 	staleAdminEdit.Name = "name-only-edit"
 	require.NoError(t, repo.UpdateWithAccountBillingSettings(ctx, staleAdminEdit, service.AccountBillingSettingsUpdate{SetName: true}))
@@ -82,6 +84,47 @@ func TestAdminAccountEditPreservesRateSynchronizedAfterLoad(t *testing.T) {
 	require.Equal(t, "name-only-edit", got.Name)
 	require.NotNil(t, got.RateMultiplier)
 	require.Equal(t, synchronizedRate, *got.RateMultiplier)
+}
+
+func TestProbeGroupRateUsesHighestFreshBasePlusMarkup(t *testing.T) {
+	ctx := context.Background()
+	tx := testEntTx(t)
+	client := tx.Client()
+	repo := newAccountRepositoryWithSQL(client, tx, nil)
+	auto, err := client.Group.Create().SetName("auto").SetProbeRateMarkup(0.01).Save(ctx)
+	require.NoError(t, err)
+	manual, err := client.Group.Create().SetName("manual").Save(ctx)
+	require.NoError(t, err)
+
+	newAccount := func(name string) int64 {
+		account := mustCreateAccount(t, client, &service.Account{
+			Name: name, Type: service.AccountTypeAPIKey,
+			Extra: map[string]any{service.UpstreamBillingProbeEnabledExtraKey: true},
+		})
+		mustBindAccountToGroup(t, client, account.ID, auto.ID, 1)
+		mustBindAccountToGroup(t, client, account.ID, manual.ID, 1)
+		return account.ID
+	}
+	probe := func(id int64, base float64, freshUntil time.Time) []int64 {
+		account, err := repo.GetByID(ctx, id)
+		require.NoError(t, err)
+		changed, err := repo.UpdateUpstreamBillingProbeSnapshot(ctx, account, &service.UpstreamBillingProbeSnapshot{
+			Status: service.UpstreamBillingProbeStatusOK, FreshUntil: &freshUntil,
+			Data: map[string]any{"billing_scope": "token", "resolved_rate_multiplier": base, "effective_rate_multiplier": 2 * base},
+		}, nil, service.BillingGroupInfo{})
+		require.NoError(t, err)
+		return changed
+	}
+	a, b := newAccount("a"), newAccount("b")
+	now := time.Now().UTC()
+	future := now.Add(time.Hour)
+	require.Empty(t, probe(b, 0.2, now.Add(-time.Minute)))
+	require.Equal(t, []int64{auto.ID}, probe(a, 0.05, future))
+	require.Equal(t, 0.06, client.Group.GetX(ctx, auto.ID).RateMultiplier)
+	require.Equal(t, []int64{auto.ID}, probe(b, 0.08, future))
+	require.Empty(t, probe(a, 0.04, future))
+	require.Equal(t, 0.09, client.Group.GetX(ctx, auto.ID).RateMultiplier)
+	require.Equal(t, manual.RateMultiplier, client.Group.GetX(ctx, manual.ID).RateMultiplier)
 }
 
 func TestProbeSnapshotSyncsRateOnlyForSuccessfulEnabledAccount(t *testing.T) {
@@ -104,10 +147,11 @@ func TestProbeSnapshotSyncsRateOnlyForSuccessfulEnabledAccount(t *testing.T) {
 	loaded, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	syncedRate := 0.065
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, loaded, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, loaded, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
-	}, &syncedRate, service.BillingGroupInfo{}))
+	}, &syncedRate, service.BillingGroupInfo{})
+	require.NoError(t, err)
 
 	got, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
@@ -115,10 +159,11 @@ func TestProbeSnapshotSyncsRateOnlyForSuccessfulEnabledAccount(t *testing.T) {
 	require.Equal(t, syncedRate, *got.RateMultiplier)
 
 	failedRate := 0.9
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, got, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, got, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusFailed,
 		LastAttemptAt: time.Now().UTC(),
-	}, &failedRate, service.BillingGroupInfo{}))
+	}, &failedRate, service.BillingGroupInfo{})
+	require.NoError(t, err)
 	got, err = repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.NotNil(t, got.RateMultiplier)
@@ -130,10 +175,11 @@ func TestProbeSnapshotSyncsRateOnlyForSuccessfulEnabledAccount(t *testing.T) {
 	manual, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	manualProbeRate := 0.4
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, manual, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, manual, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
-	}, &manualProbeRate, service.BillingGroupInfo{}))
+	}, &manualProbeRate, service.BillingGroupInfo{})
+	require.NoError(t, err)
 	got, err = repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.NotNil(t, got.RateMultiplier)
@@ -145,10 +191,11 @@ func TestProbeSnapshotSyncsRateOnlyForSuccessfulEnabledAccount(t *testing.T) {
 	}))
 	disabled, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, disabled, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, disabled, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
-	}, &manualProbeRate, service.BillingGroupInfo{}))
+	}, &manualProbeRate, service.BillingGroupInfo{})
+	require.NoError(t, err)
 	got, err = repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.NotNil(t, got.RateMultiplier)
@@ -272,7 +319,7 @@ func TestProbeSnapshotCASIncludesLoadedEnabledState(t *testing.T) {
 				}))
 			}
 
-			err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
+			_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
 				Status:        service.UpstreamBillingProbeStatusOK,
 				LastAttemptAt: time.Now().UTC(),
 			}, nil, service.BillingGroupInfo{})
@@ -318,7 +365,7 @@ func TestProbeSnapshotCASProtectsManualRateAfterSyncDisabled(t *testing.T) {
 	require.NoError(t, repo.UpdateWithAccountBillingSettings(ctx, manual, service.AccountBillingSettingsUpdate{RateSyncEnabled: &syncDisabled, RateMultiplier: &manualRate}))
 
 	probedRate := 0.1
-	err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
 		Status:        service.UpstreamBillingProbeStatusOK,
 		LastAttemptAt: time.Now().UTC(),
 	}, &probedRate, service.BillingGroupInfo{})
@@ -395,7 +442,7 @@ func TestProxyIdentityUpdateInvalidatesProbeAndRejectsInFlightSnapshot(t *testin
 			if !tt.wantInvalidation {
 				require.Equal(t, inFlight.UpdatedAt, got.UpdatedAt, "missing/null snapshots must not cause an account row write")
 			}
-			err = accountRepo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
+			_, err = accountRepo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, &service.UpstreamBillingProbeSnapshot{
 				Status:        service.UpstreamBillingProbeStatusOK,
 				LastAttemptAt: time.Now().UTC(),
 			}, nil, service.BillingGroupInfo{})
@@ -558,7 +605,8 @@ func TestProbeGroupWriteHonorsDisableDuringRequest(t *testing.T) {
 	require.NoError(t, err)
 	group := service.BillingGroupInfo{Name: "Pro"}
 	snapshot := &service.UpstreamBillingProbeSnapshot{Status: service.UpstreamBillingProbeStatusOK}
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, loaded, snapshot, nil, group))
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, loaded, snapshot, nil, group)
+	require.NoError(t, err)
 	inFlight, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.Equal(t, "Pro", inFlight.Name)
@@ -568,7 +616,8 @@ func TestProbeGroupWriteHonorsDisableDuringRequest(t *testing.T) {
 	disabled := false
 	require.NoError(t, repo.UpdateWithAccountBillingSettings(ctx, loaded, service.AccountBillingSettingsUpdate{GroupSyncEnabled: &disabled}))
 	group.Name, group.Description = "too late", "too late"
-	require.NoError(t, repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, snapshot, nil, group))
+	_, err = repo.UpdateUpstreamBillingProbeSnapshot(ctx, inFlight, snapshot, nil, group)
+	require.NoError(t, err)
 	after, err := repo.GetByID(ctx, account.ID)
 	require.NoError(t, err)
 	require.Equal(t, "Pro", after.Name)

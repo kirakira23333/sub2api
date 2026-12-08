@@ -2966,9 +2966,9 @@ func (r *accountRepository) UpdateUpstreamBillingProbeSnapshot(
 	snapshot *service.UpstreamBillingProbeSnapshot,
 	rateMultiplier *float64,
 	group service.BillingGroupInfo,
-) error {
+) ([]int64, error) {
 	if account == nil || snapshot == nil {
-		return service.ErrAccountNilInput
+		return nil, service.ErrAccountNilInput
 	}
 	if snapshot.Status != service.UpstreamBillingProbeStatusOK {
 		rateMultiplier = nil
@@ -2980,20 +2980,21 @@ func (r *accountRepository) UpdateUpstreamBillingProbeSnapshot(
 			return r.updateUpstreamBillingProbeSnapshotInTx(ctx, account, snapshot, rateMultiplier, group)
 		}
 		if err != nil {
-			return err
+			return nil, err
 		}
 		defer func() { _ = tx.Rollback() }()
 
-		if err := r.updateUpstreamBillingProbeSnapshotInTx(dbent.NewTxContext(ctx, tx), account, snapshot, rateMultiplier, group); err != nil {
-			return err
+		changedGroupIDs, err := r.updateUpstreamBillingProbeSnapshotInTx(dbent.NewTxContext(ctx, tx), account, snapshot, rateMultiplier, group)
+		if err != nil {
+			return nil, err
 		}
 		if err := tx.Commit(); err != nil {
-			return err
+			return nil, err
 		}
 		// The durable outbox event is committed with the snapshot. This direct
 		// cache write only reduces visibility latency on the current instance.
 		r.syncSchedulerAccountSnapshot(ctx, account.ID)
-		return nil
+		return changedGroupIDs, nil
 	}
 	return r.updateUpstreamBillingProbeSnapshotInTx(ctx, account, snapshot, rateMultiplier, group)
 }
@@ -3004,14 +3005,14 @@ func (r *accountRepository) updateUpstreamBillingProbeSnapshotInTx(
 	snapshot *service.UpstreamBillingProbeSnapshot,
 	rateMultiplier *float64,
 	group service.BillingGroupInfo,
-) error {
+) ([]int64, error) {
 	payload, err := json.Marshal(map[string]any{service.UpstreamBillingProbeExtraKey: snapshot})
 	if err != nil {
-		return err
+		return nil, err
 	}
 	credentials, err := json.Marshal(account.Credentials)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var expectedSnapshot any
 	if account.Extra != nil {
@@ -3019,7 +3020,7 @@ func (r *accountRepository) updateUpstreamBillingProbeSnapshotInTx(
 	}
 	expectedSnapshotJSON, err := json.Marshal(expectedSnapshot)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var expectedEnabled any
 	if account.Extra != nil {
@@ -3027,7 +3028,7 @@ func (r *accountRepository) updateUpstreamBillingProbeSnapshotInTx(
 	}
 	expectedEnabledJSON, err := json.Marshal(expectedEnabled)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var expectedRateSyncEnabled any
 	if account.Extra != nil {
@@ -3035,15 +3036,15 @@ func (r *accountRepository) updateUpstreamBillingProbeSnapshotInTx(
 	}
 	expectedRateSyncEnabledJSON, err := json.Marshal(expectedRateSyncEnabled)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	client := clientFromContext(ctx, r.client)
 	proxyMatches, err := lockAndMatchProbeProxyIdentity(ctx, client, account)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if !proxyMatches {
-		return service.ErrUpstreamBillingProbeIdentityChanged
+		return nil, service.ErrUpstreamBillingProbeIdentityChanged
 	}
 	var proxyID any
 	if account.ProxyID != nil {
@@ -3076,16 +3077,71 @@ func (r *accountRepository) updateUpstreamBillingProbeSnapshotInTx(
 			AND deleted_at IS NULL
 	`, string(payload), account.ID, account.Platform, account.Type, string(credentials), proxyID, string(expectedSnapshotJSON), string(expectedEnabledJSON), string(expectedRateSyncEnabledJSON), rateMultiplier, group.Name, group.Description)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	affected, err := result.RowsAffected()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if affected == 0 {
-		return service.ErrUpstreamBillingProbeIdentityChanged
+		return nil, service.ErrUpstreamBillingProbeIdentityChanged
 	}
-	return enqueueSchedulerOutbox(ctx, client, service.SchedulerOutboxEventAccountChanged, &account.ID, nil, nil)
+	if err := enqueueSchedulerOutbox(ctx, client, service.SchedulerOutboxEventAccountChanged, &account.ID, nil, nil); err != nil {
+		return nil, err
+	}
+	return updateProbedGroupRates(ctx, client, account.ID, snapshot.RateSyncGroupIDs(account))
+}
+
+func updateProbedGroupRates(ctx context.Context, client *dbent.Client, accountID int64, groupIDs []int64) ([]int64, error) {
+	if len(groupIDs) == 0 {
+		return nil, nil
+	}
+	// Lock shared groups in order so the next statement sees any peer probe that committed first.
+	ids, err := client.Group.Query().Where(
+		dbgroup.IDIn(groupIDs...), dbgroup.DeletedAtIsNil(), dbgroup.ProbeRateMarkupNotNil(),
+		dbgroup.HasAccountGroupsWith(dbaccountgroup.HasAccountWith(dbaccount.IDEQ(accountID), dbaccount.StatusEQ(service.StatusActive))),
+	).Order(dbgroup.ByID()).ForUpdate().IDs(ctx)
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+
+	rows, err := client.QueryContext(ctx, `
+		WITH candidates AS (
+			SELECT ag.group_id,
+				round(jsonb_path_query_first(a.extra,
+					'$.upstream_billing_probe.data.resolved_rate_multiplier ? (@.type() == "number")')::numeric, 4) AS base_rate
+			FROM account_groups ag
+			JOIN accounts a ON a.id = ag.account_id
+			WHERE ag.group_id = ANY($1)
+				AND a.deleted_at IS NULL AND a.status = 'active' AND a.type = 'apikey'
+				AND a.extra @> '{"upstream_billing_probe_enabled": true}'::jsonb
+				AND a.extra #>> '{upstream_billing_probe,status}' IN ('ok', 'failed')
+				AND a.extra #>> '{upstream_billing_probe,data,billing_scope}' = 'token'
+				AND (a.extra #>> '{upstream_billing_probe,fresh_until}')::timestamptz > statement_timestamp()
+		), rates AS (
+			SELECT group_id, max(base_rate) AS base_rate FROM candidates
+			WHERE base_rate > 0 AND base_rate <= $2 GROUP BY group_id
+		)
+		UPDATE groups g SET rate_multiplier = r.base_rate + g.probe_rate_markup, updated_at = NOW()
+		FROM rates r WHERE g.id = r.group_id
+			AND r.base_rate + g.probe_rate_markup <= 999999.9999
+			AND g.rate_multiplier <> r.base_rate + g.probe_rate_markup
+		RETURNING g.id
+	`, pq.Array(ids), service.UpstreamBillingRateSyncMaxMultiplier)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var changed []int64
+	if err := entsql.ScanSlice(rows, &changed); err != nil {
+		return nil, err
+	}
+	for _, id := range changed {
+		if err := enqueueSchedulerOutbox(ctx, client, service.SchedulerOutboxEventGroupChanged, nil, &id, nil); err != nil {
+			return nil, err
+		}
+	}
+	return changed, nil
 }
 
 func lockAndMatchProbeProxyIdentity(ctx context.Context, client *dbent.Client, account *service.Account) (bool, error) {

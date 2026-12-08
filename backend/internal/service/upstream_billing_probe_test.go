@@ -116,12 +116,12 @@ func (r *upstreamBillingProbeAccountRepo) UpdateUpstreamBillingProbeSnapshot(
 	snapshot *UpstreamBillingProbeSnapshot,
 	rateMultiplier *float64,
 	group BillingGroupInfo,
-) error {
+) ([]int64, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	account := r.accounts[expected.ID]
 	if account == nil || account.Platform != expected.Platform || account.Type != expected.Type || !reflect.DeepEqual(account.Credentials, expected.Credentials) {
-		return ErrUpstreamBillingProbeIdentityChanged
+		return nil, ErrUpstreamBillingProbeIdentityChanged
 	}
 	if account.Extra == nil {
 		account.Extra = make(map[string]any)
@@ -139,7 +139,7 @@ func (r *upstreamBillingProbeAccountRepo) UpdateUpstreamBillingProbeSnapshot(
 		value := *rateMultiplier
 		account.RateMultiplier = &value
 	}
-	return nil
+	return nil, nil
 }
 
 func (r *upstreamBillingProbeAccountRepo) FindByExtraField(_ context.Context, key string, value any) ([]Account, error) {
@@ -487,7 +487,7 @@ func TestUpstreamBillingProbeSyncRateRangeAndPrecision(t *testing.T) {
 		ok    bool
 	}{
 		{name: "round to four decimals", value: 0.07654, want: 0.0765, ok: true},
-		{name: "maximum", value: upstreamBillingRateSyncMaxMultiplier, want: upstreamBillingRateSyncMaxMultiplier, ok: true},
+		{name: "maximum", value: UpstreamBillingRateSyncMaxMultiplier, want: UpstreamBillingRateSyncMaxMultiplier, ok: true},
 		// 0 会让 accountCost 恒为 0，账号配额与成本告警全部静默失效，
 		// 自动写回一律拒绝（管理员手工设 0 仍然允许）。
 		{name: "zero is rejected", value: 0, ok: false},

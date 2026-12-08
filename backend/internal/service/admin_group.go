@@ -805,7 +805,13 @@ func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *Upd
 	if input.Platform != "" {
 		group.Platform = input.Platform
 	}
-	if input.RateMultiplier != nil {
+	if input.ProbeRateMarkupSet {
+		if markup := input.ProbeRateMarkup; markup != nil && !(*markup >= 0 && *markup <= 999999.9999) {
+			return nil, infraerrors.BadRequest("INVALID_PROBE_RATE_MARKUP", "probe_rate_markup must be between 0 and 999999.9999")
+		}
+		group.ProbeRateMarkup = input.ProbeRateMarkup
+	}
+	if input.RateMultiplier != nil && group.ProbeRateMarkup == nil {
 		if *input.RateMultiplier <= 0 {
 			return nil, errors.New("rate_multiplier must be > 0")
 		}

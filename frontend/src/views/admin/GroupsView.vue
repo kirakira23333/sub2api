@@ -2207,12 +2207,34 @@
           <UInput
             v-model.number="editForm.rate_multiplier"
             type="number"
-            step="0.001"
-            min="0.001"
+            step="0.0001"
+            min="0.0001"
+            :disabled="editProbeRateEnabled"
             required
             class="w-full"
             data-tour="group-form-multiplier"
           />
+        </div>
+        <USwitch
+          v-model="editProbeRateEnabled"
+          :label="t('admin.groups.form.probeRateEnabled')"
+          :description="t('admin.groups.form.probeRateHint')"
+        />
+        <div v-if="editProbeRateEnabled">
+          <label for="edit-group-probe-markup" class="input-label">
+            {{ t("admin.groups.form.probeRateMarkup") }}
+          </label>
+          <UInput
+            id="edit-group-probe-markup"
+            v-model.number="editProbeRateMarkup"
+            type="number"
+            min="0"
+            max="999999.9999"
+            step="0.0001"
+            required
+            class="w-full"
+          />
+          <p class="input-hint">{{ t("admin.groups.form.probeRateMarkupHint") }}</p>
         </div>
         <div>
           <label class="input-label">{{ t("admin.groups.form.rpmLimit") }}</label>
@@ -5253,6 +5275,8 @@ const convertApiFormatToRoutingRules = async (
   return rules;
 };
 
+const editProbeRateEnabled = ref(false);
+const editProbeRateMarkup = ref<number | string>(0.01);
 const editForm = reactive({
   name: "",
   description: "",
@@ -6031,6 +6055,8 @@ const handleEdit = async (group: AdminGroup) => {
   );
   editForm.platform = group.platform;
   editForm.rate_multiplier = group.rate_multiplier;
+  editProbeRateEnabled.value = group.probe_rate_markup != null;
+  editProbeRateMarkup.value = group.probe_rate_markup ?? 0.01;
   editForm.is_exclusive = group.is_exclusive;
   editForm.status = group.status;
   editForm.subscription_type = group.subscription_type || "standard";
@@ -6234,6 +6260,7 @@ const handleUpdateGroup = async () => {
     // 转换 fallback_group_id: null -> 0 (后端使用 0 表示清除)
     const payload = {
       ...editForm,
+      probe_rate_markup: editProbeRateEnabled.value ? Number(editProbeRateMarkup.value) : null,
       force_openai_fast: normalizeGroupOpenAIFast(
         editForm.platform,
         editForm.force_openai_fast,

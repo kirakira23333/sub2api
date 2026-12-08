@@ -58,7 +58,7 @@ const (
 // UpstreamBillingProbeMaxBatchSize limits one manual batch and one runner cycle.
 const UpstreamBillingProbeMaxBatchSize = upstreamBillingProbeMaxPerCycle
 
-// upstreamBillingRateSyncMaxMultiplier bounds the value the automatic
+// UpstreamBillingRateSyncMaxMultiplier bounds the value the automatic
 // write-back may push into accounts.rate_multiplier.
 //
 // No other code path bounds that column from above — admins may type any
@@ -71,7 +71,7 @@ const UpstreamBillingProbeMaxBatchSize = upstreamBillingProbeMaxPerCycle
 // upstream resale markup, so no legitimate declaration is rejected while an
 // absurd or hostile one cannot reach the quota control plane unattended.
 // It only constrains the automatic path; manual edits keep their old range.
-const upstreamBillingRateSyncMaxMultiplier = 100.0
+const UpstreamBillingRateSyncMaxMultiplier = 100.0
 
 var (
 	ErrUpstreamBillingGroupSyncRequiresProbe = infraerrors.BadRequest("UPSTREAM_BILLING_GROUP_SYNC_REQUIRES_PROBE", "upstream group sync requires upstream billing probe")
@@ -243,9 +243,10 @@ func normalizeUpstreamBillingProbeSettings(settings *UpstreamBillingProbeSetting
 
 // UpstreamBillingProbeService discovers a remote Sub2API billing snapshot.
 type UpstreamBillingProbeService struct {
-	accountRepo        AccountRepository
-	accountTestService *AccountTestService
-	settingService     *SettingService
+	accountRepo          AccountRepository
+	accountTestService   *AccountTestService
+	settingService       *SettingService
+	authCacheInvalidator APIKeyAuthCacheInvalidator
 
 	parentCtx    context.Context
 	parentCancel context.CancelFunc
@@ -263,7 +264,7 @@ type UpstreamBillingProbeService struct {
 }
 
 type upstreamBillingProbeSnapshotWriter interface {
-	UpdateUpstreamBillingProbeSnapshot(context.Context, *Account, *UpstreamBillingProbeSnapshot, *float64, BillingGroupInfo) error
+	UpdateUpstreamBillingProbeSnapshot(context.Context, *Account, *UpstreamBillingProbeSnapshot, *float64, BillingGroupInfo) ([]int64, error)
 }
 
 type upstreamBillingProbeDueAccountLister interface {
@@ -303,8 +304,10 @@ func ProvideUpstreamBillingProbeService(
 	settingService *SettingService,
 	lockCache LeaderLockCache,
 	db *sql.DB,
+	apiKeyService *APIKeyService,
 ) *UpstreamBillingProbeService {
 	svc := NewUpstreamBillingProbeService(accountRepo, accountTestService, settingService)
+	svc.authCacheInvalidator = apiKeyService
 	svc.SetLeaderLock(lockCache, db)
 	svc.Start()
 	return svc
@@ -821,7 +824,7 @@ func (s *UpstreamBillingProbeService) probeLoadedAccount(ctx context.Context, ac
 				"source", "upstream_billing_probe",
 				"account_id", account.ID,
 				"declared_resolved_rate_multiplier", declared,
-				"max_rate_multiplier", upstreamBillingRateSyncMaxMultiplier,
+				"max_rate_multiplier", UpstreamBillingRateSyncMaxMultiplier,
 				"current_rate_multiplier", previousRate,
 			)
 		}
@@ -899,7 +902,14 @@ func (s *UpstreamBillingProbeService) updateSnapshot(
 	if !ok {
 		return ErrUpstreamBillingProbeUnavailable
 	}
-	return writer.UpdateUpstreamBillingProbeSnapshot(ctx, account, snapshot, rateMultiplier, group)
+	changedGroupIDs, err := writer.UpdateUpstreamBillingProbeSnapshot(ctx, account, snapshot, rateMultiplier, group)
+	if err != nil || s.authCacheInvalidator == nil {
+		return err
+	}
+	for _, id := range changedGroupIDs {
+		s.authCacheInvalidator.InvalidateAuthCacheByGroupID(ctx, id)
+	}
+	return nil
 }
 
 func parseUpstreamBillingProbeResponse(body []byte) (map[string]any, error) {
@@ -1016,7 +1026,7 @@ func upstreamBillingRateAt(data map[string]any, now time.Time) (float64, bool) {
 //     an upstream-declared 0 would stop quota_used from ever growing and every
 //     admin-configured account quota and cost alert would silently stop
 //     working. Admins may still set 0 by hand; only the automatic path refuses.
-//   - anything above upstreamBillingRateSyncMaxMultiplier is rejected.
+//   - anything above UpstreamBillingRateSyncMaxMultiplier is rejected.
 //
 // A rejected declaration leaves the current multiplier untouched; the probe
 // still records an OK snapshot carrying the raw declaration for display.
@@ -1026,10 +1036,27 @@ func upstreamBillingProbeSyncRate(data map[string]any) (float64, bool) {
 		return 0, false
 	}
 	rounded := math.Round(value*upstreamBillingProbeAccountRateScale) / upstreamBillingProbeAccountRateScale
-	if rounded <= 0 || rounded > upstreamBillingRateSyncMaxMultiplier {
+	if rounded <= 0 || rounded > UpstreamBillingRateSyncMaxMultiplier {
 		return 0, false
 	}
 	return rounded, true
+}
+
+// RateSyncGroupIDs lists the groups that follow the base rate from this probe.
+func (s *UpstreamBillingProbeSnapshot) RateSyncGroupIDs(account *Account) []int64 {
+	if s.Status != UpstreamBillingProbeStatusOK || !account.IsActive() || !upstreamBillingProbeEnabled(account) {
+		return nil
+	}
+	if _, valid := upstreamBillingProbeSyncRate(s.Data); !valid {
+		return nil
+	}
+	var ids []int64
+	for _, group := range account.Groups {
+		if group.ProbeRateMarkup != nil {
+			ids = append(ids, group.ID)
+		}
+	}
+	return ids
 }
 
 func upstreamBillingPeakMultiplierAt(data map[string]any, now time.Time) (float64, bool) {

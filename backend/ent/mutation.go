@@ -22089,6 +22089,8 @@ type GroupMutation struct {
 	i18n                                    *domain.GroupI18n
 	rate_multiplier                         *float64
 	addrate_multiplier                      *float64
+	probe_rate_markup                       *float64
+	addprobe_rate_markup                    *float64
 	peak_rate_enabled                       *bool
 	peak_start                              *string
 	peak_end                                *string
@@ -22598,6 +22600,76 @@ func (m *GroupMutation) AddedRateMultiplier() (r float64, exists bool) {
 func (m *GroupMutation) ResetRateMultiplier() {
 	m.rate_multiplier = nil
 	m.addrate_multiplier = nil
+}
+
+// SetProbeRateMarkup sets the "probe_rate_markup" field.
+func (m *GroupMutation) SetProbeRateMarkup(f float64) {
+	m.probe_rate_markup = &f
+	m.addprobe_rate_markup = nil
+}
+
+// ProbeRateMarkup returns the value of the "probe_rate_markup" field in the mutation.
+func (m *GroupMutation) ProbeRateMarkup() (r float64, exists bool) {
+	v := m.probe_rate_markup
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProbeRateMarkup returns the old "probe_rate_markup" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldProbeRateMarkup(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProbeRateMarkup is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProbeRateMarkup requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProbeRateMarkup: %w", err)
+	}
+	return oldValue.ProbeRateMarkup, nil
+}
+
+// AddProbeRateMarkup adds f to the "probe_rate_markup" field.
+func (m *GroupMutation) AddProbeRateMarkup(f float64) {
+	if m.addprobe_rate_markup != nil {
+		*m.addprobe_rate_markup += f
+	} else {
+		m.addprobe_rate_markup = &f
+	}
+}
+
+// AddedProbeRateMarkup returns the value that was added to the "probe_rate_markup" field in this mutation.
+func (m *GroupMutation) AddedProbeRateMarkup() (r float64, exists bool) {
+	v := m.addprobe_rate_markup
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearProbeRateMarkup clears the value of the "probe_rate_markup" field.
+func (m *GroupMutation) ClearProbeRateMarkup() {
+	m.probe_rate_markup = nil
+	m.addprobe_rate_markup = nil
+	m.clearedFields[group.FieldProbeRateMarkup] = struct{}{}
+}
+
+// ProbeRateMarkupCleared returns if the "probe_rate_markup" field was cleared in this mutation.
+func (m *GroupMutation) ProbeRateMarkupCleared() bool {
+	_, ok := m.clearedFields[group.FieldProbeRateMarkup]
+	return ok
+}
+
+// ResetProbeRateMarkup resets all changes to the "probe_rate_markup" field.
+func (m *GroupMutation) ResetProbeRateMarkup() {
+	m.probe_rate_markup = nil
+	m.addprobe_rate_markup = nil
+	delete(m.clearedFields, group.FieldProbeRateMarkup)
 }
 
 // SetPeakRateEnabled sets the "peak_rate_enabled" field.
@@ -26032,7 +26104,7 @@ func (m *GroupMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GroupMutation) Fields() []string {
-	fields := make([]string, 0, 69)
+	fields := make([]string, 0, 70)
 	if m.created_at != nil {
 		fields = append(fields, group.FieldCreatedAt)
 	}
@@ -26053,6 +26125,9 @@ func (m *GroupMutation) Fields() []string {
 	}
 	if m.rate_multiplier != nil {
 		fields = append(fields, group.FieldRateMultiplier)
+	}
+	if m.probe_rate_markup != nil {
+		fields = append(fields, group.FieldProbeRateMarkup)
 	}
 	if m.peak_rate_enabled != nil {
 		fields = append(fields, group.FieldPeakRateEnabled)
@@ -26262,6 +26337,8 @@ func (m *GroupMutation) Field(name string) (ent.Value, bool) {
 		return m.I18n()
 	case group.FieldRateMultiplier:
 		return m.RateMultiplier()
+	case group.FieldProbeRateMarkup:
+		return m.ProbeRateMarkup()
 	case group.FieldPeakRateEnabled:
 		return m.PeakRateEnabled()
 	case group.FieldPeakStart:
@@ -26409,6 +26486,8 @@ func (m *GroupMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldI18n(ctx)
 	case group.FieldRateMultiplier:
 		return m.OldRateMultiplier(ctx)
+	case group.FieldProbeRateMarkup:
+		return m.OldProbeRateMarkup(ctx)
 	case group.FieldPeakRateEnabled:
 		return m.OldPeakRateEnabled(ctx)
 	case group.FieldPeakStart:
@@ -26590,6 +26669,13 @@ func (m *GroupMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRateMultiplier(v)
+		return nil
+	case group.FieldProbeRateMarkup:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProbeRateMarkup(v)
 		return nil
 	case group.FieldPeakRateEnabled:
 		v, ok := value.(bool)
@@ -27036,6 +27122,9 @@ func (m *GroupMutation) AddedFields() []string {
 	if m.addrate_multiplier != nil {
 		fields = append(fields, group.FieldRateMultiplier)
 	}
+	if m.addprobe_rate_markup != nil {
+		fields = append(fields, group.FieldProbeRateMarkup)
+	}
 	if m.addpeak_rate_multiplier != nil {
 		fields = append(fields, group.FieldPeakRateMultiplier)
 	}
@@ -27124,6 +27213,8 @@ func (m *GroupMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case group.FieldRateMultiplier:
 		return m.AddedRateMultiplier()
+	case group.FieldProbeRateMarkup:
+		return m.AddedProbeRateMarkup()
 	case group.FieldPeakRateMultiplier:
 		return m.AddedPeakRateMultiplier()
 	case group.FieldDailyLimitUsd:
@@ -27191,6 +27282,13 @@ func (m *GroupMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRateMultiplier(v)
+		return nil
+	case group.FieldProbeRateMarkup:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddProbeRateMarkup(v)
 		return nil
 	case group.FieldPeakRateMultiplier:
 		v, ok := value.(float64)
@@ -27388,6 +27486,9 @@ func (m *GroupMutation) ClearedFields() []string {
 	if m.FieldCleared(group.FieldDescription) {
 		fields = append(fields, group.FieldDescription)
 	}
+	if m.FieldCleared(group.FieldProbeRateMarkup) {
+		fields = append(fields, group.FieldProbeRateMarkup)
+	}
 	if m.FieldCleared(group.FieldDuplicateOperationID) {
 		fields = append(fields, group.FieldDuplicateOperationID)
 	}
@@ -27467,6 +27568,9 @@ func (m *GroupMutation) ClearField(name string) error {
 		return nil
 	case group.FieldDescription:
 		m.ClearDescription()
+		return nil
+	case group.FieldProbeRateMarkup:
+		m.ClearProbeRateMarkup()
 		return nil
 	case group.FieldDuplicateOperationID:
 		m.ClearDuplicateOperationID()
@@ -27556,6 +27660,9 @@ func (m *GroupMutation) ResetField(name string) error {
 		return nil
 	case group.FieldRateMultiplier:
 		m.ResetRateMultiplier()
+		return nil
+	case group.FieldProbeRateMarkup:
+		m.ResetProbeRateMarkup()
 		return nil
 	case group.FieldPeakRateEnabled:
 		m.ResetPeakRateEnabled()

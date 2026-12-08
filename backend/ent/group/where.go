@@ -85,6 +85,11 @@ func RateMultiplier(v float64) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldRateMultiplier, v))
 }
 
+// ProbeRateMarkup applies equality check predicate on the "probe_rate_markup" field. It's identical to ProbeRateMarkupEQ.
+func ProbeRateMarkup(v float64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldProbeRateMarkup, v))
+}
+
 // PeakRateEnabled applies equality check predicate on the "peak_rate_enabled" field. It's identical to PeakRateEnabledEQ.
 func PeakRateEnabled(v bool) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldPeakRateEnabled, v))
@@ -663,6 +668,56 @@ func RateMultiplierLT(v float64) predicate.Group {
 // RateMultiplierLTE applies the LTE predicate on the "rate_multiplier" field.
 func RateMultiplierLTE(v float64) predicate.Group {
 	return predicate.Group(sql.FieldLTE(FieldRateMultiplier, v))
+}
+
+// ProbeRateMarkupEQ applies the EQ predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupEQ(v float64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupNEQ applies the NEQ predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupNEQ(v float64) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupIn applies the In predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupIn(vs ...float64) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldProbeRateMarkup, vs...))
+}
+
+// ProbeRateMarkupNotIn applies the NotIn predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupNotIn(vs ...float64) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldProbeRateMarkup, vs...))
+}
+
+// ProbeRateMarkupGT applies the GT predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupGT(v float64) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupGTE applies the GTE predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupGTE(v float64) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupLT applies the LT predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupLT(v float64) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupLTE applies the LTE predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupLTE(v float64) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldProbeRateMarkup, v))
+}
+
+// ProbeRateMarkupIsNil applies the IsNil predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupIsNil() predicate.Group {
+	return predicate.Group(sql.FieldIsNull(FieldProbeRateMarkup))
+}
+
+// ProbeRateMarkupNotNil applies the NotNil predicate on the "probe_rate_markup" field.
+func ProbeRateMarkupNotNil() predicate.Group {
+	return predicate.Group(sql.FieldNotNull(FieldProbeRateMarkup))
 }
 
 // PeakRateEnabledEQ applies the EQ predicate on the "peak_rate_enabled" field.
