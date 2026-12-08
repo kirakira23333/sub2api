@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import { cacheHitRate } from "@/utils/cacheHitRate"
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -108,10 +109,7 @@ const chartData = computed(() => {
       },
       {
         label: 'Cache Hit Rate',
-        data: props.trendData.map((d) => {
-          const totalPromptTokens = d.input_tokens + d.cache_read_tokens + d.cache_creation_tokens
-          return totalPromptTokens > 0 ? (d.cache_read_tokens / totalPromptTokens) * 100 : 0
-        }),
+        data: props.trendData.map((d) => cacheHitRate(d.input_tokens, d.cache_read_tokens, d.cache_creation_tokens)),
         borderColor: chartColors.value.cacheHitRate,
         backgroundColor: `${chartColors.value.cacheHitRate}20`,
         borderDash: [5, 5],

@@ -36,6 +36,11 @@ func RegisterAdminRoutes(
 		// 部署与运营合规确认
 		registerAdminComplianceRoutes(admin, h)
 
+		admin.GET("/database-cleanup", h.Admin.DatabaseCleanup.Usage)
+		admin.POST("/database-cleanup", gin.HandlerFunc(stepUpAuth), h.Admin.DatabaseCleanup.Clean)
+		admin.GET("/daily-checkin", h.DailyCheckin.Config)
+		admin.PUT("/daily-checkin", h.DailyCheckin.SaveConfig)
+
 		// 仪表盘
 		registerDashboardRoutes(admin, h)
 

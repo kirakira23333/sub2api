@@ -7291,6 +7291,21 @@
         </div>
 
         <div class="card">
+          <div class="flex items-center justify-between gap-4 p-6">
+            <div>
+              <h2 id="daily-checkin-label" class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t('dailyCheckin.title') }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ t('dailyCheckin.featureHint') }}</p>
+              <router-link v-if="appStore.cachedPublicSettings?.daily_checkin_enabled" to="/admin/daily-checkin" class="text-xs text-primary-600 hover:underline dark:text-primary-400">
+                {{ t('dailyCheckin.configure') }}
+              </router-link>
+            </div>
+            <Toggle v-model="form.daily_checkin_enabled" aria-labelledby="daily-checkin-label" />
+          </div>
+        </div>
+
+        <div class="card">
           <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
               {{ t('admin.settings.features.modelPlaza.title') }}
@@ -10024,6 +10039,7 @@ const form = reactive<SettingsForm>({
   channel_monitor_hide_user_ranking: false,
   // Available Channels feature switch
   available_channels_enabled: false,
+  daily_checkin_enabled: false,
   // Subscription feature switch (user sidebar "My Subscriptions" entry)
   subscription_enabled: true,
   // Model Plaza feature switches + description
@@ -11759,6 +11775,7 @@ async function saveSettings() {
       channel_monitor_hide_user_ranking: Boolean(form.channel_monitor_hide_user_ranking),
       // Available Channels feature switch
       available_channels_enabled: form.available_channels_enabled,
+      daily_checkin_enabled: form.daily_checkin_enabled,
       // Subscription feature switch
       subscription_enabled: form.subscription_enabled,
       // Model Plaza feature switches + description

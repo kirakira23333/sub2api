@@ -553,6 +553,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="poolModeEnabled"
               @click="poolModeEnabled = !poolModeEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -659,6 +661,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="customErrorCodesEnabled"
               @click="customErrorCodesEnabled = !customErrorCodesEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -833,6 +837,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="grokOAuthCustomBaseUrlEnabled"
             data-testid="grok-custom-base-url-toggle"
             @click="grokOAuthCustomBaseUrlEnabled = !grokOAuthCustomBaseUrlEnabled"
             :class="[
@@ -871,6 +877,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="headerOverrideEnabled"
             @click="headerOverrideEnabled = !headerOverrideEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -1524,6 +1532,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="poolModeEnabled"
               @click="poolModeEnabled = !poolModeEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -1705,6 +1715,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="tempUnschedEnabled"
             @click="tempUnschedEnabled = !tempUnschedEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -1880,12 +1892,10 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-dark-600">
-        <label for="edit-account-compress-input-images" class="input-label mb-0">
-          {{ t('admin.accounts.compressInputImages') }}
-        </label>
-        <Toggle id="edit-account-compress-input-images" v-model="compressInputImages" />
-      </div>
+      <label class="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-dark-600">
+        <span class="input-label mb-0">{{ t('admin.accounts.compressInputImages') }}</span>
+        <Toggle v-model="compressInputImages" :aria-label="t('admin.accounts.compressInputImages')" />
+      </label>
 
       <div
         v-if="supportsAccountSchedulingThresholdOverride"
@@ -1938,6 +1948,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="interceptWarmupRequests"
             @click="interceptWarmupRequests = !interceptWarmupRequests"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2064,6 +2076,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="openaiPassthroughEnabled"
             data-testid="edit-openai-passthrough-toggle"
             @click="openaiPassthroughEnabled = !openaiPassthroughEnabled"
             :class="[
@@ -2109,6 +2123,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="openaiFlattenNamespacesEnabled"
             data-testid="edit-openai-flatten-namespaces-toggle"
             @click="openaiFlattenNamespacesEnabled = !openaiFlattenNamespacesEnabled"
             :class="[
@@ -2425,6 +2441,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="anthropicPassthroughEnabled"
             @click="anthropicPassthroughEnabled = !anthropicPassthroughEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2628,6 +2646,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="codexCLIOnlyEnabled"
             @click="codexCLIOnlyEnabled = !codexCLIOnlyEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2654,6 +2674,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="codexCLIOnlyAppServerEnabled"
             @click="codexCLIOnlyAppServerEnabled = !codexCLIOnlyAppServerEnabled"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2808,6 +2830,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="autoPauseOnExpired"
             @click="autoPauseOnExpired = !autoPauseOnExpired"
             :class="[
               'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2833,6 +2857,8 @@
             <label class="input-label mb-0">{{ t('admin.accounts.autoPause5hDisabled') }}</label>
             <button
               type="button"
+              role="switch"
+              :aria-checked="autoPause5hDisabled"
               @click="autoPause5hDisabled = !autoPause5hDisabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2869,6 +2895,8 @@
             <label class="input-label mb-0">{{ t('admin.accounts.autoPause7dDisabled') }}</label>
             <button
               type="button"
+              role="switch"
+              :aria-checked="autoPause7dDisabled"
               @click="autoPause7dDisabled = !autoPause7dDisabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -2916,6 +2944,8 @@
           </div>
           <button
             type="button"
+            role="switch"
+            :aria-checked="autoResetCreditEnabled"
             data-testid="auto-reset-credit-enabled"
             @click="autoResetCreditEnabled = !autoResetCreditEnabled"
             :class="[
@@ -2985,6 +3015,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="windowCostEnabled"
               @click="windowCostEnabled = !windowCostEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3045,6 +3077,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="sessionLimitEnabled"
               @click="sessionLimitEnabled = !sessionLimitEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3102,6 +3136,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="rpmLimitEnabled"
               @click="rpmLimitEnabled = !rpmLimitEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3215,6 +3251,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="tlsFingerprintEnabled"
               @click="tlsFingerprintEnabled = !tlsFingerprintEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3250,6 +3288,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="sessionIdMaskingEnabled"
               @click="sessionIdMaskingEnabled = !sessionIdMaskingEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3277,6 +3317,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="cacheTTLOverrideEnabled"
               @click="cacheTTLOverrideEnabled = !cacheTTLOverrideEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
@@ -3317,6 +3359,8 @@
             </div>
             <button
               type="button"
+              role="switch"
+              :aria-checked="customBaseUrlEnabled"
               @click="customBaseUrlEnabled = !customBaseUrlEnabled"
               :class="[
                 'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',

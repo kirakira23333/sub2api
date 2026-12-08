@@ -110,6 +110,9 @@
                 <p class="text-xl font-bold text-gray-900 dark:text-white">
                   {{ formatTokens(stats.today_tokens) }}
                 </p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  {{ t('usage.cacheHitRate') }} {{ cacheHitRate(stats.today_input_tokens, stats.today_cache_read_tokens, stats.today_cache_creation_tokens).toFixed(1) }}%
+                </p>
                 <p class="text-xs">
                   <span
                     class="text-green-600 dark:text-green-400"
@@ -145,6 +148,9 @@
                 </p>
                 <p class="text-xl font-bold text-gray-900 dark:text-white">
                   {{ formatTokens(stats.total_tokens) }}
+                </p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  {{ t('usage.cacheHitRate') }} {{ cacheHitRate(stats.total_input_tokens, stats.total_cache_read_tokens, stats.total_cache_creation_tokens).toFixed(1) }}%
                 </p>
                 <p class="text-xs">
                   <span
@@ -348,6 +354,7 @@
 </template>
 
 <script setup lang="ts">
+import { cacheHitRate } from "@/utils/cacheHitRate"
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
