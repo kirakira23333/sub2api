@@ -1,29 +1,38 @@
 <template>
-  <section v-if="enabled && groups.length" class="card p-5" aria-labelledby="shared-pool-title">
-    <div class="mb-4 flex items-center justify-between gap-3">
-      <h2 id="shared-pool-title" class="text-lg font-semibold text-gray-900 dark:text-white">{{ t('sharedPool.title') }}</h2>
-      <router-link to="/shared-pool" class="text-sm text-primary-600 hover:underline dark:text-primary-400">{{ t('sharedPool.details') }}</router-link>
-    </div>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="group in groups" :key="group.id" class="rounded-lg bg-gray-50 p-4 dark:bg-dark-800">
-        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">{{ group.name }}</h3>
-        <dl class="space-y-1 text-sm">
-          <div class="flex justify-between gap-3">
-            <dt class="text-gray-500 dark:text-gray-400">{{ t('sharedPool.availableAccounts') }}</dt>
-            <dd class="font-medium">{{ group.available_count }} / {{ group.account_count }}</dd>
+  <UCard v-if="enabled && groups.length" as="section" class="dashboard-pool" aria-labelledby="shared-pool-title"
+    :ui="{ header: 'dashboard-panel-header', body: 'dashboard-panel-body' }">
+    <template #header>
+      <div class="dashboard-section-heading">
+        <h2 id="shared-pool-title">{{ t('sharedPool.title') }}</h2>
+        <UButton to="/shared-pool" color="primary" variant="ghost" size="sm">
+          {{ t('sharedPool.details') }} <Icon name="arrowRight" size="sm" />
+        </UButton>
+      </div>
+    </template>
+    <div class="dashboard-pool-groups">
+      <div v-for="group in groups" :key="group.id" class="dashboard-pool-group">
+        <h3>{{ group.name }}</h3>
+        <dl>
+          <div>
+            <dt>{{ t('sharedPool.balance') }}</dt>
+            <dd class="dashboard-pool-balance">{{ group.balance === null ? t('sharedPool.unknown') : formatCurrency(group.balance) }}</dd>
           </div>
-          <div class="flex justify-between gap-3">
-            <dt class="text-gray-500 dark:text-gray-400">{{ t('sharedPool.balance') }}</dt>
-            <dd class="font-medium">{{ group.balance === null ? t('sharedPool.unknown') : formatCurrency(group.balance) }}</dd>
+          <div>
+            <dt>{{ t('sharedPool.availableAccounts') }}</dt>
+            <dd><UBadge color="neutral" variant="subtle" size="sm">{{ group.available_count }} / {{ group.account_count }}</UBadge></dd>
           </div>
         </dl>
         <p v-if="group.unknown_balance_count" class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ t('sharedPool.partial', { count: group.unknown_balance_count }) }}</p>
       </div>
     </div>
-  </section>
+  </UCard>
 </template>
 
 <script setup lang="ts">
+import UCard from '@nuxt/ui/components/Card.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
+import UBadge from '@nuxt/ui/components/Badge.vue'
+import Icon from '@/components/icons/Icon.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

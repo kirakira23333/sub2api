@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import checker from 'vite-plugin-checker'
 import { resolve } from 'path'
+import dashboardUi from './dashboard-ui.mjs'
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -86,6 +87,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       vue(),
+      dashboardUi(),
       checker({
         vueTsc: true
       }),
@@ -120,9 +122,8 @@ export default defineConfig(({ mode }) => {
               return 'vendor-vue'
             }
 
-            // UI 工具库（较大，单独分离）
-            if (id.includes('/@vueuse/') || id.includes('/xlsx/')) {
-              return 'vendor-ui'
+            if (id.includes('/xlsx/')) {
+              return 'vendor-xlsx'
             }
 
             // 图表库
@@ -140,8 +141,7 @@ export default defineConfig(({ mode }) => {
               return 'vendor-stripe'
             }
 
-            // 其他小型第三方库合并
-            return 'vendor-misc'
+            // 其余依赖跟随使用它们的路由加载。
           }
 
           // 应用代码：按入口点自动分包，不手动干预
