@@ -68,8 +68,6 @@ func TestAPIContracts(t *testing.T) {
 					"total_recharged": 0,
 					"linuxdo_bound": false,
 					"oidc_bound": false,
-					"wechat_bound": false,
-					"dingtalk_bound": false,
 					"identities": {
 						"email": {
 							"provider": "email",
@@ -98,22 +96,6 @@ func TestAPIContracts(t *testing.T) {
 							"can_bind": true,
 							"can_unbind": false,
 							"bind_start_path": "/api/v1/auth/oauth/oidc/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"wechat": {
-							"provider": "wechat",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/wechat/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"dingtalk": {
-							"provider": "dingtalk",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/dingtalk/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
 						}
 					},
 					"identity_bindings": {
@@ -144,22 +126,6 @@ func TestAPIContracts(t *testing.T) {
 							"can_bind": true,
 							"can_unbind": false,
 							"bind_start_path": "/api/v1/auth/oauth/oidc/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"wechat": {
-							"provider": "wechat",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/wechat/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"dingtalk": {
-							"provider": "dingtalk",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/dingtalk/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
 						}
 					},
 					"auth_bindings": {
@@ -190,22 +156,6 @@ func TestAPIContracts(t *testing.T) {
 							"can_bind": true,
 							"can_unbind": false,
 							"bind_start_path": "/api/v1/auth/oauth/oidc/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"wechat": {
-							"provider": "wechat",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/wechat/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
-						},
-						"dingtalk": {
-							"provider": "dingtalk",
-							"bound": false,
-							"bound_count": 0,
-							"can_bind": true,
-							"can_unbind": false,
-							"bind_start_path": "/api/v1/auth/oauth/dingtalk/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile"
 						}
 					},
 					"run_mode": "standard"
@@ -768,22 +718,6 @@ func TestAPIContracts(t *testing.T) {
 						"linuxdo_connect_client_id": "",
 						"linuxdo_connect_client_secret_configured": false,
 						"linuxdo_connect_redirect_url": "",
-						"dingtalk_connect_enabled": false,
-						"dingtalk_connect_bypass_registration": false,
-						"dingtalk_connect_client_id": "",
-						"dingtalk_connect_client_secret_configured": false,
-						"dingtalk_connect_redirect_url": "",
-						"dingtalk_connect_internal_corp_id": "",
-						"dingtalk_connect_corp_restriction_policy": "",
-						"dingtalk_connect_sync_corp_email": false,
-						"dingtalk_connect_sync_corp_email_attr_key": "dingtalk_email",
-						"dingtalk_connect_sync_corp_email_attr_name": "钉钉企业邮箱",
-						"dingtalk_connect_sync_dept": false,
-						"dingtalk_connect_sync_dept_attr_key": "dingtalk_department",
-						"dingtalk_connect_sync_dept_attr_name": "钉钉部门",
-						"dingtalk_connect_sync_display_name": false,
-						"dingtalk_connect_sync_display_name_attr_key": "dingtalk_name",
-						"dingtalk_connect_sync_display_name_attr_name": "钉钉姓名",
 						"oidc_connect_enabled": false,
 						"oidc_connect_provider_name": "OIDC",
 						"oidc_connect_client_id": "",
@@ -853,16 +787,6 @@ func TestAPIContracts(t *testing.T) {
 					"auth_source_default_oidc_subscriptions": [],
 					"auth_source_default_oidc_grant_on_signup": false,
 					"auth_source_default_oidc_grant_on_first_bind": false,
-					"auth_source_default_wechat_balance": 0,
-					"auth_source_default_wechat_concurrency": 5,
-					"auth_source_default_wechat_subscriptions": [],
-					"auth_source_default_wechat_grant_on_signup": false,
-					"auth_source_default_wechat_grant_on_first_bind": false,
-					"auth_source_default_dingtalk_balance": 0,
-					"auth_source_default_dingtalk_concurrency": 5,
-					"auth_source_default_dingtalk_subscriptions": [],
-					"auth_source_default_dingtalk_grant_on_signup": false,
-					"auth_source_default_dingtalk_grant_on_first_bind": false,
 					"force_email_on_third_party_signup": false,
 					"default_concurrency": 5,
 					"default_balance": 1.25,
@@ -872,8 +796,6 @@ func TestAPIContracts(t *testing.T) {
 					"auth_source_default_google_platform_quotas": null,
 					"auth_source_default_linuxdo_platform_quotas": null,
 					"auth_source_default_oidc_platform_quotas": null,
-					"auth_source_default_wechat_platform_quotas": null,
-					"auth_source_default_dingtalk_platform_quotas": null,
 					"affiliate_rebate_rate": 20,
 					"affiliate_rebate_freeze_hours": 0,
 					"affiliate_rebate_duration_days": 0,
@@ -1014,22 +936,9 @@ func TestAPIContracts(t *testing.T) {
 					"cyber_session_block_enabled": false,
 					"cyber_session_block_ttl_seconds": 3600,
 					"affiliate_enabled": false,
-					"wechat_connect_enabled": false,
-					"wechat_connect_app_id": "",
-					"wechat_connect_app_secret_configured": false,
-					"wechat_connect_mode": "open",
-					"wechat_connect_open_enabled": false,
-					"wechat_connect_open_app_id": "",
-					"wechat_connect_open_app_secret_configured": false,
 					"wechat_connect_mp_enabled": false,
 					"wechat_connect_mp_app_id": "",
 					"wechat_connect_mp_app_secret_configured": false,
-					"wechat_connect_mobile_enabled": false,
-					"wechat_connect_mobile_app_id": "",
-					"wechat_connect_mobile_app_secret_configured": false,
-					"wechat_connect_redirect_url": "",
-					"wechat_connect_frontend_redirect_url": "/auth/wechat/callback",
-					"wechat_connect_scopes": "snsapi_login",
 					"allow_user_view_error_requests": false
 				}
 			}`,
@@ -1053,15 +962,7 @@ func TestAPIContracts(t *testing.T) {
 					AllowedSigningAlgs:  "RS256,ES256,PS256",
 					ClockSkewSeconds:    120,
 				}
-				deps.cfg.WeChat = config.WeChatConnectConfig{
-					Enabled:             true,
-					OpenEnabled:         true,
-					OpenAppID:           "wx-open-config",
-					OpenAppSecret:       "wx-open-secret",
-					Mode:                "open",
-					Scopes:              "snsapi_login",
-					FrontendRedirectURL: "/auth/wechat/callback",
-				}
+
 				deps.settingRepo.SetAll(map[string]string{
 					service.SettingKeyRegistrationEnabled:              "true",
 					service.SettingKeyEmailVerifyEnabled:               "false",
@@ -1127,22 +1028,6 @@ func TestAPIContracts(t *testing.T) {
 					"linuxdo_connect_client_id": "",
 					"linuxdo_connect_client_secret_configured": false,
 					"linuxdo_connect_redirect_url": "",
-					"dingtalk_connect_enabled": false,
-					"dingtalk_connect_bypass_registration": false,
-					"dingtalk_connect_client_id": "",
-					"dingtalk_connect_client_secret_configured": false,
-					"dingtalk_connect_redirect_url": "",
-					"dingtalk_connect_internal_corp_id": "",
-					"dingtalk_connect_corp_restriction_policy": "",
-					"dingtalk_connect_sync_corp_email": false,
-					"dingtalk_connect_sync_corp_email_attr_key": "dingtalk_email",
-					"dingtalk_connect_sync_corp_email_attr_name": "钉钉企业邮箱",
-					"dingtalk_connect_sync_dept": false,
-					"dingtalk_connect_sync_dept_attr_key": "dingtalk_department",
-					"dingtalk_connect_sync_dept_attr_name": "钉钉部门",
-					"dingtalk_connect_sync_display_name": false,
-					"dingtalk_connect_sync_display_name_attr_key": "dingtalk_name",
-					"dingtalk_connect_sync_display_name_attr_name": "钉钉姓名",
 					"oidc_connect_enabled": true,
 					"oidc_connect_provider_name": "ConfigOIDC",
 					"oidc_connect_client_id": "oidc-config-client",
@@ -1198,8 +1083,6 @@ func TestAPIContracts(t *testing.T) {
 					"auth_source_default_google_platform_quotas": null,
 					"auth_source_default_linuxdo_platform_quotas": null,
 					"auth_source_default_oidc_platform_quotas": null,
-					"auth_source_default_wechat_platform_quotas": null,
-					"auth_source_default_dingtalk_platform_quotas": null,
 					"custom_menu_items": [],
 					"custom_endpoints": [],
 					"default_concurrency": 0,
@@ -1336,22 +1219,9 @@ func TestAPIContracts(t *testing.T) {
 					"cyber_session_block_enabled": false,
 					"cyber_session_block_ttl_seconds": 3600,
 					"affiliate_enabled": false,
-					"wechat_connect_enabled": true,
-					"wechat_connect_app_id": "wx-open-config",
-					"wechat_connect_app_secret_configured": true,
-					"wechat_connect_mode": "open",
-					"wechat_connect_open_enabled": true,
-					"wechat_connect_open_app_id": "wx-open-config",
-					"wechat_connect_open_app_secret_configured": true,
 					"wechat_connect_mp_enabled": false,
-					"wechat_connect_mp_app_id": "wx-open-config",
-					"wechat_connect_mp_app_secret_configured": true,
-					"wechat_connect_mobile_enabled": false,
-					"wechat_connect_mobile_app_id": "wx-open-config",
-					"wechat_connect_mobile_app_secret_configured": true,
-					"wechat_connect_redirect_url": "",
-					"wechat_connect_frontend_redirect_url": "/auth/wechat/callback",
-					"wechat_connect_scopes": "snsapi_login",
+					"wechat_connect_mp_app_id": "",
+					"wechat_connect_mp_app_secret_configured": false,
 					"auth_source_default_email_balance": 0,
 					"auth_source_default_email_concurrency": 5,
 					"auth_source_default_email_subscriptions": [],
@@ -1377,16 +1247,6 @@ func TestAPIContracts(t *testing.T) {
 					"auth_source_default_oidc_subscriptions": [],
 					"auth_source_default_oidc_grant_on_signup": false,
 					"auth_source_default_oidc_grant_on_first_bind": false,
-					"auth_source_default_wechat_balance": 0,
-					"auth_source_default_wechat_concurrency": 5,
-					"auth_source_default_wechat_subscriptions": [],
-					"auth_source_default_wechat_grant_on_signup": false,
-					"auth_source_default_wechat_grant_on_first_bind": false,
-					"auth_source_default_dingtalk_balance": 0,
-					"auth_source_default_dingtalk_concurrency": 5,
-					"auth_source_default_dingtalk_subscriptions": [],
-					"auth_source_default_dingtalk_grant_on_signup": false,
-					"auth_source_default_dingtalk_grant_on_first_bind": false,
 					"force_email_on_third_party_signup": false,
 					"allow_user_view_error_requests": false
 				}
@@ -1503,10 +1363,10 @@ func newContractDeps(t *testing.T) *contractDeps {
 	settingService := service.NewSettingService(settingRepo, cfg)
 
 	adminService := service.NewAdminService(nil, userRepo, groupRepo, &accountRepo, proxyRepo, apiKeyRepo, redeemRepo, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil)
-	authHandler := handler.NewAuthHandler(cfg, nil, userService, settingService, nil, redeemService, nil, nil)
+	authHandler := handler.NewAuthHandler(cfg, nil, userService, settingService, nil, redeemService, nil)
 	apiKeyHandler := handler.NewAPIKeyHandler(apiKeyService)
 	usageHandler := handler.NewUsageHandler(usageService, apiKeyService, nil, nil, nil)
-	adminSettingHandler := adminhandler.NewSettingHandler(settingService, nil, nil, nil, nil, nil, nil)
+	adminSettingHandler := adminhandler.NewSettingHandler(settingService, nil, nil, nil, nil, nil)
 	adminAccountHandler := adminhandler.NewAccountHandler(adminService, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil)
 
 	jwtAuth := func(c *gin.Context) {

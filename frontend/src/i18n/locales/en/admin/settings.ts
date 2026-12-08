@@ -348,47 +348,6 @@ export default {
         quickSetCopy: 'Generate & Copy (current site)',
         redirectUrlSetAndCopied: 'Redirect URL generated and copied to clipboard'
       },
-      dingtalk: {
-        title: 'DingTalk Login',
-        description: 'Configure DingTalk OAuth for Sub2API end-user login',
-        enable: 'Enable DingTalk Login (Internal Corporate App)',
-        enableHint: 'Show DingTalk login on the login/register pages',
-        clientId: 'Client ID (AppKey)',
-        clientIdPlaceholder: 'e.g., dingxxxxxxxxxxxxxxxx',
-        clientIdHint: 'Get this from the DingTalk Open Platform app details',
-        clientSecret: 'Client Secret (AppSecret)',
-        clientSecretPlaceholder: '********',
-        clientSecretHint: 'Used by backend to exchange tokens (keep it secret)',
-        clientSecretConfiguredPlaceholder: '********',
-        clientSecretConfiguredHint: 'Secret configured. Leave empty to keep the current value.',
-        redirectUrl: 'Redirect URL',
-        redirectUrlPlaceholder: 'https://your-domain.com/api/v1/auth/oauth/dingtalk/callback',
-        redirectUrlHint:
-          'Must match the redirect URL configured in DingTalk Open Platform (must be an absolute http(s) URL)',
-        corpPolicy: {
-          label: 'Corp Restriction Policy',
-          hint: 'Control which DingTalk accounts (orgs) are allowed to sign in',
-          none: 'No restriction (all DingTalk accounts allowed)',
-          internalOnly: 'Internal only (single corp)'
-        },
-        bypassRegistration: 'Enable DingTalk signup',
-        bypassRegistrationHint: 'Allow new users to register via DingTalk even when public registration is disabled.',
-        syncDisplayName: 'Sync DingTalk display name',
-        syncDisplayNameHint: 'Overwrite username with the DingTalk staff name on each login (also stored in the dingtalk_name attribute).',
-        syncCorpEmail: 'Sync corporate email',
-        syncCorpEmailHint: 'Write the DingTalk corporate email to the dingtalk_email attribute on each login (does not change the login email).',
-        syncCorpEmailPermissionHint: 'Requires the OAPI permission "Personal info incl. email (fieldEmail)" to be granted to the app on the DingTalk open platform, otherwise OAPI will not return the email field.',
-        syncDept: 'Sync department',
-        syncDeptHint: 'Write the full DingTalk department path to the dingtalk_department attribute on each login (fetched live each time).',
-        syncDeptPermissionHint: 'Requires the OAPI "Department info read (qyapi_get_department_list)" permission to be granted to the app on the DingTalk open platform, otherwise the department path cannot be resolved.',
-        syncDisplayNameTarget: 'Attribute key',
-        syncDisplayNameTargetHint: 'Defaults to dingtalk_name / DingTalk Name. Saving settings auto-creates the user attribute by the key and display name above (existing definition only has its display name synced).',
-        syncCorpEmailTarget: 'Attribute key',
-        syncCorpEmailTargetHint: 'Defaults to dingtalk_email / DingTalk Corporate Email. Saving settings auto-creates the user attribute by the key and display name above (existing definition only has its display name synced).',
-        syncDeptTarget: 'Attribute key',
-        syncDeptTargetHint: 'Defaults to dingtalk_department / DingTalk Department. Saving settings auto-creates the user attribute by the key and display name above (existing definition only has its display name synced).',
-        syncAttrDisplayName: 'Display name'
-      },
       oidc: {
         title: 'OIDC Login',
         description: 'Configure a standard OIDC provider (for example Keycloak)',
@@ -1237,36 +1196,11 @@ export default {
           force_priority: 'Force priority'
         }
       },
-      wechatConnect: {
-        title: 'WeChat Connect',
-        description: 'Third-party login configuration for WeChat Open Platform or Official Account / Mini Program.',
-        enabledLabel: 'Enable WeChat Connect',
-        enabledHint: 'Enable this to configure WeChat OAuth callbacks and authorization.',
-        appIdLabel: 'App ID',
-        appIdPlaceholder: 'WeChat App ID',
-        appSecretLabel: 'App Secret',
-        appSecretConfiguredPlaceholder: 'Secret configured. Leave empty to keep the current value.',
-        appSecretPlaceholder: 'WeChat App Secret',
-        appSecretConfiguredHint: 'Secret configured. Leave empty to keep the current value.',
-        appSecretHint: 'Enter a new secret to replace the current WeChat credential.',
-        modeLabel: 'Mode',
-        openModeLabel: 'Use Open outside WeChat',
-        openModeHint: 'Use Open Platform QR authorization outside the WeChat browser.',
-        mpModeLabel: 'Use MP inside WeChat',
-        mpModeHint: 'Use Official Account authorization inside the WeChat browser.',
-        redirectUrlLabel: 'Redirect URL',
-        redirectUrlPlaceholder: 'https://your-site.com/api/v1/auth/oauth/wechat/callback',
-        generateAndCopy: 'Generate & Copy (current site)',
-        redirectUrlSetAndCopied: 'Redirect URL generated and copied to clipboard',
-        frontendRedirectUrlLabel: 'Frontend redirect URL',
-        frontendRedirectUrlPlaceholder: '/auth/wechat/callback',
-        frontendRedirectUrlHint: 'Usually the frontend route callback path; keep it aligned with the backend.'
-      },
       authSourceDefaults: {
         title: 'Auth Source Defaults',
         description: 'Configure per-source default balance, concurrency, subscriptions, and grant rules.',
         requireEmailLabel: 'Require email on third-party signup',
-        requireEmailHint: 'When enabled, Linux DO, OIDC, and WeChat signups must provide an email before account creation.',
+        requireEmailHint: 'When enabled, Linux DO and OIDC signups must provide an email before account creation.',
         enabledHint: 'These defaults apply when a new user registers through this source. Grant on first bind only applies when an existing user binds this source.',
         sources: {
           email: {
@@ -1281,10 +1215,6 @@ export default {
             title: 'OIDC signup',
             description: 'Default quota grants for OIDC signups.'
           },
-          wechat: {
-            title: 'WeChat signup',
-            description: 'Default quota grants for WeChat signups.'
-          }
         },
         grantOnFirstBindLabel: 'Grant on first bind',
         grantOnFirstBindHint: 'Grant default entitlements when an existing user first binds this source.',

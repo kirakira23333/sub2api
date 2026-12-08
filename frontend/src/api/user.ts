@@ -4,11 +4,7 @@
  */
 
 import { apiClient } from './client'
-import {
-  resolveWeChatOAuthStartStrict,
-  prepareOAuthBindAccessTokenCookie,
-  type WeChatOAuthPublicSettings,
-} from './auth'
+import { prepareOAuthBindAccessTokenCookie } from './auth'
 import type {
   User,
   ChangePasswordRequest,
@@ -119,29 +115,12 @@ export type BindableOAuthProvider = Exclude<UserAuthProvider, 'email'>
 
 interface BuildOAuthBindingStartURLOptions {
   redirectTo?: string
-  wechatOAuthSettings?: WeChatOAuthPublicSettings | null
-}
-
-export function resolveWeChatOAuthMode(): 'open' | 'mp' {
-  if (typeof navigator === 'undefined') {
-    return 'open'
-  }
-  return /MicroMessenger/i.test(navigator.userAgent) ? 'mp' : 'open'
-}
-
-function resolveWeChatOAuthBindingMode(
-  settings?: WeChatOAuthPublicSettings | null
-): 'open' | 'mp' | null {
-  if (settings) {
-    return resolveWeChatOAuthStartStrict(settings).mode
-  }
-  return resolveWeChatOAuthMode()
 }
 
 export function buildOAuthBindingStartURL(
   provider: BindableOAuthProvider,
   options: BuildOAuthBindingStartURLOptions = {}
-): string | null {
+): string {
   const redirectTo = options.redirectTo?.trim() || '/profile'
   const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1'
   const normalized = apiBase.replace(/\/$/, '')
@@ -149,14 +128,6 @@ export function buildOAuthBindingStartURL(
     redirect: redirectTo,
     intent: 'bind_current_user'
   })
-
-  if (provider === 'wechat') {
-    const mode = resolveWeChatOAuthBindingMode(options.wechatOAuthSettings)
-    if (!mode) {
-      return null
-    }
-    params.set('mode', mode)
-  }
 
   return `${normalized}/auth/oauth/${provider}/bind/start?${params.toString()}`
 }
@@ -169,9 +140,6 @@ export async function startOAuthBinding(
     return
   }
   const startURL = buildOAuthBindingStartURL(provider, options)
-  if (!startURL) {
-    return
-  }
   await prepareOAuthBindAccessTokenCookie()
   window.location.href = startURL
 }

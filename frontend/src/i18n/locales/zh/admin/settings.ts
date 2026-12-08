@@ -346,46 +346,6 @@ export default {
         quickSetCopy: '使用当前站点生成并复制',
         redirectUrlSetAndCopied: '已使用当前站点生成回调地址并复制到剪贴板'
       },
-      dingtalk: {
-        title: '钉钉登录',
-        description: '配置钉钉 OAuth，用于 Sub2API 用户登录',
-        enable: '启用钉钉登录-企业内部应用',
-        enableHint: '在登录/注册页面显示钉钉登录入口',
-        clientId: 'Client ID（AppKey）',
-        clientIdPlaceholder: '例如：dingxxxxxxxxxxxxxxxx',
-        clientIdHint: '从钉钉开放平台应用详情页获取',
-        clientSecret: 'Client Secret（AppSecret）',
-        clientSecretPlaceholder: '********',
-        clientSecretHint: '用于后端交换 token（请保密）',
-        clientSecretConfiguredPlaceholder: '********',
-        clientSecretConfiguredHint: '密钥已配置，留空以保留当前值。',
-        redirectUrl: '回调地址（Redirect URL）',
-        redirectUrlPlaceholder: 'https://your-domain.com/api/v1/auth/oauth/dingtalk/callback',
-        redirectUrlHint: '需与钉钉开放平台中配置的回调地址一致（必须是 http(s) 完整 URL）',
-        corpPolicy: {
-          label: '企业限制策略',
-          hint: '控制哪些钉钉账号（企业）可以登录',
-          none: '不限制（所有钉钉账号均可登录）',
-          internalOnly: '仅本企业（Internal Only）'
-        },
-        bypassRegistration: '开放钉钉注册',
-        bypassRegistrationHint: '即使「开放注册」关闭时也可以通过钉钉登录来注册',
-        syncDisplayName: '同步钉钉姓名',
-        syncDisplayNameHint: '登录时将钉钉姓名写入 username 字段（同时记录到 dingtalk_name 属性）',
-        syncCorpEmail: '同步企业邮箱',
-        syncCorpEmailHint: '登录时将钉钉企业邮箱写入 dingtalk_email 属性（不影响登录邮箱）',
-        syncCorpEmailPermissionHint: '需在钉钉开放平台 → 应用 → 权限管理中为本应用申请「邮箱等个人信息（fieldEmail）」权限，否则 OAPI 不会返回企业邮箱字段',
-        syncDept: '同步部门',
-        syncDeptHint: '登录时将钉钉首个部门完整路径写入 dingtalk_department 属性（每次登录实时拉取）',
-        syncDeptPermissionHint: '需在钉钉开放平台 → 应用 → 权限管理中为本应用申请「通讯录部门信息读权限（qyapi_get_department_list）」，否则无法递归出部门路径',
-        syncDisplayNameTarget: '属性键',
-        syncDisplayNameTargetHint: '默认 dingtalk_name / 钉钉姓名；保存设置时按上述属性键和显示名称自动创建用户属性（已存在则仅同步显示名称）',
-        syncCorpEmailTarget: '属性键',
-        syncCorpEmailTargetHint: '默认 dingtalk_email / 钉钉企业邮箱；保存设置时按上述属性键和显示名称自动创建用户属性（已存在则仅同步显示名称）',
-        syncDeptTarget: '属性键',
-        syncDeptTargetHint: '默认 dingtalk_department / 钉钉部门；保存设置时按上述属性键和显示名称自动创建用户属性（已存在则仅同步显示名称）',
-        syncAttrDisplayName: '显示名称'
-      },
       oidc: {
         title: 'OIDC 登录',
         description: '配置标准 OIDC Provider（例如 Keycloak）',
@@ -1231,36 +1191,11 @@ export default {
           force_priority: '强制 priority'
         }
       },
-      wechatConnect: {
-        title: '微信登录',
-        description: '用于微信开放平台或公众号/小程序的第三方登录配置。',
-        enabledLabel: '启用微信登录',
-        enabledHint: '开启后可使用微信第三方登录回调与授权配置。',
-        appIdLabel: 'AppID',
-        appIdPlaceholder: '微信开放平台 AppID',
-        appSecretLabel: 'AppSecret',
-        appSecretConfiguredPlaceholder: '密钥已配置，留空以保留当前值。',
-        appSecretPlaceholder: '微信开放平台 AppSecret',
-        appSecretConfiguredHint: '密钥已配置，留空以保留当前值。',
-        appSecretHint: '填写后会覆盖当前微信密钥。',
-        modeLabel: '模式',
-        openModeLabel: '非微信环境使用开放平台',
-        openModeHint: '浏览器不在微信内时，自动走开放平台扫码授权。',
-        mpModeLabel: '微信环境使用公众号',
-        mpModeHint: '浏览器在微信内时，自动走公众号授权。',
-        redirectUrlLabel: '回调地址',
-        redirectUrlPlaceholder: 'https://your-site.com/api/v1/auth/oauth/wechat/callback',
-        generateAndCopy: '使用当前站点生成并复制',
-        redirectUrlSetAndCopied: '已使用当前站点生成回调地址并复制到剪贴板',
-        frontendRedirectUrlLabel: '前端回调地址',
-        frontendRedirectUrlPlaceholder: '/auth/wechat/callback',
-        frontendRedirectUrlHint: '通常用于前端路由回调地址，需与后端配置保持一致。'
-      },
       authSourceDefaults: {
         title: '认证来源默认值',
         description: '按注册来源配置新用户默认余额、并发、订阅与授权策略。',
         requireEmailLabel: '第三方注册强制补充邮箱',
-        requireEmailHint: '启用后，Linux DO、OIDC、微信注册缺少邮箱时必须先补充邮箱地址。',
+        requireEmailHint: '启用后，Linux DO、OIDC注册缺少邮箱时必须先补充邮箱地址。',
         enabledHint: '以下默认值会在该来源注册新用户时发放；首次绑定时授权仅作用于已有账号绑定该来源。',
         sources: {
           email: {
@@ -1275,10 +1210,6 @@ export default {
             title: 'OIDC 登录',
             description: '适用于 OIDC 第三方注册的新用户默认配额。'
           },
-          wechat: {
-            title: '微信登录',
-            description: '适用于微信第三方注册的新用户默认配额。'
-          }
         },
         grantOnFirstBindLabel: '首次绑定时授权',
         grantOnFirstBindHint: '已有账号首次绑定该来源时发放默认权益。',

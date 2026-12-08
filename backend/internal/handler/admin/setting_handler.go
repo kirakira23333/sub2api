@@ -58,14 +58,13 @@ type SettingHandler struct {
 	opsService               *service.OpsService
 	paymentConfigService     *service.PaymentConfigService
 	paymentService           *service.PaymentService
-	userAttributeService     *service.UserAttributeService
 	notificationEmailService *service.NotificationEmailService
 	totpService              *service.TotpService
 	userService              *service.UserService
 }
 
 // NewSettingHandler 创建系统设置处理器
-func NewSettingHandler(settingService *service.SettingService, emailService *service.EmailService, turnstileService *service.TurnstileService, opsService *service.OpsService, paymentConfigService *service.PaymentConfigService, paymentService *service.PaymentService, userAttributeService *service.UserAttributeService) *SettingHandler {
+func NewSettingHandler(settingService *service.SettingService, emailService *service.EmailService, turnstileService *service.TurnstileService, opsService *service.OpsService, paymentConfigService *service.PaymentConfigService, paymentService *service.PaymentService) *SettingHandler {
 	return &SettingHandler{
 		settingService:       settingService,
 		emailService:         emailService,
@@ -73,7 +72,6 @@ func NewSettingHandler(settingService *service.SettingService, emailService *ser
 		opsService:           opsService,
 		paymentConfigService: paymentConfigService,
 		paymentService:       paymentService,
-		userAttributeService: userAttributeService,
 	}
 }
 
@@ -182,38 +180,9 @@ func (h *SettingHandler) GetSettings(c *gin.Context) {
 		LinuxDoConnectClientID:                                 settings.LinuxDoConnectClientID,
 		LinuxDoConnectClientSecretConfigured:                   settings.LinuxDoConnectClientSecretConfigured,
 		LinuxDoConnectRedirectURL:                              settings.LinuxDoConnectRedirectURL,
-		DingTalkConnectEnabled:                                 settings.DingTalkConnectEnabled,
-		DingTalkConnectClientID:                                settings.DingTalkConnectClientID,
-		DingTalkConnectClientSecretConfigured:                  settings.DingTalkConnectClientSecretConfigured,
-		DingTalkConnectRedirectURL:                             settings.DingTalkConnectRedirectURL,
-		DingTalkConnectCorpRestrictionPolicy:                   settings.DingTalkConnectCorpRestrictionPolicy,
-		DingTalkConnectInternalCorpID:                          settings.DingTalkConnectInternalCorpID,
-		DingTalkConnectBypassRegistration:                      settings.DingTalkConnectBypassRegistration,
-		DingTalkConnectSyncCorpEmail:                           settings.DingTalkConnectSyncCorpEmail,
-		DingTalkConnectSyncDisplayName:                         settings.DingTalkConnectSyncDisplayName,
-		DingTalkConnectSyncDept:                                settings.DingTalkConnectSyncDept,
-		DingTalkConnectSyncCorpEmailAttrKey:                    settings.DingTalkConnectSyncCorpEmailAttrKey,
-		DingTalkConnectSyncDisplayNameAttrKey:                  settings.DingTalkConnectSyncDisplayNameAttrKey,
-		DingTalkConnectSyncDeptAttrKey:                         settings.DingTalkConnectSyncDeptAttrKey,
-		DingTalkConnectSyncCorpEmailAttrName:                   settings.DingTalkConnectSyncCorpEmailAttrName,
-		DingTalkConnectSyncDisplayNameAttrName:                 settings.DingTalkConnectSyncDisplayNameAttrName,
-		DingTalkConnectSyncDeptAttrName:                        settings.DingTalkConnectSyncDeptAttrName,
-		WeChatConnectEnabled:                                   settings.WeChatConnectEnabled,
-		WeChatConnectAppID:                                     settings.WeChatConnectAppID,
-		WeChatConnectAppSecretConfigured:                       settings.WeChatConnectAppSecretConfigured,
-		WeChatConnectOpenAppID:                                 settings.WeChatConnectOpenAppID,
-		WeChatConnectOpenAppSecretConfigured:                   settings.WeChatConnectOpenAppSecretConfigured,
 		WeChatConnectMPAppID:                                   settings.WeChatConnectMPAppID,
 		WeChatConnectMPAppSecretConfigured:                     settings.WeChatConnectMPAppSecretConfigured,
-		WeChatConnectMobileAppID:                               settings.WeChatConnectMobileAppID,
-		WeChatConnectMobileAppSecretConfigured:                 settings.WeChatConnectMobileAppSecretConfigured,
-		WeChatConnectOpenEnabled:                               settings.WeChatConnectOpenEnabled,
 		WeChatConnectMPEnabled:                                 settings.WeChatConnectMPEnabled,
-		WeChatConnectMobileEnabled:                             settings.WeChatConnectMobileEnabled,
-		WeChatConnectMode:                                      settings.WeChatConnectMode,
-		WeChatConnectScopes:                                    settings.WeChatConnectScopes,
-		WeChatConnectRedirectURL:                               settings.WeChatConnectRedirectURL,
-		WeChatConnectFrontendRedirectURL:                       settings.WeChatConnectFrontendRedirectURL,
 		OIDCConnectEnabled:                                     settings.OIDCConnectEnabled,
 		OIDCConnectProviderName:                                settings.OIDCConnectProviderName,
 		OIDCConnectClientID:                                    settings.OIDCConnectClientID,
@@ -505,21 +474,11 @@ func systemSettingsResponseData(settings dto.SystemSettings, authSourceDefaults 
 	data["auth_source_default_linuxdo_subscriptions"] = authSourceDefaults.LinuxDo.Subscriptions
 	data["auth_source_default_linuxdo_grant_on_signup"] = authSourceDefaults.LinuxDo.GrantOnSignup
 	data["auth_source_default_linuxdo_grant_on_first_bind"] = authSourceDefaults.LinuxDo.GrantOnFirstBind
-	data["auth_source_default_dingtalk_balance"] = authSourceDefaults.DingTalk.Balance
-	data["auth_source_default_dingtalk_concurrency"] = authSourceDefaults.DingTalk.Concurrency
-	data["auth_source_default_dingtalk_subscriptions"] = authSourceDefaults.DingTalk.Subscriptions
-	data["auth_source_default_dingtalk_grant_on_signup"] = authSourceDefaults.DingTalk.GrantOnSignup
-	data["auth_source_default_dingtalk_grant_on_first_bind"] = authSourceDefaults.DingTalk.GrantOnFirstBind
 	data["auth_source_default_oidc_balance"] = authSourceDefaults.OIDC.Balance
 	data["auth_source_default_oidc_concurrency"] = authSourceDefaults.OIDC.Concurrency
 	data["auth_source_default_oidc_subscriptions"] = authSourceDefaults.OIDC.Subscriptions
 	data["auth_source_default_oidc_grant_on_signup"] = authSourceDefaults.OIDC.GrantOnSignup
 	data["auth_source_default_oidc_grant_on_first_bind"] = authSourceDefaults.OIDC.GrantOnFirstBind
-	data["auth_source_default_wechat_balance"] = authSourceDefaults.WeChat.Balance
-	data["auth_source_default_wechat_concurrency"] = authSourceDefaults.WeChat.Concurrency
-	data["auth_source_default_wechat_subscriptions"] = authSourceDefaults.WeChat.Subscriptions
-	data["auth_source_default_wechat_grant_on_signup"] = authSourceDefaults.WeChat.GrantOnSignup
-	data["auth_source_default_wechat_grant_on_first_bind"] = authSourceDefaults.WeChat.GrantOnFirstBind
 	data["auth_source_default_github_balance"] = authSourceDefaults.GitHub.Balance
 	data["auth_source_default_github_concurrency"] = authSourceDefaults.GitHub.Concurrency
 	data["auth_source_default_github_subscriptions"] = authSourceDefaults.GitHub.Subscriptions
@@ -533,10 +492,8 @@ func systemSettingsResponseData(settings dto.SystemSettings, authSourceDefaults 
 	data["auth_source_default_email_platform_quotas"] = authSourceDefaults.Email.PlatformQuotas
 	data["auth_source_default_linuxdo_platform_quotas"] = authSourceDefaults.LinuxDo.PlatformQuotas
 	data["auth_source_default_oidc_platform_quotas"] = authSourceDefaults.OIDC.PlatformQuotas
-	data["auth_source_default_wechat_platform_quotas"] = authSourceDefaults.WeChat.PlatformQuotas
 	data["auth_source_default_github_platform_quotas"] = authSourceDefaults.GitHub.PlatformQuotas
 	data["auth_source_default_google_platform_quotas"] = authSourceDefaults.Google.PlatformQuotas
-	data["auth_source_default_dingtalk_platform_quotas"] = authSourceDefaults.DingTalk.PlatformQuotas
 	data["force_email_on_third_party_signup"] = authSourceDefaults.ForceEmailOnThirdPartySignup
 
 	return data

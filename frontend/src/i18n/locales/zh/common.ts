@@ -318,34 +318,6 @@ export default {
       completing: '正在完成注册...',
       completeRegistrationFailed: '注册失败，请检查邀请码后重试。'
     },
-    dingtalk: {
-      signIn: '钉钉登录',
-      callbackTitle: '正在完成钉钉登录',
-      callbackProcessing: '正在验证钉钉登录信息，请稍候...',
-      callbackHint: '如果页面未自动跳转，请返回登录页重试。',
-      callbackMissingToken: '登录信息缺失，请返回重试。',
-      backToLogin: '返回登录',
-      invitationRequired: '该钉钉账号尚未注册，站点已开启邀请码注册，请输入邀请码以完成注册。',
-      invalidPendingToken: '注册凭证已失效，请重新使用钉钉登录。',
-      completeRegistration: '完成注册',
-      completing: '正在完成注册...',
-      completeRegistrationFailed: '注册失败，请检查邀请码后重试。',
-      createAccountTitle: '创建钉钉账户',
-      registrationDisabledRedirectToBind: '当前已禁止注册新账户，请使用已有账户邮箱和密码绑定钉钉登录',
-      error: {
-        title: '钉钉登录失败',
-        csrf: '登录会话已过期，请重新扫码登录',
-        corp_rejected: '您的钉钉账号不属于本企业，请联系管理员',
-        dingtalk_not_enabled: '钉钉登录暂未启用',
-        upstream_error: '钉钉服务暂时不可用，请稍后重试',
-        missing_browser_session: '浏览器会话丢失，请重新登录',
-        missing_params: '请求参数不完整',
-        invalid_state: '登录状态异常',
-        provider_error: '钉钉授权失败',
-        session_error: '会话创建失败，请重试',
-        retry: '重新登录'
-      }
-    },
     emailOAuth: {
       signIn: '使用 {providerName} 登录'
     },
@@ -387,18 +359,10 @@ export default {
       yourAccount: '当前账户',
       totpHint: '请输入 {account} 的 6 位验证码，以完成此次 {providerName} 登录绑定。',
       verifyAndContinue: '验证并继续',
-      wechatAvailabilityUnknown: '暂时无法确认微信登录可用性，请刷新后重试。',
-      wechatSystemBrowserOnly: '当前微信登录流程仅支持在系统浏览器中继续。',
-      wechatBrowserOnly: '当前微信登录流程仅支持在微信内置浏览器中继续。',
-      wechatNotConfigured: '微信登录尚未配置。'
     },
     linuxdoCallbackPageTitle: 'LinuxDo 登录回调',
-    dingtalkCallbackPageTitle: '钉钉登录回调',
-    dingtalkProviderName: '钉钉',
     oidcCallbackPageTitle: 'OIDC 登录回调',
     oauthCallbackPageTitle: 'OAuth 回调',
-    wechatProviderName: '微信',
-    wechatCallbackPageTitle: '微信登录回调',
     wechatPaymentCallbackPageTitle: '微信支付回调',
     wechatPayment: {
       callbackTitle: '正在恢复微信支付',

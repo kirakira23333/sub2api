@@ -84,9 +84,9 @@ func TestSettingService_GetAuthSourceDefaultSettings_ParsesValuesAndDefaults(t *
 	require.False(t, got.LinuxDo.GrantOnSignup)
 	require.True(t, got.LinuxDo.GrantOnFirstBind)
 	require.Equal(t, 5, got.OIDC.Concurrency)
-	require.Equal(t, 5, got.WeChat.Concurrency)
+	require.Equal(t, 5, got.GitHub.Concurrency)
 	require.False(t, got.OIDC.GrantOnSignup)
-	require.False(t, got.WeChat.GrantOnSignup)
+	require.False(t, got.GitHub.GrantOnSignup)
 	require.True(t, got.ForceEmailOnThirdPartySignup)
 }
 
@@ -116,7 +116,7 @@ func TestSettingService_UpdateAuthSourceDefaultSettings_PersistsAllKeys(t *testi
 			GrantOnSignup:    true,
 			GrantOnFirstBind: true,
 		},
-		WeChat: ProviderDefaultGrantSettings{
+		GitHub: ProviderDefaultGrantSettings{
 			Balance:          4,
 			Concurrency:      6,
 			Subscriptions:    []DefaultSubscriptionSetting{{GroupID: 24, ValidityDays: 90}},
@@ -133,6 +133,6 @@ func TestSettingService_UpdateAuthSourceDefaultSettings_PersistsAllKeys(t *testi
 	require.Equal(t, "true", repo.updates[SettingKeyForceEmailOnThirdPartySignup])
 
 	var got []DefaultSubscriptionSetting
-	require.NoError(t, json.Unmarshal([]byte(repo.updates[SettingKeyAuthSourceDefaultWeChatSubscriptions]), &got))
+	require.NoError(t, json.Unmarshal([]byte(repo.updates[SettingKeyAuthSourceDefaultGitHubSubscriptions]), &got))
 	require.Equal(t, []DefaultSubscriptionSetting{{GroupID: 24, ValidityDays: 90}}, got)
 }

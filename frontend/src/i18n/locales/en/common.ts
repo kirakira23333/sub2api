@@ -319,34 +319,6 @@ export default {
       completing: 'Completing registration…',
       completeRegistrationFailed: 'Registration failed. Please check your invitation code and try again.'
     },
-    dingtalk: {
-      signIn: 'Continue with DingTalk',
-      callbackTitle: 'Signing you in with DingTalk',
-      callbackProcessing: 'Completing DingTalk login, please wait...',
-      callbackHint: 'If you are not redirected automatically, go back to the login page and try again.',
-      callbackMissingToken: 'Missing login token, please try again.',
-      backToLogin: 'Back to Login',
-      invitationRequired: 'This DingTalk account is not yet registered. The site requires an invitation code — please enter one to complete registration.',
-      invalidPendingToken: 'The registration token has expired. Please sign in with DingTalk again.',
-      completeRegistration: 'Complete Registration',
-      completing: 'Completing registration…',
-      completeRegistrationFailed: 'Registration failed. Please check your invitation code and try again.',
-      createAccountTitle: 'Create DingTalk Account',
-      registrationDisabledRedirectToBind: 'New account registration is currently disabled. Please bind to your existing account with its email and password.',
-      error: {
-        title: 'DingTalk Sign-in Failed',
-        csrf: 'Login session expired, please scan again',
-        corp_rejected: 'Your DingTalk account is not part of this organization. Please contact administrator',
-        dingtalk_not_enabled: 'DingTalk login is not enabled',
-        upstream_error: 'DingTalk service is temporarily unavailable. Please try again later',
-        missing_browser_session: 'Browser session lost. Please login again',
-        missing_params: 'Request parameters are incomplete',
-        invalid_state: 'Invalid login state',
-        provider_error: 'DingTalk authorization failed',
-        session_error: 'Failed to create session. Please retry',
-        retry: 'Retry Login'
-      }
-    },
     emailOAuth: {
       signIn: 'Continue with {providerName}'
     },
@@ -389,18 +361,10 @@ export default {
       yourAccount: 'your account',
       totpHint: 'Enter the 6-digit verification code for {account} to finish binding this {providerName} sign-in.',
       verifyAndContinue: 'Verify and continue',
-      wechatAvailabilityUnknown: 'WeChat sign-in availability could not be confirmed. Refresh and retry.',
-      wechatSystemBrowserOnly: 'This WeChat sign-in flow is only available in your system browser.',
-      wechatBrowserOnly: 'This WeChat sign-in flow is only available inside the WeChat browser.',
-      wechatNotConfigured: 'WeChat sign-in is not configured yet.'
     },
     linuxdoCallbackPageTitle: 'LinuxDo Sign-In Callback',
-    dingtalkCallbackPageTitle: 'DingTalk Sign-In Callback',
-    dingtalkProviderName: 'DingTalk',
     oidcCallbackPageTitle: 'OIDC Sign-In Callback',
     oauthCallbackPageTitle: 'OAuth Callback',
-    wechatProviderName: 'WeChat',
-    wechatCallbackPageTitle: 'WeChat Sign-In Callback',
     wechatPaymentCallbackPageTitle: 'WeChat Payment Callback',
     wechatPayment: {
       callbackTitle: 'Resuming WeChat payment',

@@ -47,7 +47,6 @@ vi.mock('@/api/auth', async () => {
     getPublicSettings: (...args: unknown[]) => getPublicSettingsMock(...args),
     startOAuthLogin: (...args: unknown[]) => startOAuthLoginMock(...args),
     isTotp2FARequired: () => false,
-    isWeChatWebOAuthEnabled: () => false
   }
 })
 
@@ -87,9 +86,7 @@ function mountLogin() {
         TotpLoginModal: true,
         EmailOAuthButtons: OAuthButtonStub,
         LinuxDoOAuthSection: true,
-        DingTalkOAuthSection: true,
         OidcOAuthSection: true,
-        WechatOAuthSection: true
       }
     }
   })

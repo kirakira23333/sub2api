@@ -485,7 +485,7 @@ func TestGetProfileIdentitySummaries_DoesNotTreatCompatBackfilledEmailIdentityAs
 		getByIDUser: &User{
 			ID:           11,
 			Email:        "oauth-only@example.com",
-			SignupSource: "wechat",
+			SignupSource: "oidc",
 		},
 		identities: []UserAuthIdentityRecord{
 			{
@@ -498,9 +498,9 @@ func TestGetProfileIdentitySummaries_DoesNotTreatCompatBackfilledEmailIdentityAs
 				},
 			},
 			{
-				ProviderType:    "wechat",
-				ProviderKey:     "wechat",
-				ProviderSubject: "wechat-only-subject",
+				ProviderType:    "oidc",
+				ProviderKey:     "oidc",
+				ProviderSubject: "oidc-only-subject",
 			},
 		},
 	}
@@ -510,9 +510,9 @@ func TestGetProfileIdentitySummaries_DoesNotTreatCompatBackfilledEmailIdentityAs
 
 	require.NoError(t, err)
 	require.True(t, summaries.Email.Bound)
-	require.False(t, summaries.WeChat.CanUnbind)
+	require.False(t, summaries.OIDC.CanUnbind)
 
-	_, err = svc.UnbindUserAuthProvider(context.Background(), 11, "wechat")
+	_, err = svc.UnbindUserAuthProvider(context.Background(), 11, "oidc")
 	require.ErrorIs(t, err, ErrIdentityUnbindLastMethod)
 	require.Empty(t, repo.unboundProviders)
 }
@@ -609,11 +609,6 @@ func TestGetProfileIdentitySummaries_UsesBindStartRoute(t *testing.T) {
 		t,
 		"/api/v1/auth/oauth/oidc/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile",
 		summaries.OIDC.BindStartPath,
-	)
-	require.Equal(
-		t,
-		"/api/v1/auth/oauth/wechat/bind/start?intent=bind_current_user&redirect=%2Fsettings%2Fprofile",
-		summaries.WeChat.BindStartPath,
 	)
 }
 

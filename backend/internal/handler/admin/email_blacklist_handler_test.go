@@ -64,7 +64,7 @@ func serveEmailBlacklistJSON(t *testing.T, router *gin.Engine, method, path stri
 func setupEmailBlacklistSettingRouter(repo *emailBlacklistSettingRepoStub) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	svc := service.NewSettingService(repo, &config.Config{})
-	handler := NewSettingHandler(svc, nil, nil, nil, nil, nil, nil)
+	handler := NewSettingHandler(svc, nil, nil, nil, nil, nil)
 	router := gin.New()
 	router.GET("/api/v1/admin/settings/registration-email-blacklist", handler.GetRegistrationEmailBlacklist)
 	router.PUT("/api/v1/admin/settings/registration-email-blacklist", handler.UpdateRegistrationEmailBlacklist)

@@ -182,16 +182,16 @@ describe('PendingOAuthCreateAccountForm', () => {
 
     const wrapper = mount(PendingOAuthCreateAccountForm, {
       props: {
-        providerName: 'WeChat',
-        testIdPrefix: 'wechat',
+        providerName: 'OIDC',
+        testIdPrefix: 'oidc',
         initialEmail: 'prefill@example.com',
         isSubmitting: false
       }
     })
 
     await flushPromises()
-    expect(wrapper.find('[data-testid="wechat-create-account-verify-code"]').exists()).toBe(true)
-    const sendButton = wrapper.find('[data-testid="wechat-create-account-send-code"]')
+    expect(wrapper.find('[data-testid="oidc-create-account-verify-code"]').exists()).toBe(true)
+    const sendButton = wrapper.find('[data-testid="oidc-create-account-send-code"]')
     expect(sendButton.exists()).toBe(true)
     expect(wrapper.text()).toContain('auth.verificationCodeHint')
 
@@ -200,8 +200,8 @@ describe('PendingOAuthCreateAccountForm', () => {
     expect(sendPendingOAuthVerifyCode).toHaveBeenCalledTimes(1)
     expect(sendPendingOAuthVerifyCode.mock.calls[0]?.[0]).toMatchObject({ email: 'prefill@example.com' })
 
-    await wrapper.get('[data-testid="wechat-create-account-password"]').setValue('secret-123')
-    await wrapper.get('[data-testid="wechat-create-account-verify-code"]').setValue(' 135790 ')
+    await wrapper.get('[data-testid="oidc-create-account-password"]').setValue('secret-123')
+    await wrapper.get('[data-testid="oidc-create-account-verify-code"]').setValue(' 135790 ')
     await wrapper.get('form').trigger('submit.prevent')
 
     expect(wrapper.emitted('submit')).toEqual([

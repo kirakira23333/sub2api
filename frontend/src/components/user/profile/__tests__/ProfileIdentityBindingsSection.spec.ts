@@ -9,10 +9,6 @@ const routeState = vi.hoisted(() => ({
   fullPath: '/profile',
 }))
 
-const locationState = vi.hoisted(() => ({
-  current: { href: 'http://localhost/profile' } as { href: string },
-}))
-
 let pinia: ReturnType<typeof createPinia>
 
 const userApiMocks = vi.hoisted(() => ({
@@ -47,7 +43,6 @@ vi.mock('vue-i18n', async (importOriginal) => {
         if (key === 'profile.authBindings.status.notBound') return 'Not bound'
         if (key === 'profile.authBindings.providers.email') return 'Email'
         if (key === 'profile.authBindings.providers.linuxdo') return 'LinuxDo'
-        if (key === 'profile.authBindings.providers.wechat') return 'WeChat'
         if (key === 'profile.authBindings.providers.oidc') return params?.providerName || 'OIDC'
         if (key === 'profile.authBindings.bindAction') return `Bind ${params?.providerName || ''}`.trim()
         if (key === 'profile.authBindings.emailPlaceholder') return 'Email address'
@@ -107,18 +102,6 @@ describe('ProfileIdentityBindingsSection', () => {
     pinia = createPinia()
     setActivePinia(pinia)
     routeState.fullPath = '/profile'
-    locationState.current = { href: 'http://localhost/profile' }
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: locationState.current,
-    })
-    Object.defineProperty(window.navigator, 'userAgent', {
-      configurable: true,
-      value: 'Mozilla/5.0',
-    })
-    const appStore = useAppStore()
-    appStore.cachedPublicSettings = null
-    appStore.publicSettingsLoaded = false
     userApiMocks.sendEmailBindingCode.mockReset()
     userApiMocks.bindEmailIdentity.mockReset()
     userApiMocks.unbindAuthIdentity.mockReset()
@@ -139,15 +122,11 @@ describe('ProfileIdentityBindingsSection', () => {
             email: { bound: true },
             linuxdo: { bound: true },
             oidc: { bound: false },
-            wechat: false,
           },
         }),
         linuxdoEnabled: true,
         oidcEnabled: true,
         oidcProviderName: 'ExampleID',
-        wechatEnabled: true,
-        wechatOpenEnabled: true,
-        wechatMpEnabled: false,
       },
     })
 
@@ -157,140 +136,6 @@ describe('ProfileIdentityBindingsSection', () => {
     expect(wrapper.get('[data-testid="profile-binding-oidc-action"]').text()).toBe(
       'Bind ExampleID'
     )
-    expect(wrapper.get('[data-testid="profile-binding-wechat-action"]').text()).toBe('Bind WeChat')
-  })
-
-  it('starts the WeChat bind flow for the current profile page', async () => {
-    const wrapper = mount(ProfileIdentityBindingsSection, {
-      global: {
-        plugins: [pinia],
-      },
-      props: {
-        user: createUser(),
-        linuxdoEnabled: false,
-        oidcEnabled: false,
-        wechatEnabled: true,
-        wechatOpenEnabled: true,
-        wechatMpEnabled: false,
-      },
-    })
-
-    await wrapper.get('[data-testid="profile-binding-wechat-action"]').trigger('click')
-
-    expect(locationState.current.href).toContain('/api/v1/auth/oauth/wechat/bind/start?')
-    expect(locationState.current.href).toContain('mode=open')
-    expect(locationState.current.href).toContain('intent=bind_current_user')
-    expect(locationState.current.href).toContain('redirect=%2Fprofile')
-  })
-
-  it('hides the WeChat bind action outside the WeChat browser when only mp mode is configured', () => {
-    const wrapper = mount(ProfileIdentityBindingsSection, {
-      global: {
-        plugins: [pinia],
-      },
-      props: {
-        user: createUser(),
-        linuxdoEnabled: false,
-        oidcEnabled: false,
-        wechatEnabled: true,
-        wechatOpenEnabled: false,
-        wechatMpEnabled: true,
-      },
-    })
-
-    expect(wrapper.find('[data-testid="profile-binding-wechat-action"]').exists()).toBe(false)
-  })
-
-  it('keeps the WeChat bind action visible when only the legacy aggregate setting is present', () => {
-    const wrapper = mount(ProfileIdentityBindingsSection, {
-      global: {
-        plugins: [pinia],
-      },
-      props: {
-        user: createUser(),
-        linuxdoEnabled: false,
-        oidcEnabled: false,
-        wechatEnabled: true,
-      },
-    })
-
-    expect(wrapper.find('[data-testid="profile-binding-wechat-action"]').exists()).toBe(true)
-  })
-
-  it('starts the WeChat bind flow when only the legacy aggregate setting is present', async () => {
-    const wrapper = mount(ProfileIdentityBindingsSection, {
-      global: {
-        plugins: [pinia],
-      },
-      props: {
-        user: createUser(),
-        linuxdoEnabled: false,
-        oidcEnabled: false,
-        wechatEnabled: true,
-      },
-    })
-
-    await wrapper.get('[data-testid="profile-binding-wechat-action"]').trigger('click')
-
-    expect(locationState.current.href).toContain('/api/v1/auth/oauth/wechat/bind/start?')
-    expect(locationState.current.href).toContain('mode=open')
-    expect(locationState.current.href).toContain('intent=bind_current_user')
-    expect(locationState.current.href).toContain('redirect=%2Fprofile')
-  })
-
-  it('uses explicit cached WeChat capabilities and ignores legacy prop fallbacks', () => {
-    const appStore = useAppStore()
-    appStore.cachedPublicSettings = {
-      registration_enabled: false,
-      email_verify_enabled: false,
-      force_email_on_third_party_signup: false,
-      registration_email_suffix_whitelist: [],
-      promo_code_enabled: true,
-      password_reset_enabled: false,
-      invitation_code_enabled: false,
-      turnstile_enabled: false,
-      turnstile_site_key: '',
-      site_name: 'Sub2API',
-      site_logo: '',
-      site_subtitle: '',
-      api_base_url: '',
-      contact_info: '',
-      doc_url: '',
-      home_content: '',
-      compact_home_enabled: false,
-      hide_ccs_import_button: false,
-      payment_enabled: false,
-      table_default_page_size: 20,
-      table_page_size_options: [10, 20, 50, 100],
-      custom_menu_items: [],
-      custom_endpoints: [],
-      linuxdo_oauth_enabled: false,
-      wechat_oauth_enabled: true,
-      wechat_oauth_open_enabled: true,
-      wechat_oauth_mp_enabled: false,
-      oidc_oauth_enabled: false,
-      oidc_oauth_provider_name: 'OIDC',
-      backend_mode_enabled: false,
-      version: 'test',
-      balance_low_notify_enabled: false,
-      account_quota_notify_enabled: false,
-      balance_low_notify_threshold: 0,
-    }
-    appStore.publicSettingsLoaded = true
-
-    const wrapper = mount(ProfileIdentityBindingsSection, {
-      global: {
-        plugins: [pinia],
-      },
-      props: {
-        user: createUser(),
-        linuxdoEnabled: false,
-        oidcEnabled: false,
-        wechatEnabled: true,
-      },
-    })
-
-    expect(wrapper.find('[data-testid="profile-binding-wechat-action"]').exists()).toBe(true)
   })
 
   it('sends email verification code and binds email from the profile card', async () => {
@@ -324,7 +169,6 @@ describe('ProfileIdentityBindingsSection', () => {
         user: authStore.user,
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -362,7 +206,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -385,7 +228,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -407,7 +249,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -436,7 +277,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -476,7 +316,6 @@ describe('ProfileIdentityBindingsSection', () => {
         user: authStore.user,
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -678,7 +517,6 @@ describe('ProfileIdentityBindingsSection', () => {
         compact: true,
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -724,7 +562,6 @@ describe('ProfileIdentityBindingsSection', () => {
         compact: true,
         linuxdoEnabled: true,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -760,7 +597,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: true,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 
@@ -782,7 +618,6 @@ describe('ProfileIdentityBindingsSection', () => {
         }),
         linuxdoEnabled: false,
         oidcEnabled: false,
-        wechatEnabled: false,
       },
     })
 

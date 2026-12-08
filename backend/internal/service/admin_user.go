@@ -934,17 +934,15 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 		return nil, err
 	}
 
-	providerType := normalizeAdminAuthIdentityProviderType(input.ProviderType)
+	providerType := normalizeUserIdentityProvider(input.ProviderType)
 	providerKey := strings.TrimSpace(input.ProviderKey)
 	providerSubject := strings.TrimSpace(input.ProviderSubject)
 	if providerType == "" {
-		return nil, infraerrors.BadRequest("INVALID_INPUT", "provider_type must be one of email, linuxdo, oidc, wechat, or dingtalk")
+		return nil, infraerrors.BadRequest("INVALID_INPUT", "provider_type must be one of email, linuxdo, or oidc")
 	}
 	if providerKey == "" || providerSubject == "" {
 		return nil, infraerrors.BadRequest("INVALID_INPUT", "provider_type, provider_key, and provider_subject are required")
 	}
-	canonicalProviderKey := canonicalAdminAuthIdentityProviderKey(providerType, "", providerKey)
-	compatibleProviderKeys := compatibleAdminAuthIdentityProviderKeys(providerType, providerKey)
 
 	var issuer *string
 	if input.Issuer != nil {
@@ -969,7 +967,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 	identityRecords, err := tx.AuthIdentity.Query().
 		Where(
 			authidentity.ProviderTypeEQ(providerType),
-			authidentity.ProviderKeyIn(compatibleProviderKeys...),
+			authidentity.ProviderKeyEQ(providerKey),
 			authidentity.ProviderSubjectEQ(providerSubject),
 		).
 		All(ctx)
@@ -985,7 +983,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 		create := tx.AuthIdentity.Create().
 			SetUserID(userID).
 			SetProviderType(providerType).
-			SetProviderKey(canonicalProviderKey).
+			SetProviderKey(providerKey).
 			SetProviderSubject(providerSubject).
 			SetVerifiedAt(verifiedAt)
 		if issuer != nil {
@@ -1001,7 +999,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 	} else {
 		update := tx.AuthIdentity.UpdateOneID(identity.ID).
 			SetVerifiedAt(verifiedAt).
-			SetProviderKey(canonicalProviderKey)
+			SetProviderKey(providerKey)
 		if issuer != nil {
 			update = update.SetIssuer(*issuer)
 		}
@@ -1019,7 +1017,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 		channelRecords, err := tx.AuthIdentityChannel.Query().
 			Where(
 				authidentitychannel.ProviderTypeEQ(providerType),
-				authidentitychannel.ProviderKeyIn(compatibleProviderKeys...),
+				authidentitychannel.ProviderKeyEQ(providerKey),
 				authidentitychannel.ChannelEQ(channelInput.Channel),
 				authidentitychannel.ChannelAppIDEQ(channelInput.ChannelAppID),
 				authidentitychannel.ChannelSubjectEQ(channelInput.ChannelSubject),
@@ -1037,7 +1035,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 			create := tx.AuthIdentityChannel.Create().
 				SetIdentityID(identity.ID).
 				SetProviderType(providerType).
-				SetProviderKey(canonicalProviderKey).
+				SetProviderKey(providerKey).
 				SetChannel(channelInput.Channel).
 				SetChannelAppID(channelInput.ChannelAppID).
 				SetChannelSubject(channelInput.ChannelSubject)
@@ -1051,7 +1049,7 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 		} else {
 			update := tx.AuthIdentityChannel.UpdateOneID(channel.ID).
 				SetIdentityID(identity.ID).
-				SetProviderKey(canonicalProviderKey)
+				SetProviderKey(providerKey)
 			if channelInput.Metadata != nil {
 				update = update.SetMetadata(cloneAdminAuthIdentityMetadata(channelInput.Metadata))
 			}
@@ -1068,72 +1066,13 @@ func (s *adminServiceImpl) BindUserAuthIdentity(ctx context.Context, userID int6
 	return buildAdminBoundAuthIdentity(identity, channel), nil
 }
 
-func compatibleAdminAuthIdentityProviderKeys(providerType, providerKey string) []string {
-	providerType = strings.TrimSpace(strings.ToLower(providerType))
-	providerKey = strings.TrimSpace(providerKey)
-	if providerKey == "" {
-		return []string{providerKey}
-	}
-	if providerType != "wechat" {
-		return []string{providerKey}
-	}
-
-	keys := []string{providerKey}
-	if !strings.EqualFold(providerKey, "wechat-main") {
-		keys = append(keys, "wechat-main")
-	}
-	if !strings.EqualFold(providerKey, "wechat") {
-		keys = append(keys, "wechat")
-	}
-	return keys
-}
-
-func canonicalAdminAuthIdentityProviderKey(providerType, existingKey, requestedKey string) string {
-	providerType = strings.TrimSpace(strings.ToLower(providerType))
-	existingKey = strings.TrimSpace(existingKey)
-	requestedKey = strings.TrimSpace(requestedKey)
-	if providerType != "wechat" {
-		if requestedKey != "" {
-			return requestedKey
-		}
-		return existingKey
-	}
-	if strings.EqualFold(existingKey, "wechat") || strings.EqualFold(existingKey, "wechat-main") || strings.EqualFold(requestedKey, "wechat-main") {
-		return "wechat-main"
-	}
-	if requestedKey != "" {
-		return requestedKey
-	}
-	return existingKey
-}
-
-func adminAuthIdentityProviderKeyRank(providerType, providerKey string) int {
-	providerType = strings.TrimSpace(strings.ToLower(providerType))
-	providerKey = strings.TrimSpace(providerKey)
-	if providerType != "wechat" {
-		return 0
-	}
-	switch {
-	case strings.EqualFold(providerKey, "wechat-main"):
-		return 0
-	case strings.EqualFold(providerKey, "wechat"):
-		return 2
-	default:
-		return 1
-	}
-}
-
 func selectOwnedAdminAuthIdentity(records []*dbent.AuthIdentity, userID int64) *dbent.AuthIdentity {
-	var selected *dbent.AuthIdentity
 	for _, record := range records {
-		if record.UserID != userID {
-			continue
-		}
-		if selected == nil || adminAuthIdentityProviderKeyRank(record.ProviderType, record.ProviderKey) < adminAuthIdentityProviderKeyRank(selected.ProviderType, selected.ProviderKey) {
-			selected = record
+		if record.UserID == userID {
+			return record
 		}
 	}
-	return selected
+	return nil
 }
 
 func hasAdminAuthIdentityOwnershipConflict(records []*dbent.AuthIdentity, userID int64) bool {
@@ -1146,16 +1085,12 @@ func hasAdminAuthIdentityOwnershipConflict(records []*dbent.AuthIdentity, userID
 }
 
 func selectOwnedAdminAuthIdentityChannel(records []*dbent.AuthIdentityChannel, userID int64) *dbent.AuthIdentityChannel {
-	var selected *dbent.AuthIdentityChannel
 	for _, record := range records {
-		if record.Edges.Identity == nil || record.Edges.Identity.UserID != userID {
-			continue
-		}
-		if selected == nil || adminAuthIdentityProviderKeyRank(record.ProviderType, record.ProviderKey) < adminAuthIdentityProviderKeyRank(selected.ProviderType, selected.ProviderKey) {
-			selected = record
+		if record.Edges.Identity != nil && record.Edges.Identity.UserID == userID {
+			return record
 		}
 	}
-	return selected
+	return nil
 }
 
 func hasAdminAuthIdentityChannelOwnershipConflict(records []*dbent.AuthIdentityChannel, userID int64) bool {
@@ -1181,23 +1116,6 @@ func normalizeAdminBindChannelInput(input *AdminBindAuthIdentityChannelInput) *A
 		return nil
 	}
 	return channel
-}
-
-func normalizeAdminAuthIdentityProviderType(input string) string {
-	switch strings.ToLower(strings.TrimSpace(input)) {
-	case "email":
-		return "email"
-	case "linuxdo":
-		return "linuxdo"
-	case "oidc":
-		return "oidc"
-	case "wechat":
-		return "wechat"
-	case "dingtalk":
-		return "dingtalk"
-	default:
-		return ""
-	}
 }
 
 func buildAdminBoundAuthIdentity(identity *dbent.AuthIdentity, channel *dbent.AuthIdentityChannel) *AdminBoundAuthIdentity {

@@ -211,18 +211,6 @@ func TestBackendModeAuthGuard(t *testing.T) {
 			wantStatus: http.StatusOK,
 		},
 		{
-			name:       "enabled_blocks_wechat_oauth_start",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/wechat/start",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:       "enabled_allows_wechat_oauth_callback",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/wechat/callback",
-			wantStatus: http.StatusOK,
-		},
-		{
 			name:       "enabled_blocks_wechat_payment_oauth_start",
 			enabled:    "true",
 			path:       "/api/v1/auth/oauth/wechat/payment/start",
@@ -283,36 +271,6 @@ func TestBackendModeAuthGuard(t *testing.T) {
 			wantStatus: http.StatusOK,
 		},
 		{
-			name:       "enabled_blocks_dingtalk_oauth_start",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/dingtalk/start",
-			wantStatus: http.StatusForbidden,
-		},
-		{
-			name:       "enabled_allows_dingtalk_oauth_callback",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/dingtalk/callback",
-			wantStatus: http.StatusOK,
-		},
-		{
-			name:       "enabled_allows_dingtalk_complete_registration",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/dingtalk/complete-registration",
-			wantStatus: http.StatusOK,
-		},
-		{
-			name:       "enabled_allows_dingtalk_create_account",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/dingtalk/create-account",
-			wantStatus: http.StatusOK,
-		},
-		{
-			name:       "enabled_allows_dingtalk_bind_login",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/dingtalk/bind-login",
-			wantStatus: http.StatusOK,
-		},
-		{
 			name:       "enabled_allows_oauth_pending_exchange",
 			enabled:    "true",
 			path:       "/api/v1/auth/oauth/pending/exchange",
@@ -340,12 +298,6 @@ func TestBackendModeAuthGuard(t *testing.T) {
 			name:       "enabled_allows_provider_bind_login",
 			enabled:    "true",
 			path:       "/api/v1/auth/oauth/oidc/bind-login",
-			wantStatus: http.StatusOK,
-		},
-		{
-			name:       "enabled_allows_provider_create_account",
-			enabled:    "true",
-			path:       "/api/v1/auth/oauth/wechat/create-account",
 			wantStatus: http.StatusOK,
 		},
 		{

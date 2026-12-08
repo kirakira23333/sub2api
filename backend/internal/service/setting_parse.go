@@ -55,120 +55,98 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 
 	// 初始化默认设置
 	defaults := map[string]string{
-		SettingKeyRegistrationEnabled:                       "true",
-		SettingKeyEmailVerifyEnabled:                        "false",
-		SettingKeyRegistrationEmailSuffixWhitelist:          "[]",
-		SettingKeyRegistrationEmailDomainQuotaEnabled:       "false",
-		SettingKeyPromoCodeEnabled:                          "true", // 默认启用优惠码功能
-		SettingKeyLoginAgreementEnabled:                     "false",
-		SettingKeyLoginAgreementMode:                        defaultLoginAgreementMode,
-		SettingKeyLoginAgreementUpdatedAt:                   defaultLoginAgreementDate,
-		SettingKeyLoginAgreementDocuments:                   loginAgreementDocumentsJSON,
-		SettingKeyAPIKeyACLTrustForwardedIP:                 "true",
-		SettingKeyForwardedClientIPHeaders:                  string(forwardedClientIPHeadersJSON),
-		settingKeyForwardedClientIPModeV2:                   "true",
-		SettingKeySiteName:                                  "Sub2API",
-		SettingKeySiteLogo:                                  "",
-		SettingKeyPurchaseSubscriptionEnabled:               "false",
-		SettingKeyPurchaseSubscriptionURL:                   "",
-		SettingKeyTableDefaultPageSize:                      "20",
-		SettingKeyTablePageSizeOptions:                      "[10,20,50,100]",
-		SettingKeyCustomMenuItems:                           "[]",
-		SettingKeyCustomEndpoints:                           "[]",
-		SettingKeyWeChatConnectEnabled:                      "false",
-		SettingKeyWeChatConnectAppID:                        "",
-		SettingKeyWeChatConnectAppSecret:                    "",
-		SettingKeyWeChatConnectOpenAppID:                    "",
-		SettingKeyWeChatConnectOpenAppSecret:                "",
-		SettingKeyWeChatConnectMPAppID:                      "",
-		SettingKeyWeChatConnectMPAppSecret:                  "",
-		SettingKeyWeChatConnectMobileAppID:                  "",
-		SettingKeyWeChatConnectMobileAppSecret:              "",
-		SettingKeyWeChatConnectOpenEnabled:                  "false",
-		SettingKeyWeChatConnectMPEnabled:                    "false",
-		SettingKeyWeChatConnectMobileEnabled:                "false",
-		SettingKeyWeChatConnectMode:                         "open",
-		SettingKeyWeChatConnectScopes:                       "snsapi_login",
-		SettingKeyWeChatConnectRedirectURL:                  "",
-		SettingKeyWeChatConnectFrontendRedirectURL:          defaultWeChatConnectFrontend,
-		SettingKeyGitHubOAuthEnabled:                        "false",
-		SettingKeyGitHubOAuthClientID:                       "",
-		SettingKeyGitHubOAuthClientSecret:                   "",
-		SettingKeyGitHubOAuthRedirectURL:                    "",
-		SettingKeyGitHubOAuthFrontendRedirectURL:            defaultGitHubOAuthFrontend,
-		SettingKeyGoogleOAuthEnabled:                        "false",
-		SettingKeyGoogleOAuthClientID:                       "",
-		SettingKeyGoogleOAuthClientSecret:                   "",
-		SettingKeyGoogleOAuthRedirectURL:                    "",
-		SettingKeyGoogleOAuthFrontendRedirectURL:            defaultGoogleOAuthFrontend,
-		SettingKeyOIDCConnectEnabled:                        "false",
-		SettingKeyOIDCConnectProviderName:                   "OIDC",
-		SettingKeyOIDCConnectClientID:                       "",
-		SettingKeyOIDCConnectClientSecret:                   "",
-		SettingKeyOIDCConnectIssuerURL:                      "",
-		SettingKeyOIDCConnectDiscoveryURL:                   "",
-		SettingKeyOIDCConnectAuthorizeURL:                   "",
-		SettingKeyOIDCConnectTokenURL:                       "",
-		SettingKeyOIDCConnectUserInfoURL:                    "",
-		SettingKeyOIDCConnectJWKSURL:                        "",
-		SettingKeyOIDCConnectScopes:                         "openid email profile",
-		SettingKeyOIDCConnectRedirectURL:                    "",
-		SettingKeyOIDCConnectFrontendRedirectURL:            "/auth/oidc/callback",
-		SettingKeyOIDCConnectTokenAuthMethod:                "client_secret_post",
-		SettingKeyOIDCConnectUsePKCE:                        strconv.FormatBool(oidcUsePKCEDefault),
-		SettingKeyOIDCConnectValidateIDToken:                strconv.FormatBool(oidcValidateIDTokenDefault),
-		SettingKeyOIDCConnectAllowedSigningAlgs:             "RS256,ES256,PS256",
-		SettingKeyOIDCConnectClockSkewSeconds:               "120",
-		SettingKeyOIDCConnectRequireEmailVerified:           "false",
-		SettingKeyOIDCConnectUserInfoEmailPath:              "",
-		SettingKeyOIDCConnectUserInfoIDPath:                 "",
-		SettingKeyOIDCConnectUserInfoUsernamePath:           "",
-		SettingKeyDefaultConcurrency:                        strconv.Itoa(s.cfg.Default.UserConcurrency),
-		SettingKeyDefaultBalance:                            strconv.FormatFloat(s.cfg.Default.UserBalance, 'f', 8, 64),
-		SettingKeyAffiliateRebateRate:                       strconv.FormatFloat(AffiliateRebateRateDefault, 'f', 8, 64),
-		SettingKeyAffiliateRebateFreezeHours:                strconv.Itoa(AffiliateRebateFreezeHoursDefault),
-		SettingKeyAffiliateRebateDurationDays:               strconv.Itoa(AffiliateRebateDurationDaysDefault),
-		SettingKeyAffiliateRebatePerInviteeCap:              strconv.FormatFloat(AffiliateRebatePerInviteeCapDefault, 'f', 2, 64),
-		SettingKeyDefaultUserRPMLimit:                       "0",
-		SettingKeyDefaultSubscriptions:                      "[]",
-		SettingKeyAuthSourceDefaultEmailBalance:             "0",
-		SettingKeyAuthSourceDefaultEmailConcurrency:         "5",
-		SettingKeyAuthSourceDefaultEmailSubscriptions:       "[]",
-		SettingKeyAuthSourceDefaultEmailGrantOnSignup:       "false",
-		SettingKeyAuthSourceDefaultEmailGrantOnFirstBind:    "false",
-		SettingKeyAuthSourceDefaultLinuxDoBalance:           "0",
-		SettingKeyAuthSourceDefaultLinuxDoConcurrency:       "5",
-		SettingKeyAuthSourceDefaultLinuxDoSubscriptions:     "[]",
-		SettingKeyAuthSourceDefaultLinuxDoGrantOnSignup:     "false",
-		SettingKeyAuthSourceDefaultLinuxDoGrantOnFirstBind:  "false",
-		SettingKeyAuthSourceDefaultOIDCBalance:              "0",
-		SettingKeyAuthSourceDefaultOIDCConcurrency:          "5",
-		SettingKeyAuthSourceDefaultOIDCSubscriptions:        "[]",
-		SettingKeyAuthSourceDefaultOIDCGrantOnSignup:        "false",
-		SettingKeyAuthSourceDefaultOIDCGrantOnFirstBind:     "false",
-		SettingKeyAuthSourceDefaultWeChatBalance:            "0",
-		SettingKeyAuthSourceDefaultWeChatConcurrency:        "5",
-		SettingKeyAuthSourceDefaultWeChatSubscriptions:      "[]",
-		SettingKeyAuthSourceDefaultWeChatGrantOnSignup:      "false",
-		SettingKeyAuthSourceDefaultWeChatGrantOnFirstBind:   "false",
-		SettingKeyAuthSourceDefaultGitHubBalance:            "0",
-		SettingKeyAuthSourceDefaultGitHubConcurrency:        "5",
-		SettingKeyAuthSourceDefaultGitHubSubscriptions:      "[]",
-		SettingKeyAuthSourceDefaultGitHubGrantOnSignup:      "false",
-		SettingKeyAuthSourceDefaultGitHubGrantOnFirstBind:   "false",
-		SettingKeyAuthSourceDefaultGoogleBalance:            "0",
-		SettingKeyAuthSourceDefaultGoogleConcurrency:        "5",
-		SettingKeyAuthSourceDefaultGoogleSubscriptions:      "[]",
-		SettingKeyAuthSourceDefaultGoogleGrantOnSignup:      "false",
-		SettingKeyAuthSourceDefaultGoogleGrantOnFirstBind:   "false",
-		SettingKeyAuthSourceDefaultDingTalkBalance:          "0",
-		SettingKeyAuthSourceDefaultDingTalkConcurrency:      "5",
-		SettingKeyAuthSourceDefaultDingTalkSubscriptions:    "[]",
-		SettingKeyAuthSourceDefaultDingTalkGrantOnSignup:    "false",
-		SettingKeyAuthSourceDefaultDingTalkGrantOnFirstBind: "false",
-		SettingKeyForceEmailOnThirdPartySignup:              "false",
-		SettingKeySMTPPort:                                  "587",
-		SettingKeySMTPUseTLS:                                "false",
+		SettingKeyRegistrationEnabled:                      "true",
+		SettingKeyEmailVerifyEnabled:                       "false",
+		SettingKeyRegistrationEmailSuffixWhitelist:         "[]",
+		SettingKeyRegistrationEmailDomainQuotaEnabled:      "false",
+		SettingKeyPromoCodeEnabled:                         "true", // 默认启用优惠码功能
+		SettingKeyLoginAgreementEnabled:                    "false",
+		SettingKeyLoginAgreementMode:                       defaultLoginAgreementMode,
+		SettingKeyLoginAgreementUpdatedAt:                  defaultLoginAgreementDate,
+		SettingKeyLoginAgreementDocuments:                  loginAgreementDocumentsJSON,
+		SettingKeyAPIKeyACLTrustForwardedIP:                "true",
+		SettingKeyForwardedClientIPHeaders:                 string(forwardedClientIPHeadersJSON),
+		settingKeyForwardedClientIPModeV2:                  "true",
+		SettingKeySiteName:                                 "Sub2API",
+		SettingKeySiteLogo:                                 "",
+		SettingKeyPurchaseSubscriptionEnabled:              "false",
+		SettingKeyPurchaseSubscriptionURL:                  "",
+		SettingKeyTableDefaultPageSize:                     "20",
+		SettingKeyTablePageSizeOptions:                     "[10,20,50,100]",
+		SettingKeyCustomMenuItems:                          "[]",
+		SettingKeyCustomEndpoints:                          "[]",
+		SettingKeyWeChatConnectEnabled:                     "false",
+		SettingKeyWeChatConnectMPAppID:                     "",
+		SettingKeyWeChatConnectMPAppSecret:                 "",
+		SettingKeyWeChatConnectMPEnabled:                   "false",
+		SettingKeyGitHubOAuthEnabled:                       "false",
+		SettingKeyGitHubOAuthClientID:                      "",
+		SettingKeyGitHubOAuthClientSecret:                  "",
+		SettingKeyGitHubOAuthRedirectURL:                   "",
+		SettingKeyGitHubOAuthFrontendRedirectURL:           defaultGitHubOAuthFrontend,
+		SettingKeyGoogleOAuthEnabled:                       "false",
+		SettingKeyGoogleOAuthClientID:                      "",
+		SettingKeyGoogleOAuthClientSecret:                  "",
+		SettingKeyGoogleOAuthRedirectURL:                   "",
+		SettingKeyGoogleOAuthFrontendRedirectURL:           defaultGoogleOAuthFrontend,
+		SettingKeyOIDCConnectEnabled:                       "false",
+		SettingKeyOIDCConnectProviderName:                  "OIDC",
+		SettingKeyOIDCConnectClientID:                      "",
+		SettingKeyOIDCConnectClientSecret:                  "",
+		SettingKeyOIDCConnectIssuerURL:                     "",
+		SettingKeyOIDCConnectDiscoveryURL:                  "",
+		SettingKeyOIDCConnectAuthorizeURL:                  "",
+		SettingKeyOIDCConnectTokenURL:                      "",
+		SettingKeyOIDCConnectUserInfoURL:                   "",
+		SettingKeyOIDCConnectJWKSURL:                       "",
+		SettingKeyOIDCConnectScopes:                        "openid email profile",
+		SettingKeyOIDCConnectRedirectURL:                   "",
+		SettingKeyOIDCConnectFrontendRedirectURL:           "/auth/oidc/callback",
+		SettingKeyOIDCConnectTokenAuthMethod:               "client_secret_post",
+		SettingKeyOIDCConnectUsePKCE:                       strconv.FormatBool(oidcUsePKCEDefault),
+		SettingKeyOIDCConnectValidateIDToken:               strconv.FormatBool(oidcValidateIDTokenDefault),
+		SettingKeyOIDCConnectAllowedSigningAlgs:            "RS256,ES256,PS256",
+		SettingKeyOIDCConnectClockSkewSeconds:              "120",
+		SettingKeyOIDCConnectRequireEmailVerified:          "false",
+		SettingKeyOIDCConnectUserInfoEmailPath:             "",
+		SettingKeyOIDCConnectUserInfoIDPath:                "",
+		SettingKeyOIDCConnectUserInfoUsernamePath:          "",
+		SettingKeyDefaultConcurrency:                       strconv.Itoa(s.cfg.Default.UserConcurrency),
+		SettingKeyDefaultBalance:                           strconv.FormatFloat(s.cfg.Default.UserBalance, 'f', 8, 64),
+		SettingKeyAffiliateRebateRate:                      strconv.FormatFloat(AffiliateRebateRateDefault, 'f', 8, 64),
+		SettingKeyAffiliateRebateFreezeHours:               strconv.Itoa(AffiliateRebateFreezeHoursDefault),
+		SettingKeyAffiliateRebateDurationDays:              strconv.Itoa(AffiliateRebateDurationDaysDefault),
+		SettingKeyAffiliateRebatePerInviteeCap:             strconv.FormatFloat(AffiliateRebatePerInviteeCapDefault, 'f', 2, 64),
+		SettingKeyDefaultUserRPMLimit:                      "0",
+		SettingKeyDefaultSubscriptions:                     "[]",
+		SettingKeyAuthSourceDefaultEmailBalance:            "0",
+		SettingKeyAuthSourceDefaultEmailConcurrency:        "5",
+		SettingKeyAuthSourceDefaultEmailSubscriptions:      "[]",
+		SettingKeyAuthSourceDefaultEmailGrantOnSignup:      "false",
+		SettingKeyAuthSourceDefaultEmailGrantOnFirstBind:   "false",
+		SettingKeyAuthSourceDefaultLinuxDoBalance:          "0",
+		SettingKeyAuthSourceDefaultLinuxDoConcurrency:      "5",
+		SettingKeyAuthSourceDefaultLinuxDoSubscriptions:    "[]",
+		SettingKeyAuthSourceDefaultLinuxDoGrantOnSignup:    "false",
+		SettingKeyAuthSourceDefaultLinuxDoGrantOnFirstBind: "false",
+		SettingKeyAuthSourceDefaultOIDCBalance:             "0",
+		SettingKeyAuthSourceDefaultOIDCConcurrency:         "5",
+		SettingKeyAuthSourceDefaultOIDCSubscriptions:       "[]",
+		SettingKeyAuthSourceDefaultOIDCGrantOnSignup:       "false",
+		SettingKeyAuthSourceDefaultOIDCGrantOnFirstBind:    "false",
+		SettingKeyAuthSourceDefaultGitHubBalance:           "0",
+		SettingKeyAuthSourceDefaultGitHubConcurrency:       "5",
+		SettingKeyAuthSourceDefaultGitHubSubscriptions:     "[]",
+		SettingKeyAuthSourceDefaultGitHubGrantOnSignup:     "false",
+		SettingKeyAuthSourceDefaultGitHubGrantOnFirstBind:  "false",
+		SettingKeyAuthSourceDefaultGoogleBalance:           "0",
+		SettingKeyAuthSourceDefaultGoogleConcurrency:       "5",
+		SettingKeyAuthSourceDefaultGoogleSubscriptions:     "[]",
+		SettingKeyAuthSourceDefaultGoogleGrantOnSignup:     "false",
+		SettingKeyAuthSourceDefaultGoogleGrantOnFirstBind:  "false",
+		SettingKeyForceEmailOnThirdPartySignup:             "false",
+		SettingKeySMTPPort:                                 "587",
+		SettingKeySMTPUseTLS:                               "false",
 		// Model fallback defaults
 		SettingKeyEnableModelFallback:      "false",
 		SettingKeyFallbackModelAnthropic:   "claude-3-5-sonnet-20241022",
@@ -467,136 +445,6 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 	}
 	result.LinuxDoConnectClientSecretConfigured = result.LinuxDoConnectClientSecret != ""
 
-	// DingTalk Connect 设置：
-	// - 兼容 config.yaml/env
-	// - 支持后台系统设置覆盖并持久化（存储于 DB）
-	dingTalkBase := config.DingTalkConnectConfig{}
-	if s.cfg != nil {
-		dingTalkBase = s.cfg.DingTalk
-	}
-
-	if raw, ok := settings[SettingKeyDingTalkConnectEnabled]; ok {
-		result.DingTalkConnectEnabled = raw == "true"
-	} else {
-		result.DingTalkConnectEnabled = dingTalkBase.Enabled
-	}
-
-	if v, ok := settings[SettingKeyDingTalkConnectClientID]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectClientID = strings.TrimSpace(v)
-	} else {
-		result.DingTalkConnectClientID = dingTalkBase.ClientID
-	}
-
-	if v, ok := settings[SettingKeyDingTalkConnectRedirectURL]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectRedirectURL = strings.TrimSpace(v)
-	} else {
-		result.DingTalkConnectRedirectURL = dingTalkBase.RedirectURL
-	}
-
-	result.DingTalkConnectClientSecret = strings.TrimSpace(settings[SettingKeyDingTalkConnectClientSecret])
-	if result.DingTalkConnectClientSecret == "" {
-		result.DingTalkConnectClientSecret = strings.TrimSpace(dingTalkBase.ClientSecret)
-	}
-	result.DingTalkConnectClientSecretConfigured = result.DingTalkConnectClientSecret != ""
-
-	if v, ok := settings[SettingKeyDingTalkConnectCorpRestrictionPolicy]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectCorpRestrictionPolicy = strings.TrimSpace(v)
-	} else {
-		result.DingTalkConnectCorpRestrictionPolicy = dingTalkBase.CorpRestrictionPolicy
-	}
-	result.DingTalkConnectCorpRestrictionPolicy = coerceDeprecatedDingTalkCorpPolicy(result.DingTalkConnectCorpRestrictionPolicy)
-
-	if v, ok := settings[SettingKeyDingTalkConnectInternalCorpID]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectInternalCorpID = strings.TrimSpace(v)
-	} else {
-		result.DingTalkConnectInternalCorpID = dingTalkBase.InternalCorpID
-	}
-
-	if v, ok := settings[SettingKeyDingTalkConnectBypassRegistration]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectBypassRegistration = strings.EqualFold(strings.TrimSpace(v), "true")
-	} else {
-		result.DingTalkConnectBypassRegistration = dingTalkBase.BypassRegistration
-	}
-	// bypass_registration 仅在 internal_only 模式下有意义；其它策略下强制 false，
-	// 以保证加载出的 effective config 永远是一致状态。
-	if result.DingTalkConnectCorpRestrictionPolicy != "internal_only" {
-		result.DingTalkConnectBypassRegistration = false
-	}
-
-	if v, ok := settings[SettingKeyDingTalkConnectSyncCorpEmail]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectSyncCorpEmail = strings.EqualFold(strings.TrimSpace(v), "true")
-	} else {
-		result.DingTalkConnectSyncCorpEmail = dingTalkBase.SyncCorpEmail
-	}
-	if v, ok := settings[SettingKeyDingTalkConnectSyncDisplayName]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectSyncDisplayName = strings.EqualFold(strings.TrimSpace(v), "true")
-	} else {
-		result.DingTalkConnectSyncDisplayName = dingTalkBase.SyncDisplayName
-	}
-	if v, ok := settings[SettingKeyDingTalkConnectSyncDept]; ok && strings.TrimSpace(v) != "" {
-		result.DingTalkConnectSyncDept = strings.EqualFold(strings.TrimSpace(v), "true")
-	} else {
-		result.DingTalkConnectSyncDept = dingTalkBase.SyncDept
-	}
-	// 身份同步三开关仅在 internal_only 模式下有意义；其它策略强制 false。
-	if result.DingTalkConnectCorpRestrictionPolicy != "internal_only" {
-		result.DingTalkConnectSyncCorpEmail = false
-		result.DingTalkConnectSyncDisplayName = false
-		result.DingTalkConnectSyncDept = false
-	}
-
-	// 身份同步目标 attr key（DB 空 → fallback 默认值）
-	result.DingTalkConnectSyncCorpEmailAttrKey = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncCorpEmailAttrKey])
-	if result.DingTalkConnectSyncCorpEmailAttrKey == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncCorpEmailAttrKey); v != "" {
-			result.DingTalkConnectSyncCorpEmailAttrKey = v
-		} else {
-			result.DingTalkConnectSyncCorpEmailAttrKey = "dingtalk_email"
-		}
-	}
-	result.DingTalkConnectSyncDisplayNameAttrKey = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncDisplayNameAttrKey])
-	if result.DingTalkConnectSyncDisplayNameAttrKey == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncDisplayNameAttrKey); v != "" {
-			result.DingTalkConnectSyncDisplayNameAttrKey = v
-		} else {
-			result.DingTalkConnectSyncDisplayNameAttrKey = "dingtalk_name"
-		}
-	}
-	result.DingTalkConnectSyncDeptAttrKey = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncDeptAttrKey])
-	if result.DingTalkConnectSyncDeptAttrKey == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncDeptAttrKey); v != "" {
-			result.DingTalkConnectSyncDeptAttrKey = v
-		} else {
-			result.DingTalkConnectSyncDeptAttrKey = "dingtalk_department"
-		}
-	}
-
-	// 身份同步目标 attr 显示名称（DB 空 → fallback 默认中文）
-	result.DingTalkConnectSyncCorpEmailAttrName = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncCorpEmailAttrName])
-	if result.DingTalkConnectSyncCorpEmailAttrName == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncCorpEmailAttrName); v != "" {
-			result.DingTalkConnectSyncCorpEmailAttrName = v
-		} else {
-			result.DingTalkConnectSyncCorpEmailAttrName = "钉钉企业邮箱"
-		}
-	}
-	result.DingTalkConnectSyncDisplayNameAttrName = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncDisplayNameAttrName])
-	if result.DingTalkConnectSyncDisplayNameAttrName == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncDisplayNameAttrName); v != "" {
-			result.DingTalkConnectSyncDisplayNameAttrName = v
-		} else {
-			result.DingTalkConnectSyncDisplayNameAttrName = "钉钉姓名"
-		}
-	}
-	result.DingTalkConnectSyncDeptAttrName = strings.TrimSpace(settings[SettingKeyDingTalkConnectSyncDeptAttrName])
-	if result.DingTalkConnectSyncDeptAttrName == "" {
-		if v := strings.TrimSpace(dingTalkBase.SyncDeptAttrName); v != "" {
-			result.DingTalkConnectSyncDeptAttrName = v
-		} else {
-			result.DingTalkConnectSyncDeptAttrName = "钉钉部门"
-		}
-	}
-
 	// Generic OIDC 设置：
 	// - 兼容 config.yaml/env
 	// - 支持后台系统设置覆盖并持久化（存储于 DB）
@@ -745,30 +593,11 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 	result.GoogleOAuthRedirectURL = strings.TrimSpace(googleEffective.RedirectURL)
 	result.GoogleOAuthFrontendRedirectURL = strings.TrimSpace(googleEffective.FrontendRedirectURL)
 
-	// WeChat Connect 设置：
-	// - 优先读取 DB 系统设置
-	// - 缺失时回退到 config/env，保持升级兼容
-	weChatEffective := s.effectiveWeChatConnectOAuthConfig(settings)
-	result.WeChatConnectEnabled = weChatEffective.Enabled
-	result.WeChatConnectAppID = weChatEffective.LegacyAppID
-	result.WeChatConnectAppSecret = weChatEffective.LegacyAppSecret
-	result.WeChatConnectAppSecretConfigured = weChatEffective.LegacyAppSecret != ""
-	result.WeChatConnectOpenAppID = weChatEffective.OpenAppID
-	result.WeChatConnectOpenAppSecret = weChatEffective.OpenAppSecret
-	result.WeChatConnectOpenAppSecretConfigured = weChatEffective.OpenAppSecret != ""
-	result.WeChatConnectMPAppID = weChatEffective.MPAppID
-	result.WeChatConnectMPAppSecret = weChatEffective.MPAppSecret
-	result.WeChatConnectMPAppSecretConfigured = weChatEffective.MPAppSecret != ""
-	result.WeChatConnectMobileAppID = weChatEffective.MobileAppID
-	result.WeChatConnectMobileAppSecret = weChatEffective.MobileAppSecret
-	result.WeChatConnectMobileAppSecretConfigured = weChatEffective.MobileAppSecret != ""
-	result.WeChatConnectOpenEnabled = weChatEffective.OpenEnabled
-	result.WeChatConnectMPEnabled = weChatEffective.MPEnabled
-	result.WeChatConnectMobileEnabled = weChatEffective.MobileEnabled
-	result.WeChatConnectMode = weChatEffective.Mode
-	result.WeChatConnectScopes = weChatEffective.Scopes
-	result.WeChatConnectRedirectURL = weChatEffective.RedirectURL
-	result.WeChatConnectFrontendRedirectURL = weChatEffective.FrontendRedirectURL
+	mp := s.weChatPaymentSettings(settings)
+	result.WeChatConnectMPEnabled = mp.enabled
+	result.WeChatConnectMPAppID = mp.appID
+	result.WeChatConnectMPAppSecret = mp.secret
+	result.WeChatConnectMPAppSecretConfigured = mp.secret != ""
 
 	// Model fallback settings
 	result.EnableModelFallback = settings[SettingKeyEnableModelFallback] == "true"

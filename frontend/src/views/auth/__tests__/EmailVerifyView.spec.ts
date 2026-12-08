@@ -200,7 +200,7 @@ describe('EmailVerifyView', () => {
     authStoreState.pendingAuthSession = {
       token: 'pending-token-1',
       token_field: 'pending_auth_token',
-      provider: 'wechat',
+      provider: 'linuxdo',
       redirect: '/profile',
     }
     sessionStorage.setItem(
@@ -553,7 +553,7 @@ describe('EmailVerifyView', () => {
     authStoreState.pendingAuthSession = {
       token: 'pending-token-1',
       token_field: 'pending_auth_token',
-      provider: 'wechat',
+      provider: 'linuxdo',
       redirect: '/profile',
     }
     sessionStorage.setItem(

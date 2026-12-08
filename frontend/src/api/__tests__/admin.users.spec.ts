@@ -88,8 +88,8 @@ describe('admin users api auth identity binding', () => {
 
   it('posts the backend-compatible auth identity bind payload and returns the backend response shape', async () => {
     const payload: AdminBindAuthIdentityRequest = {
-      provider_type: 'wechat',
-      provider_key: 'wechat-main',
+      provider_type: 'oidc',
+      provider_key: 'corp-idp',
       provider_subject: 'union-123',
       metadata: { source: 'admin-repair' },
       channel: {
@@ -102,8 +102,8 @@ describe('admin users api auth identity binding', () => {
 
     const response: AdminBoundAuthIdentity = {
       user_id: 9,
-      provider_type: 'wechat',
-      provider_key: 'wechat-main',
+      provider_type: 'oidc',
+      provider_key: 'corp-idp',
       provider_subject: 'union-123',
       verified_at: '2026-04-22T00:00:00Z',
       issuer: null,

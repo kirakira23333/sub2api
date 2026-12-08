@@ -498,8 +498,6 @@ function resolvePendingOAuthCallbackRoute(provider: string): string {
       return '/auth/linuxdo/callback'
     case 'oidc':
       return '/auth/oidc/callback'
-    case 'wechat':
-      return '/auth/wechat/callback'
     default:
       return '/auth/callback'
   }

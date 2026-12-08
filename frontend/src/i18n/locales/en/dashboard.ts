@@ -992,9 +992,7 @@ export default {
       providers: {
         email: 'Email',
         linuxdo: 'LinuxDo',
-        dingtalk: 'DingTalk',
         oidc: '{providerName}',
-        wechat: 'WeChat',
       },
       notes: {
         emailManagedFromProfile: 'Primary email is managed in the profile form',

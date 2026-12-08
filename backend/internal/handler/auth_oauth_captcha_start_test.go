@@ -79,12 +79,10 @@ func newOAuthCaptchaTestHandler(enabled bool) (*AuthHandler, *oauthCaptchaVerifi
 
 func oauthStartHandlers() map[string]func(*AuthHandler, *gin.Context) {
 	return map[string]func(*AuthHandler, *gin.Context){
-		"github":   func(h *AuthHandler, c *gin.Context) { h.GitHubOAuthStart(c) },
-		"google":   func(h *AuthHandler, c *gin.Context) { h.GoogleOAuthStart(c) },
-		"linuxdo":  func(h *AuthHandler, c *gin.Context) { h.LinuxDoOAuthStart(c) },
-		"dingtalk": func(h *AuthHandler, c *gin.Context) { h.DingTalkOAuthStart(c) },
-		"wechat":   func(h *AuthHandler, c *gin.Context) { h.WeChatOAuthStart(c) },
-		"oidc":     func(h *AuthHandler, c *gin.Context) { h.OIDCOAuthStart(c) },
+		"github":  func(h *AuthHandler, c *gin.Context) { h.GitHubOAuthStart(c) },
+		"google":  func(h *AuthHandler, c *gin.Context) { h.GoogleOAuthStart(c) },
+		"linuxdo": func(h *AuthHandler, c *gin.Context) { h.LinuxDoOAuthStart(c) },
+		"oidc":    func(h *AuthHandler, c *gin.Context) { h.OIDCOAuthStart(c) },
 	}
 }
 

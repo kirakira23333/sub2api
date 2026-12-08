@@ -42,7 +42,6 @@ function createPublicSettings(overrides: Partial<PublicSettings> = {}): PublicSe
     custom_menu_items: [],
     custom_endpoints: [],
     linuxdo_oauth_enabled: false,
-    wechat_oauth_enabled: false,
     oidc_oauth_enabled: false,
     oidc_oauth_provider_name: 'OIDC',
     github_oauth_enabled: false,

@@ -124,56 +124,6 @@ describe('oauth adoption auth api', () => {
     })
   })
 
-  it('posts wechat invitation completion with adoption decisions', async () => {
-    const { completeWeChatOAuthRegistration } = await import('@/api/auth')
-
-    await completeWeChatOAuthRegistration('invite-code', {
-      adoptDisplayName: true,
-      adoptAvatar: true
-    })
-
-    expect(post).toHaveBeenCalledWith('/auth/oauth/wechat/complete-registration', {
-      invitation_code: 'invite-code',
-      adopt_display_name: true,
-      adopt_avatar: true
-    })
-  })
-
-  it('posts wechat create-account completion with adoption decisions', async () => {
-    const { createPendingWeChatOAuthAccount } = await import('@/api/auth')
-
-    await createPendingWeChatOAuthAccount('invite-code', {
-      adoptDisplayName: false,
-      adoptAvatar: false
-    })
-
-    expect(post).toHaveBeenCalledWith('/auth/oauth/wechat/complete-registration', {
-      invitation_code: 'invite-code',
-      adopt_display_name: false,
-      adopt_avatar: false
-    })
-  })
-
-  it('posts affiliate code when creating pending wechat oauth account', async () => {
-    const { createPendingWeChatOAuthAccount } = await import('@/api/auth')
-
-    await createPendingWeChatOAuthAccount(
-      'invite-code',
-      {
-        adoptDisplayName: false,
-        adoptAvatar: true
-      },
-      'WXAFF'
-    )
-
-    expect(post).toHaveBeenCalledWith('/auth/oauth/wechat/complete-registration', {
-      invitation_code: 'invite-code',
-      aff_code: 'WXAFF',
-      adopt_display_name: false,
-      adopt_avatar: true
-    })
-  })
-
   it('classifies oauth completion results as login or bind', async () => {
     const { getOAuthCompletionKind } = await import('@/api/auth')
 

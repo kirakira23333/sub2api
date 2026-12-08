@@ -17,8 +17,6 @@ const publicSettings = {
   aliyun_captcha_scene_id: '',
   aliyun_captcha_prefix: '',
   linuxdo_oauth_enabled: false,
-  dingtalk_oauth_enabled: false,
-  wechat_oauth_enabled: false,
   backend_mode_enabled: false,
   oidc_oauth_enabled: false,
   oidc_oauth_provider_name: 'OIDC',
@@ -65,7 +63,6 @@ vi.mock('@/api/auth', () => ({
   buildOAuthLoginStartURL: vi.fn(),
   getPublicSettings: (...args: unknown[]) => getPublicSettingsMock(...args),
   isTotp2FARequired: vi.fn(() => false),
-  isWeChatWebOAuthEnabled: vi.fn(() => false),
   startOAuthLogin: vi.fn()
 }))
 
@@ -74,7 +71,6 @@ function mountLogin() {
     global: {
       stubs: {
         AuthLayout: { template: '<div><slot /><slot name="footer" /></div>' },
-        DingTalkOAuthSection: true,
         EmailOAuthButtons: true,
         Icon: true,
         LinuxDoOAuthSection: true,
@@ -83,7 +79,6 @@ function mountLogin() {
         RouterLink: { template: '<a><slot /></a>' },
         TotpLoginModal: true,
         TurnstileWidget: true,
-        WechatOAuthSection: true,
         transition: false
       }
     }

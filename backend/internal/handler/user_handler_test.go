@@ -258,11 +258,6 @@ func TestUserHandlerGetProfileReturnsIdentitySummaries(t *testing.T) {
 					DisplayName string `json:"display_name"`
 					ProviderKey string `json:"provider_key"`
 				} `json:"oidc"`
-				WeChat struct {
-					Bound         bool   `json:"bound"`
-					CanBind       bool   `json:"can_bind"`
-					BindStartPath string `json:"bind_start_path"`
-				} `json:"wechat"`
 			} `json:"identities"`
 		} `json:"data"`
 	}
@@ -278,9 +273,6 @@ func TestUserHandlerGetProfileReturnsIdentitySummaries(t *testing.T) {
 	require.True(t, resp.Data.Identities.OIDC.Bound)
 	require.Equal(t, "OIDC Display", resp.Data.Identities.OIDC.DisplayName)
 	require.Equal(t, "https://issuer.example.com", resp.Data.Identities.OIDC.ProviderKey)
-	require.False(t, resp.Data.Identities.WeChat.Bound)
-	require.True(t, resp.Data.Identities.WeChat.CanBind)
-	require.Contains(t, resp.Data.Identities.WeChat.BindStartPath, "/api/v1/auth/oauth/wechat/bind/start")
 }
 
 func TestUserHandlerGetProfileReturnsLegacyCompatibilityFields(t *testing.T) {
@@ -330,7 +322,7 @@ func TestUserHandlerGetProfileReturnsLegacyCompatibilityFields(t *testing.T) {
 	require.Equal(t, true, resp.Data["email_bound"])
 	require.Equal(t, true, resp.Data["linuxdo_bound"])
 	require.Equal(t, false, resp.Data["oidc_bound"])
-	require.Equal(t, false, resp.Data["wechat_bound"])
+	require.NotContains(t, resp.Data, "wechat_bound")
 	require.Equal(t, "https://cdn.example.com/linuxdo.png", resp.Data["avatar_url"])
 
 	avatarSource, ok := resp.Data["avatar_source"].(map[string]any)
@@ -787,7 +779,7 @@ func TestUserHandlerStartIdentityBindingReturnsAuthorizeURL(t *testing.T) {
 	}
 	handler := NewUserHandler(service.NewUserService(repo, nil, nil, nil), nil, nil, nil, nil, nil)
 
-	body := []byte(`{"provider":"wechat","redirect_to":"/settings/profile"}`)
+	body := []byte(`{"provider":"oidc","redirect_to":"/settings/profile"}`)
 	recorder := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(recorder)
 	c.Request = httptest.NewRequest(http.MethodPost, "/api/v1/user/auth-identities/bind/start", bytes.NewReader(body))
@@ -809,10 +801,10 @@ func TestUserHandlerStartIdentityBindingReturnsAuthorizeURL(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &resp))
 	require.Equal(t, 0, resp.Code)
-	require.Equal(t, "wechat", resp.Data.Provider)
+	require.Equal(t, "oidc", resp.Data.Provider)
 	require.Equal(t, "GET", resp.Data.Method)
 	require.True(t, resp.Data.UseBrowserRedirect)
-	require.Contains(t, resp.Data.AuthorizeURL, "/api/v1/auth/oauth/wechat/bind/start")
+	require.Contains(t, resp.Data.AuthorizeURL, "/api/v1/auth/oauth/oidc/bind/start")
 	require.Contains(t, resp.Data.AuthorizeURL, "intent=bind_current_user")
 	require.Contains(t, resp.Data.AuthorizeURL, "redirect=%2Fsettings%2Fprofile")
 }

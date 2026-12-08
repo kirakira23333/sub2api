@@ -13,7 +13,6 @@ import (
 
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	"github.com/Wei-Shaw/sub2api/ent/authidentity"
-	"github.com/Wei-Shaw/sub2api/ent/authidentitychannel"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
 	"github.com/Wei-Shaw/sub2api/ent/predicate"
 	dbuser "github.com/Wei-Shaw/sub2api/ent/user"
@@ -335,7 +334,6 @@ func pendingSessionWantsInvitation(payload map[string]any) bool {
 }
 
 // pendingSessionRequiresEmailCompletion 判断 callback 写入的 completion payload 是否处于"补邮箱"状态。
-// 钉钉跨组织/staff 邮箱缺失时进入此状态：前端跳到补邮箱页，exchange 不应走 adoption apply。
 func pendingSessionRequiresEmailCompletion(payload map[string]any) bool {
 	if v, ok := payload["requires_email_completion"].(bool); ok && v {
 		return true
@@ -344,7 +342,6 @@ func pendingSessionRequiresEmailCompletion(payload map[string]any) bool {
 }
 
 // pendingSessionRequiresBindLogin 判断 callback 写入的 completion payload 是否处于"必须绑定已有账户"状态。
-// 钉钉 signupBlocked=true（注册关 + 钉钉企业豁免关）时进入此状态：前端渲染 bind_login 表单，
 // exchange 不应消费 session，否则后续 /pending/bind-login 找不到 session。
 func pendingSessionRequiresBindLogin(payload map[string]any) bool {
 	return strings.EqualFold(strings.TrimSpace(pendingSessionStringValue(payload, "step")), "bind_login_required")
@@ -484,14 +481,6 @@ func cloneOAuthMetadata(values map[string]any) map[string]any {
 	return cloned
 }
 
-func mergeOAuthMetadata(base map[string]any, overlay map[string]any) map[string]any {
-	merged := cloneOAuthMetadata(base)
-	for key, value := range overlay {
-		merged[key] = value
-	}
-	return merged
-}
-
 func normalizeAdoptedOAuthDisplayName(value string) string {
 	value = strings.TrimSpace(value)
 	if len([]rune(value)) > 100 {
@@ -542,7 +531,6 @@ func (h *AuthHandler) findOAuthIdentityUser(ctx context.Context, identity servic
 
 func (h *AuthHandler) BindLinuxDoOAuthLogin(c *gin.Context) { h.bindPendingOAuthLogin(c, "linuxdo") }
 func (h *AuthHandler) BindOIDCOAuthLogin(c *gin.Context)    { h.bindPendingOAuthLogin(c, "oidc") }
-func (h *AuthHandler) BindWeChatOAuthLogin(c *gin.Context)  { h.bindPendingOAuthLogin(c, "wechat") }
 func (h *AuthHandler) BindPendingOAuthLogin(c *gin.Context) { h.bindPendingOAuthLogin(c, "") }
 
 func (h *AuthHandler) CreateLinuxDoOAuthAccount(c *gin.Context) {
@@ -550,10 +538,6 @@ func (h *AuthHandler) CreateLinuxDoOAuthAccount(c *gin.Context) {
 }
 
 func (h *AuthHandler) CreateOIDCOAuthAccount(c *gin.Context) { h.createPendingOAuthAccount(c, "oidc") }
-
-func (h *AuthHandler) CreateWeChatOAuthAccount(c *gin.Context) {
-	h.createPendingOAuthAccount(c, "wechat")
-}
 
 func (h *AuthHandler) CreatePendingOAuthAccount(c *gin.Context) {
 	h.createPendingOAuthAccount(c, "")
@@ -834,9 +818,6 @@ func oauthIdentityIssuer(session *dbent.PendingAuthSession) *string {
 }
 
 func ensurePendingOAuthIdentityForUser(ctx context.Context, tx *dbent.Tx, session *dbent.PendingAuthSession, userID int64) (*dbent.AuthIdentity, error) {
-	if session != nil && strings.EqualFold(strings.TrimSpace(session.ProviderType), "wechat") {
-		return ensurePendingWeChatOAuthIdentityForUser(ctx, tx, session, userID)
-	}
 
 	client := tx.Client()
 	identity, err := client.AuthIdentity.Query().
@@ -877,214 +858,6 @@ func ensurePendingOAuthIdentityForUser(ctx context.Context, tx *dbent.Tx, sessio
 	return create.Save(ctx)
 }
 
-func ensurePendingWeChatOAuthIdentityForUser(ctx context.Context, tx *dbent.Tx, session *dbent.PendingAuthSession, userID int64) (*dbent.AuthIdentity, error) {
-	client := tx.Client()
-	providerType := strings.TrimSpace(session.ProviderType)
-	providerKey := strings.TrimSpace(session.ProviderKey)
-	providerSubject := strings.TrimSpace(session.ProviderSubject)
-	providerKeys := wechatCompatibleProviderKeys(providerKey)
-	channel := strings.TrimSpace(pendingSessionStringValue(session.UpstreamIdentityClaims, "channel"))
-	channelAppID := strings.TrimSpace(pendingSessionStringValue(session.UpstreamIdentityClaims, "channel_app_id"))
-	channelSubject := strings.TrimSpace(pendingSessionStringValue(session.UpstreamIdentityClaims, "channel_subject"))
-	metadata := cloneOAuthMetadata(session.UpstreamIdentityClaims)
-
-	identityRecords, err := client.AuthIdentity.Query().
-		Where(
-			authidentity.ProviderTypeEQ(providerType),
-			authidentity.ProviderKeyIn(providerKeys...),
-			authidentity.ProviderSubjectEQ(providerSubject),
-		).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	identity, hasCanonicalKey, err := chooseWeChatIdentityForUser(ctx, client, identityRecords, userID, providerKey)
-	if err != nil {
-		return nil, err
-	}
-
-	var legacyOpenIDIdentity *dbent.AuthIdentity
-	if channelSubject != "" && channelSubject != providerSubject {
-		legacyOpenIDRecords, err := client.AuthIdentity.Query().
-			Where(
-				authidentity.ProviderTypeEQ(providerType),
-				authidentity.ProviderKeyIn(providerKeys...),
-				authidentity.ProviderSubjectEQ(channelSubject),
-			).
-			All(ctx)
-		if err != nil {
-			return nil, err
-		}
-		legacyOpenIDIdentity, _, err = chooseWeChatIdentityForUser(ctx, client, legacyOpenIDRecords, userID, providerKey)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	switch {
-	case identity != nil:
-		update := client.AuthIdentity.UpdateOneID(identity.ID).
-			SetMetadata(mergeOAuthMetadata(identity.Metadata, metadata))
-		if identity.UserID != userID {
-			update = update.SetUserID(userID)
-		}
-		if !strings.EqualFold(strings.TrimSpace(identity.ProviderKey), providerKey) && !hasCanonicalKey {
-			update = update.SetProviderKey(providerKey)
-		}
-		if issuer := oauthIdentityIssuer(session); issuer != nil {
-			update = update.SetIssuer(strings.TrimSpace(*issuer))
-		}
-		identity, err = update.Save(ctx)
-		if err != nil {
-			return nil, err
-		}
-	case legacyOpenIDIdentity != nil:
-		update := client.AuthIdentity.UpdateOneID(legacyOpenIDIdentity.ID).
-			SetProviderKey(providerKey).
-			SetProviderSubject(providerSubject).
-			SetMetadata(mergeOAuthMetadata(legacyOpenIDIdentity.Metadata, metadata))
-		if issuer := oauthIdentityIssuer(session); issuer != nil {
-			update = update.SetIssuer(strings.TrimSpace(*issuer))
-		}
-		identity, err = update.Save(ctx)
-		if err != nil {
-			return nil, err
-		}
-	default:
-		create := client.AuthIdentity.Create().
-			SetUserID(userID).
-			SetProviderType(providerType).
-			SetProviderKey(providerKey).
-			SetProviderSubject(providerSubject).
-			SetMetadata(metadata)
-		if issuer := oauthIdentityIssuer(session); issuer != nil {
-			create = create.SetIssuer(strings.TrimSpace(*issuer))
-		}
-		identity, err = create.Save(ctx)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	if channel == "" || channelAppID == "" || channelSubject == "" {
-		return identity, nil
-	}
-
-	channelRecords, err := client.AuthIdentityChannel.Query().
-		Where(
-			authidentitychannel.ProviderTypeEQ(providerType),
-			authidentitychannel.ProviderKeyIn(providerKeys...),
-			authidentitychannel.ChannelEQ(channel),
-			authidentitychannel.ChannelAppIDEQ(channelAppID),
-			authidentitychannel.ChannelSubjectEQ(channelSubject),
-		).
-		WithIdentity().
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	channelRecord, hasCanonicalChannelKey, err := chooseWeChatChannelForUser(ctx, client, channelRecords, userID, providerKey)
-	if err != nil {
-		return nil, err
-	}
-
-	channelMetadata := mergeOAuthMetadata(channelRecordMetadata(channelRecord), metadata)
-	if channelRecord == nil {
-		if _, err := client.AuthIdentityChannel.Create().
-			SetIdentityID(identity.ID).
-			SetProviderType(providerType).
-			SetProviderKey(providerKey).
-			SetChannel(channel).
-			SetChannelAppID(channelAppID).
-			SetChannelSubject(channelSubject).
-			SetMetadata(channelMetadata).
-			Save(ctx); err != nil {
-			return nil, err
-		}
-		return identity, nil
-	}
-
-	updateChannel := client.AuthIdentityChannel.UpdateOneID(channelRecord.ID).
-		SetIdentityID(identity.ID).
-		SetMetadata(channelMetadata)
-	if !strings.EqualFold(strings.TrimSpace(channelRecord.ProviderKey), providerKey) && !hasCanonicalChannelKey {
-		updateChannel = updateChannel.SetProviderKey(providerKey)
-	}
-	_, err = updateChannel.Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return identity, nil
-}
-
-func chooseWeChatIdentityForUser(ctx context.Context, client *dbent.Client, records []*dbent.AuthIdentity, userID int64, preferredProviderKey string) (*dbent.AuthIdentity, bool, error) {
-	var preferred *dbent.AuthIdentity
-	var fallback *dbent.AuthIdentity
-	hasCanonicalKey := false
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		if record.UserID != userID {
-			activeOwner, err := findActiveUserByID(ctx, client, record.UserID)
-			if err != nil {
-				return nil, false, err
-			}
-			if activeOwner != nil {
-				return nil, false, infraerrors.Conflict("AUTH_IDENTITY_OWNERSHIP_CONFLICT", "auth identity already belongs to another user")
-			}
-		}
-		if strings.EqualFold(strings.TrimSpace(record.ProviderKey), preferredProviderKey) {
-			hasCanonicalKey = true
-			if preferred == nil {
-				preferred = record
-			}
-			continue
-		}
-		if fallback == nil {
-			fallback = record
-		}
-	}
-	if preferred != nil {
-		return preferred, hasCanonicalKey, nil
-	}
-	return fallback, hasCanonicalKey, nil
-}
-
-func chooseWeChatChannelForUser(ctx context.Context, client *dbent.Client, records []*dbent.AuthIdentityChannel, userID int64, preferredProviderKey string) (*dbent.AuthIdentityChannel, bool, error) {
-	var preferred *dbent.AuthIdentityChannel
-	var fallback *dbent.AuthIdentityChannel
-	hasCanonicalKey := false
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		if record.Edges.Identity != nil && record.Edges.Identity.UserID != userID {
-			activeOwner, err := findActiveUserByID(ctx, client, record.Edges.Identity.UserID)
-			if err != nil {
-				return nil, false, err
-			}
-			if activeOwner != nil {
-				return nil, false, infraerrors.Conflict("AUTH_IDENTITY_CHANNEL_OWNERSHIP_CONFLICT", "auth identity channel already belongs to another user")
-			}
-		}
-		if strings.EqualFold(strings.TrimSpace(record.ProviderKey), preferredProviderKey) {
-			hasCanonicalKey = true
-			if preferred == nil {
-				preferred = record
-			}
-			continue
-		}
-		if fallback == nil {
-			fallback = record
-		}
-	}
-	if preferred != nil {
-		return preferred, hasCanonicalKey, nil
-	}
-	return fallback, hasCanonicalKey, nil
-}
-
 func findActiveUserByID(ctx context.Context, client *dbent.Client, userID int64) (*dbent.User, error) {
 	if client == nil || userID <= 0 {
 		return nil, nil
@@ -1100,13 +873,6 @@ func findActiveUserByID(ctx context.Context, client *dbent.Client, userID int64)
 		return nil, service.ErrUserNotActive
 	}
 	return userEntity, nil
-}
-
-func channelRecordMetadata(channel *dbent.AuthIdentityChannel) map[string]any {
-	if channel == nil {
-		return map[string]any{}
-	}
-	return cloneOAuthMetadata(channel.Metadata)
 }
 
 func shouldBindPendingOAuthIdentity(session *dbent.PendingAuthSession, decision *dbent.IdentityAdoptionDecision) bool {
@@ -1412,9 +1178,7 @@ func pendingOAuthIdentityExistsForUser(
 			authidentity.ProviderSubjectEQ(providerSubject),
 			authidentity.UserIDEQ(userID),
 		)
-	if strings.EqualFold(providerType, "wechat") {
-		query = query.Where(authidentity.ProviderKeyIn(wechatCompatibleProviderKeys(providerKey)...))
-	} else if providerKey != "" {
+	if providerKey != "" {
 		query = query.Where(authidentity.ProviderKeyEQ(providerKey))
 	}
 
@@ -1517,12 +1281,6 @@ func clearOAuthLogoutCookies(c *gin.Context) {
 	oidcClearCookie(c, oidcOAuthNonceCookie, secureCookie)
 	oidcClearCookie(c, oidcOAuthIntentCookieName, secureCookie)
 	oidcClearCookie(c, oidcOAuthBindUserCookieName, secureCookie)
-
-	wechatClearCookie(c, wechatOAuthStateCookieName, secureCookie)
-	wechatClearCookie(c, wechatOAuthRedirectCookieName, secureCookie)
-	wechatClearCookie(c, wechatOAuthIntentCookieName, secureCookie)
-	wechatClearCookie(c, wechatOAuthModeCookieName, secureCookie)
-	wechatClearCookie(c, wechatOAuthBindUserCookieName, secureCookie)
 
 	wechatPaymentClearCookie(c, wechatPaymentOAuthStateName, secureCookie)
 	wechatPaymentClearCookie(c, wechatPaymentOAuthRedirect, secureCookie)
@@ -1681,8 +1439,6 @@ func (h *AuthHandler) bindPendingOAuthLogin(c *gin.Context, provider string) {
 	}
 
 	h.authService.RecordSuccessfulLogin(c.Request.Context(), user.ID)
-	// bindPendingOAuthLogin = 绑定已有账户登录，不动 users.username（用户已有自己的名字）
-	h.maybeSyncDingTalkAfterLogin(c.Request.Context(), session, user.ID)
 	tokenPair, err := h.authService.GenerateTokenPair(c.Request.Context(), user, "")
 	if err != nil {
 		response.InternalError(c, "Failed to generate token pair")
@@ -1887,8 +1643,6 @@ func (h *AuthHandler) createPendingOAuthAccount(c *gin.Context, provider string)
 
 	h.authService.ApplyOAuthSignupPromoCode(c.Request.Context(), user.ID, pendingOAuthPromoCode(session))
 	h.authService.RecordSuccessfulLogin(c.Request.Context(), user.ID)
-	// createPendingOAuthAccount = 注册新账户，需要把钉钉昵称同步到 users.username 作为初始值
-	h.maybeSyncDingTalkAfterRegistration(c.Request.Context(), session, user.ID)
 	clearCookies()
 	writeOAuthTokenPairResponse(c, tokenPair)
 }

@@ -51,65 +51,42 @@ func (s *settingWeChatRepoStub) Delete(context.Context, string) error {
 	panic("unexpected Delete call")
 }
 
-func TestSettingService_GetWeChatConnectOAuthConfig_UsesDatabaseOverrides(t *testing.T) {
+func TestSettingService_GetWeChatPaymentCredentials_UsesDatabaseOverrides(t *testing.T) {
 	repo := &settingWeChatRepoStub{
 		values: map[string]string{
-			SettingKeyWeChatConnectEnabled:             "true",
-			SettingKeyWeChatConnectAppID:               "wx-db-app",
-			SettingKeyWeChatConnectAppSecret:           "wx-db-secret",
-			SettingKeyWeChatConnectMode:                "mp",
-			SettingKeyWeChatConnectScopes:              "snsapi_base",
-			SettingKeyWeChatConnectOpenEnabled:         "true",
-			SettingKeyWeChatConnectMPEnabled:           "true",
-			SettingKeyWeChatConnectRedirectURL:         "https://api.example.com/api/v1/auth/oauth/wechat/callback",
-			SettingKeyWeChatConnectFrontendRedirectURL: "/auth/wechat/callback",
+			SettingKeyWeChatConnectEnabled:   "true",
+			SettingKeyWeChatConnectAppID:     "wx-db-app",
+			SettingKeyWeChatConnectAppSecret: "wx-db-secret",
+			SettingKeyWeChatConnectMode:      "mp",
+			SettingKeyWeChatConnectMPEnabled: "true",
 		},
 	}
 	svc := NewSettingService(repo, &config.Config{})
 
-	got, err := svc.GetWeChatConnectOAuthConfig(context.Background())
+	appID, secret, err := svc.GetWeChatPaymentCredentials(context.Background())
 	require.NoError(t, err)
-	require.True(t, got.Enabled)
-	require.Equal(t, "wx-db-app", got.AppIDForMode("mp"))
-	require.Equal(t, "wx-db-secret", got.AppSecretForMode("mp"))
-	require.True(t, got.OpenEnabled)
-	require.True(t, got.MPEnabled)
-	require.Equal(t, "mp", got.Mode)
-	require.Equal(t, "snsapi_base", got.Scopes)
-	require.Equal(t, "https://api.example.com/api/v1/auth/oauth/wechat/callback", got.RedirectURL)
-	require.Equal(t, "/auth/wechat/callback", got.FrontendRedirectURL)
+	require.Equal(t, "wx-db-app", appID)
+	require.Equal(t, "wx-db-secret", secret)
 }
 
-func TestSettingService_GetWeChatConnectOAuthConfig_FallsBackToConfigWhenDatabaseEmpty(t *testing.T) {
+func TestSettingService_GetWeChatPaymentCredentials_FallsBackToConfigWhenDatabaseEmpty(t *testing.T) {
 	repo := &settingWeChatRepoStub{values: map[string]string{}}
 	svc := NewSettingService(repo, &config.Config{
 		WeChat: config.WeChatConnectConfig{
-			Enabled:             true,
-			OpenEnabled:         true,
-			MPEnabled:           true,
-			Mode:                "open",
-			OpenAppID:           "wx-open-config",
-			OpenAppSecret:       "wx-open-secret",
-			MPAppID:             "wx-mp-config",
-			MPAppSecret:         "wx-mp-secret",
-			FrontendRedirectURL: "/auth/wechat/config-callback",
+			Enabled:     true,
+			MPEnabled:   true,
+			MPAppID:     "wx-mp-config",
+			MPAppSecret: "wx-mp-secret",
 		},
 	})
 
-	got, err := svc.GetWeChatConnectOAuthConfig(context.Background())
+	appID, secret, err := svc.GetWeChatPaymentCredentials(context.Background())
 	require.NoError(t, err)
-	require.True(t, got.Enabled)
-	require.True(t, got.OpenEnabled)
-	require.True(t, got.MPEnabled)
-	require.Equal(t, "wx-open-config", got.AppIDForMode("open"))
-	require.Equal(t, "wx-open-secret", got.AppSecretForMode("open"))
-	require.Equal(t, "wx-mp-config", got.AppIDForMode("mp"))
-	require.Equal(t, "wx-mp-secret", got.AppSecretForMode("mp"))
-	require.Equal(t, "/auth/wechat/config-callback", got.FrontendRedirectURL)
-	require.Empty(t, got.RedirectURL)
+	require.Equal(t, "wx-mp-config", appID)
+	require.Equal(t, "wx-mp-secret", secret)
 }
 
-func TestSettingService_GetWeChatConnectOAuthConfig_IgnoresSyntheticDisabledCapabilitiesFromMigration118(t *testing.T) {
+func TestSettingService_GetWeChatPaymentCredentials_IgnoresSyntheticDisabledCapabilitiesFromMigration118(t *testing.T) {
 	repo := &settingWeChatRepoStub{
 		values: map[string]string{
 			SettingKeyWeChatConnectOpenEnabled: "false",
@@ -118,45 +95,31 @@ func TestSettingService_GetWeChatConnectOAuthConfig_IgnoresSyntheticDisabledCapa
 	}
 	svc := NewSettingService(repo, &config.Config{
 		WeChat: config.WeChatConnectConfig{
-			Enabled:             true,
-			OpenEnabled:         true,
-			MPEnabled:           true,
-			Mode:                "open",
-			OpenAppID:           "wx-open-config",
-			OpenAppSecret:       "wx-open-secret",
-			MPAppID:             "wx-mp-config",
-			MPAppSecret:         "wx-mp-secret",
-			FrontendRedirectURL: "/auth/wechat/config-callback",
+			Enabled:     true,
+			MPEnabled:   true,
+			MPAppID:     "wx-mp-config",
+			MPAppSecret: "wx-mp-secret",
 		},
 	})
 
-	got, err := svc.GetWeChatConnectOAuthConfig(context.Background())
+	appID, secret, err := svc.GetWeChatPaymentCredentials(context.Background())
 	require.NoError(t, err)
-	require.True(t, got.Enabled)
-	require.True(t, got.OpenEnabled)
-	require.True(t, got.MPEnabled)
-	require.Equal(t, "wx-open-config", got.AppIDForMode("open"))
-	require.Equal(t, "wx-mp-config", got.AppIDForMode("mp"))
+	require.Equal(t, "wx-mp-config", appID)
+	require.Equal(t, "wx-mp-secret", secret)
 }
 
 func TestSettingService_ParseSettings_FallsBackToConfigForWeChatAdminView(t *testing.T) {
 	svc := NewSettingService(&settingWeChatRepoStub{values: map[string]string{}}, &config.Config{
 		WeChat: config.WeChatConnectConfig{
-			Enabled:             true,
-			OpenEnabled:         true,
-			Mode:                "open",
-			OpenAppID:           "wx-open-config",
-			OpenAppSecret:       "wx-open-secret",
-			FrontendRedirectURL: "/auth/wechat/config-callback",
+			Enabled:     true,
+			MPEnabled:   true,
+			MPAppID:     "wx-mp-config",
+			MPAppSecret: "wx-mp-secret",
 		},
 	})
 
 	got := svc.parseSettings(map[string]string{})
-	require.True(t, got.WeChatConnectEnabled)
-	require.True(t, got.WeChatConnectOpenEnabled)
-	require.Equal(t, "wx-open-config", got.WeChatConnectOpenAppID)
-	require.True(t, got.WeChatConnectOpenAppSecretConfigured)
-	require.Equal(t, "/auth/wechat/config-callback", got.WeChatConnectFrontendRedirectURL)
-	require.Equal(t, "open", got.WeChatConnectMode)
-	require.Equal(t, "snsapi_login", got.WeChatConnectScopes)
+	require.True(t, got.WeChatConnectMPEnabled)
+	require.Equal(t, "wx-mp-config", got.WeChatConnectMPAppID)
+	require.True(t, got.WeChatConnectMPAppSecretConfigured)
 }

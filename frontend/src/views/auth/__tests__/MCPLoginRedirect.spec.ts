@@ -4,8 +4,6 @@ import LoginView from '../LoginView.vue'
 import EmailOAuthButtons from '@/components/auth/EmailOAuthButtons.vue'
 import LinuxDoOAuthSection from '@/components/auth/LinuxDoOAuthSection.vue'
 import OidcOAuthSection from '@/components/auth/OidcOAuthSection.vue'
-import DingTalkOAuthSection from '@/components/auth/DingTalkOAuthSection.vue'
-import WechatOAuthSection from '@/components/auth/WechatOAuthSection.vue'
 import OAuthCallbackView from '../OAuthCallbackView.vue'
 
 const { route, login, push, replace, exchangeCompletion } = vi.hoisted(() => ({
@@ -28,7 +26,6 @@ vi.mock('@/api/auth', async () => {
     ...actual,
     getPublicSettings: vi.fn().mockResolvedValue({ registration_enabled: false }),
     isTotp2FARequired: () => false,
-    resolveWeChatOAuthStart: () => ({ mode: 'open' }),
     exchangePendingOAuthCompletion: exchangeCompletion,
     persistOAuthTokenContext: vi.fn()
   }
@@ -59,9 +56,9 @@ describe('MCP authorization through existing sign-in flows', () => {
     const wrapper = mount(LoginView, {
       global: { stubs: {
         AuthLayout: { template: '<div><slot /><slot name="footer" /></div>' },
-        DingTalkOAuthSection: true, EmailOAuthButtons: true, Icon: true, LinuxDoOAuthSection: true,
+        EmailOAuthButtons: true, Icon: true, LinuxDoOAuthSection: true,
         LoginAgreementPrompt: true, OidcOAuthSection: true, RouterLink: true, TotpLoginModal: true,
-        TurnstileWidget: true, WechatOAuthSection: true
+        TurnstileWidget: true
       } }
     })
     mounted.push(wrapper)
@@ -79,8 +76,6 @@ describe('MCP authorization through existing sign-in flows', () => {
     ['google', EmailOAuthButtons, { googleEnabled: true }],
     ['linuxdo', LinuxDoOAuthSection, {}],
     ['oidc', OidcOAuthSection, {}],
-    ['dingtalk', DingTalkOAuthSection, {}],
-    ['wechat', WechatOAuthSection, {}]
   ] as const)('preserves the entire return path when starting %s sign-in', async (provider, component, props) => {
     const wrapper = mount(component, { props, global: { stubs: { Icon: true } } })
     mounted.push(wrapper)

@@ -996,9 +996,7 @@ export default {
       providers: {
         email: '邮箱',
         linuxdo: 'LinuxDo',
-        dingtalk: '钉钉',
         oidc: '{providerName}',
-        wechat: '微信',
       },
       notes: {
         emailManagedFromProfile: '主邮箱在资料表单中管理',

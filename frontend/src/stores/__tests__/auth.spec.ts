@@ -218,7 +218,7 @@ describe('useAuthStore', () => {
         JSON.stringify({
           token: 'pending-token',
           token_field: 'pending_auth_token',
-          provider: 'wechat',
+          provider: 'linuxdo',
           redirect: '/profile',
         })
       )
@@ -230,7 +230,7 @@ describe('useAuthStore', () => {
       expect(store.pendingAuthSession).toEqual({
         token: 'pending-token',
         token_field: 'pending_auth_token',
-        provider: 'wechat',
+        provider: 'linuxdo',
         redirect: '/profile',
       })
     })
@@ -243,7 +243,7 @@ describe('useAuthStore', () => {
       store.setPendingAuthSession({
         token: 'pending-token',
         token_field: 'pending_auth_token',
-        provider: 'wechat',
+        provider: 'linuxdo',
         redirect: '/profile',
       })
 
@@ -251,7 +251,7 @@ describe('useAuthStore', () => {
       expect(JSON.parse(localStorage.getItem('pending_auth_session') || 'null')).toEqual({
         token: 'pending-token',
         token_field: 'pending_auth_token',
-        provider: 'wechat',
+        provider: 'linuxdo',
         redirect: '/profile',
       })
 

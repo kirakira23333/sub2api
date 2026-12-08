@@ -420,7 +420,7 @@ func sanitizePendingAuthLocalFlowState(localFlowState map[string]any) map[string
 }
 
 func validatePendingSessionState(session *dbent.PendingAuthSession, browserSessionKey string, expiredErr error, consumedErr error) error {
-	if session == nil {
+	if session == nil || session.ProviderType == "wechat" || session.ProviderType == "dingtalk" {
 		return ErrPendingAuthSessionNotFound
 	}
 

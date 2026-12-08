@@ -53,8 +53,8 @@ func TestAdminServiceBindUserAuthIdentityCreatesCanonicalAndChannelBinding(t *te
 	}
 
 	result, err := svc.BindUserAuthIdentity(ctx, user.ID, AdminBindAuthIdentityInput{
-		ProviderType:    "wechat",
-		ProviderKey:     "wechat-main",
+		ProviderType:    "oidc",
+		ProviderKey:     "corporate-idp",
 		ProviderSubject: "union-123",
 		Metadata:        map[string]any{"source": "admin-repair"},
 		Channel: &AdminBindAuthIdentityChannelInput{
@@ -67,16 +67,16 @@ func TestAdminServiceBindUserAuthIdentityCreatesCanonicalAndChannelBinding(t *te
 	require.NoError(t, err)
 	require.NotNil(t, result)
 	require.Equal(t, user.ID, result.UserID)
-	require.Equal(t, "wechat", result.ProviderType)
-	require.Equal(t, "wechat-main", result.ProviderKey)
+	require.Equal(t, "oidc", result.ProviderType)
+	require.Equal(t, "corporate-idp", result.ProviderKey)
 	require.NotNil(t, result.VerifiedAt)
 	require.NotNil(t, result.Channel)
 	require.Equal(t, "open", result.Channel.Channel)
 
 	identity, err := client.AuthIdentity.Query().
 		Where(
-			authidentity.ProviderTypeEQ("wechat"),
-			authidentity.ProviderKeyEQ("wechat-main"),
+			authidentity.ProviderTypeEQ("oidc"),
+			authidentity.ProviderKeyEQ("corporate-idp"),
 			authidentity.ProviderSubjectEQ("union-123"),
 		).
 		Only(ctx)
@@ -87,8 +87,8 @@ func TestAdminServiceBindUserAuthIdentityCreatesCanonicalAndChannelBinding(t *te
 
 	channel, err := client.AuthIdentityChannel.Query().
 		Where(
-			authidentitychannel.ProviderTypeEQ("wechat"),
-			authidentitychannel.ProviderKeyEQ("wechat-main"),
+			authidentitychannel.ProviderTypeEQ("oidc"),
+			authidentitychannel.ProviderKeyEQ("corporate-idp"),
 			authidentitychannel.ChannelEQ("open"),
 			authidentitychannel.ChannelAppIDEQ("wx-open"),
 			authidentitychannel.ChannelSubjectEQ("openid-123"),
@@ -186,93 +186,6 @@ func TestAdminServiceBindUserAuthIdentityIsIdempotentForSameUser(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, identities, 1)
 	require.Equal(t, "second", identities[0].Metadata["source"])
-}
-
-func TestAdminServiceBindUserAuthIdentityReusesLegacyWeChatAliasRecords(t *testing.T) {
-	client := newAdminServiceAuthIdentityBindingTestClient(t)
-	ctx := context.Background()
-
-	user, err := client.User.Create().
-		SetEmail("wechat-alias@example.com").
-		SetPasswordHash("hash").
-		SetRole(RoleUser).
-		SetStatus(StatusActive).
-		Save(ctx)
-	require.NoError(t, err)
-
-	legacyIdentity, err := client.AuthIdentity.Create().
-		SetUserID(user.ID).
-		SetProviderType("wechat").
-		SetProviderKey("wechat").
-		SetProviderSubject("union-legacy-123").
-		SetMetadata(map[string]any{"source": "legacy"}).
-		Save(ctx)
-	require.NoError(t, err)
-
-	legacyChannel, err := client.AuthIdentityChannel.Create().
-		SetIdentityID(legacyIdentity.ID).
-		SetProviderType("wechat").
-		SetProviderKey("wechat").
-		SetChannel("open").
-		SetChannelAppID("wx-open").
-		SetChannelSubject("openid-legacy-123").
-		SetMetadata(map[string]any{"scene": "legacy"}).
-		Save(ctx)
-	require.NoError(t, err)
-
-	svc := &adminServiceImpl{
-		userRepo:  &userRepoStub{user: &User{ID: user.ID, Email: user.Email, Status: StatusActive}},
-		entClient: client,
-	}
-
-	result, err := svc.BindUserAuthIdentity(ctx, user.ID, AdminBindAuthIdentityInput{
-		ProviderType:    "wechat",
-		ProviderKey:     "wechat-main",
-		ProviderSubject: "union-legacy-123",
-		Metadata:        map[string]any{"source": "admin-repair"},
-		Channel: &AdminBindAuthIdentityChannelInput{
-			Channel:        "open",
-			ChannelAppID:   "wx-open",
-			ChannelSubject: "openid-legacy-123",
-			Metadata:       map[string]any{"scene": "admin-repair"},
-		},
-	})
-	require.NoError(t, err)
-	require.NotNil(t, result)
-	require.Equal(t, "wechat-main", result.ProviderKey)
-	require.NotNil(t, result.Channel)
-	require.Equal(t, "open", result.Channel.Channel)
-
-	identity, err := client.AuthIdentity.Get(ctx, legacyIdentity.ID)
-	require.NoError(t, err)
-	require.Equal(t, "wechat-main", identity.ProviderKey)
-	require.Equal(t, "admin-repair", identity.Metadata["source"])
-
-	channel, err := client.AuthIdentityChannel.Get(ctx, legacyChannel.ID)
-	require.NoError(t, err)
-	require.Equal(t, "wechat-main", channel.ProviderKey)
-	require.Equal(t, legacyIdentity.ID, channel.IdentityID)
-	require.Equal(t, "admin-repair", channel.Metadata["scene"])
-
-	identityCount, err := client.AuthIdentity.Query().
-		Where(
-			authidentity.ProviderTypeEQ("wechat"),
-			authidentity.ProviderSubjectEQ("union-legacy-123"),
-		).
-		Count(ctx)
-	require.NoError(t, err)
-	require.Equal(t, 1, identityCount)
-
-	channelCount, err := client.AuthIdentityChannel.Query().
-		Where(
-			authidentitychannel.ProviderTypeEQ("wechat"),
-			authidentitychannel.ChannelEQ("open"),
-			authidentitychannel.ChannelAppIDEQ("wx-open"),
-			authidentitychannel.ChannelSubjectEQ("openid-legacy-123"),
-		).
-		Count(ctx)
-	require.NoError(t, err)
-	require.Equal(t, 1, channelCount)
 }
 
 func TestAdminServiceBindUserAuthIdentityRejectsInvalidProviderType(t *testing.T) {

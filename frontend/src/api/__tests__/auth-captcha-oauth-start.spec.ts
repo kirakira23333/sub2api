@@ -38,8 +38,8 @@ describe('OAuth captcha start API', () => {
 
   it('builds the legacy GET start URL when Tencent captcha is disabled', () => {
     expect(buildOAuthLoginStartURL({
-      provider: 'wechat',
-      params: { mode: 'open', redirect: '/billing?plan=pro' }
-    })).toBe('/api/v1/auth/oauth/wechat/start?mode=open&redirect=%2Fbilling%3Fplan%3Dpro')
+      provider: 'oidc',
+      params: { redirect: '/billing?plan=pro' }
+    })).toBe('/api/v1/auth/oauth/oidc/start?redirect=%2Fbilling%3Fplan%3Dpro')
   })
 })
