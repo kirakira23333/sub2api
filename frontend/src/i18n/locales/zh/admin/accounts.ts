@@ -457,6 +457,7 @@ export default {
       antigravityProjectIdPlaceholder: 'your-gcp-project-id',
       antigravityProjectIdHint:
         'standard-tier 且未自动返回 project_id 的 Antigravity 账号需要填写用户自带 GCP project。',
+      compressInputImages: '压缩上传给模型的图片（保留原始宽高）',
       accountSchedulingThresholdOverride: '账号自动停调阈值覆盖',
       accountSchedulingThresholdOverrideHint:
         '仅对当前账号覆盖平台级自动停调阈值；关闭后使用平台设置。',

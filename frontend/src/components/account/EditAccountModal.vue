@@ -1881,6 +1881,11 @@
       </div>
 
 
+      <label class="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-dark-600">
+        {{ t('admin.accounts.compressInputImages') }}
+        <input v-model="compressInputImages" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+      </label>
+
       <div
         v-if="supportsAccountSchedulingThresholdOverride"
         class="border-t border-gray-200 pt-4 dark:border-dark-600"
@@ -4186,6 +4191,7 @@ const upstreamBillingRateSyncEnabled = ref(false)
 const mixedScheduling = ref(false) // For antigravity accounts: enable mixed scheduling
 // 上游ID：直接上游声明请求标识的响应头名，留空不记录。
 const upstreamRequestIdHeader = ref('')
+const compressInputImages = ref(false)
 const readUpstreamRequestIdHeader = (extra: unknown): string => {
   const value = (extra as Record<string, unknown> | undefined)?.upstream_request_id_header
   return typeof value === 'string' ? value : ''
@@ -4753,6 +4759,7 @@ const syncFormFromAccount = (newAccount: Account | null) => {
 	mixedScheduling.value = extra?.mixed_scheduling === true
 	allowOverages.value = extra?.allow_overages === true
 	upstreamRequestIdHeader.value = readUpstreamRequestIdHeader(extra)
+	compressInputImages.value = extra?.compress_input_images === true
 	openAIImagesUrlToB64JsonEnabled.value = extra?.images_url_to_b64_json === true
 	openAIImageSizeTiers.value = readOpenAIImageSizeTiers(extra)
 	autoPause5hThreshold.value = typeof extra?.auto_pause_5h_threshold === 'number' ? extra.auto_pause_5h_threshold * 100 : null
@@ -6591,6 +6598,12 @@ const handleSubmit = async () => {
       updatePayload.extra = newExtra
     }
 
+    if (compressInputImages.value !== (props.account.extra?.compress_input_images === true)) {
+      updatePayload.extra = {
+        ...((updatePayload.extra ?? props.account.extra) as Record<string, unknown>),
+        compress_input_images: compressInputImages.value
+      }
+    }
     const canContinue = await ensureAntigravityMixedChannelConfirmed(async () => {
       await submitUpdateAccount(accountID, updatePayload)
     })

@@ -98,6 +98,7 @@ func (s *OpenAIGatewayService) ForwardSeedance(ctx context.Context, c *gin.Conte
 		if err != nil {
 			return nil, err
 		}
+		body = account.CompressInputImages(ctx, body)
 		method = http.MethodPost
 	case SeedanceEndpointDelete:
 		method = http.MethodDelete

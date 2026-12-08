@@ -2,10 +2,12 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
 	"math"
+	"net/http"
 	"net/url"
 	"reflect"
 	"slices"
@@ -19,6 +21,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/pkg/geminicli"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/openai_compat"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/typesafe"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/uploadimage"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
 )
 
@@ -2843,6 +2846,24 @@ func (a *Account) getExtraBool(key string) bool {
 		}
 	}
 	return false
+}
+
+var inputImageClient = &http.Client{
+	Transport: &http.Transport{DialContext: safeDialContext, MaxIdleConns: 8, IdleConnTimeout: 30 * time.Second},
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 3 || req.URL.User != nil {
+			return http.ErrUseLastResponse
+		}
+		req.Header.Del("Referer")
+		return nil
+	},
+}
+
+func (a *Account) CompressInputImages(ctx context.Context, body []byte) []byte {
+	if a != nil && a.getExtraBool("compress_input_images") {
+		return uploadimage.JSON(ctx, body, inputImageClient)
+	}
+	return body
 }
 
 // getExtraString 从 Extra 中读取指定 key 的字符串值

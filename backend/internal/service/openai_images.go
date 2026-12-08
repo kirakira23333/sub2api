@@ -15,12 +15,15 @@ import (
 	"net/http"
 	"net/textproto"
 	"os"
+	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/uploadimage"
 	"github.com/Wei-Shaw/sub2api/internal/util/responseheaders"
 	"github.com/gin-gonic/gin"
 	"github.com/imroc/req/v3"
@@ -70,6 +73,7 @@ type OpenAIImagesUpload struct {
 	Data        []byte
 	Width       int
 	Height      int
+	compressed  bool
 }
 
 type OpenAIImagesRequest struct {
@@ -753,6 +757,31 @@ func (s *OpenAIGatewayService) ForwardImages(
 	if parsed == nil {
 		return nil, fmt.Errorf("parsed images request is required")
 	}
+	if account.getExtraBool("compress_input_images") {
+		if parsed.Multipart {
+			attempt := *parsed
+			attempt.Uploads = slices.Clone(parsed.Uploads)
+			for i := range attempt.Uploads {
+				file := &attempt.Uploads[i]
+				if data, media := uploadimage.Smaller(file.Data); data != nil {
+					file.Data = data
+					file.compressed = true
+					if file.ContentType != media {
+						file.FileName = strings.TrimSuffix(file.FileName, path.Ext(file.FileName)) + "." + strings.TrimPrefix(media, "image/")
+					}
+					file.ContentType = media
+				}
+			}
+			parsed = &attempt
+		} else if compressed := account.CompressInputImages(ctx, body); !bytes.Equal(compressed, body) {
+			var err error
+			body = compressed
+			parsed, err = s.ParseOpenAIImagesRequest(c, body)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
 	switch account.Type {
 	case AccountTypeAPIKey:
 		return s.forwardOpenAIImagesAPIKey(ctx, c, account, body, parsed, channelMappedModel)
@@ -792,7 +821,7 @@ func (s *OpenAIGatewayService) forwardOpenAIImagesAPIKey(
 		parsed.Endpoint,
 		account.Type,
 	)
-	forwardBody, forwardContentType, err := rewriteOpenAIImagesModel(body, parsed.ContentType, upstreamModel)
+	forwardBody, forwardContentType, err := rewriteOpenAIImagesModel(body, parsed.ContentType, upstreamModel, parsed.Uploads)
 	if err != nil {
 		return nil, err
 	}
@@ -1018,15 +1047,14 @@ func buildOpenAIImagesURL(base string, endpoint string) string {
 	return buildOpenAIEndpointURL(base, endpoint)
 }
 
-func rewriteOpenAIImagesModel(body []byte, contentType string, model string) ([]byte, string, error) {
+func rewriteOpenAIImagesModel(body []byte, contentType string, model string, uploads []OpenAIImagesUpload) ([]byte, string, error) {
 	model = strings.TrimSpace(model)
 	if model == "" {
 		return body, contentType, nil
 	}
 	mediaType, _, err := mime.ParseMediaType(contentType)
 	if err == nil && strings.EqualFold(mediaType, "multipart/form-data") {
-		rewrittenBody, rewrittenType, rewriteErr := rewriteOpenAIImagesMultipartModel(body, contentType, model)
-		return rewrittenBody, rewrittenType, rewriteErr
+		return rewriteImagesMultipart(body, contentType, model, uploads)
 	}
 	rewritten, err := sjson.SetBytes(body, "model", model)
 	if err != nil {
@@ -1035,7 +1063,7 @@ func rewriteOpenAIImagesModel(body []byte, contentType string, model string) ([]
 	return rewritten, contentType, nil
 }
 
-func rewriteOpenAIImagesMultipartModel(body []byte, contentType string, model string) ([]byte, string, error) {
+func rewriteImagesMultipart(body []byte, contentType string, model string, uploads []OpenAIImagesUpload) ([]byte, string, error) {
 	_, params, err := mime.ParseMediaType(contentType)
 	if err != nil {
 		return nil, "", fmt.Errorf("parse multipart content-type: %w", err)
@@ -1061,6 +1089,17 @@ func rewriteOpenAIImagesMultipartModel(body []byte, contentType string, model st
 
 		formName := strings.TrimSpace(part.FormName())
 		partHeader := cloneMultipartHeader(part.Header)
+		var data []byte
+		if len(uploads) > 0 && part.FileName() != "" && (formName == "image" || strings.HasPrefix(formName, "image[")) {
+			file := uploads[0]
+			uploads = uploads[1:]
+			if file.compressed {
+				data = file.Data
+				partHeader.Set("Content-Disposition", mime.FormatMediaType("form-data", map[string]string{"name": formName, "filename": file.FileName}))
+				partHeader.Set("Content-Type", file.ContentType)
+				partHeader.Del("Content-Length")
+			}
+		}
 		target, err := writer.CreatePart(partHeader)
 		if err != nil {
 			_ = part.Close()
@@ -1076,7 +1115,11 @@ func rewriteOpenAIImagesMultipartModel(body []byte, contentType string, model st
 			_ = part.Close()
 			continue
 		}
-		if _, err := io.Copy(target, part); err != nil {
+		var src io.Reader = part
+		if data != nil {
+			src = bytes.NewReader(data)
+		}
+		if _, err := io.Copy(target, src); err != nil {
 			_ = part.Close()
 			return nil, "", fmt.Errorf("copy multipart part: %w", err)
 		}
