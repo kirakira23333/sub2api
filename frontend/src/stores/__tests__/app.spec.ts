@@ -133,20 +133,22 @@ describe('useAppStore', () => {
       expect(store.toasts[0].color).toBe('info')
     })
 
-    it('toast 将显示时长传给通知组件', async () => {
+    it('成功提示在 3 秒后自动关闭', async () => {
       const store = useAppStore()
-      store.showSuccess('临时消息', 3000)
+      store.showSuccess('临时消息')
       await flushPromises()
 
-      expect(store.toasts).toHaveLength(1)
-
       expect(store.toasts[0].duration).toBe(3000)
+      await vi.advanceTimersByTimeAsync(2999)
+      expect(store.toasts[0].open).toBe(true)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(store.toasts[0].open).toBe(false)
     })
 
     it('hideToast 移除指定 toast', async () => {
       const store = useAppStore()
       const id = store.showSuccess('消息1')
-      store.showError('消息2')
+      store.showToast('error', '消息2')
       await flushPromises()
 
       expect(store.toasts).toHaveLength(2)

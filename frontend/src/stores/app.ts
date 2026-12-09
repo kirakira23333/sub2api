@@ -105,7 +105,12 @@ export const useAppStore = defineStore('app', () => {
    * @returns Toast ID for manual dismissal
    */
   function showToast(type: ToastType, message: string, duration?: number): string {
-    return String(add({ title: message, color: type, duration: duration ?? 0 }).id)
+    const { id } = add({ title: message, color: type, duration: duration ?? 0 })
+    // Nuxt UI pauses its progress on hover or blur. Keep the upstream dismissal time.
+    if (duration !== undefined) {
+      setTimeout(() => hideToast(id), duration)
+    }
+    return String(id)
   }
 
   /**
