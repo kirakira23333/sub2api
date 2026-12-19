@@ -222,6 +222,7 @@ function oauthOrderFixture() {
 const paymentStubs = {
   AppLayout: { template: '<div><slot /></div>' },
   UCard: { template: '<div><slot /></div>' },
+  UButton: { template: '<button><slot /></button>' },
   Teleport: true,
   Transition: false,
 }
