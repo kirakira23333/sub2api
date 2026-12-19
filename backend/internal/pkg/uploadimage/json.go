@@ -41,7 +41,7 @@ func JSON(ctx context.Context, body []byte, client *http.Client) []byte {
 			if err != nil {
 				return "", ""
 			}
-			defer resp.Body.Close()
+			defer func() { _ = resp.Body.Close() }()
 			if resp.StatusCode != http.StatusOK || resp.ContentLength > remaining {
 				return "", ""
 			}
@@ -159,13 +159,12 @@ func JSON(ctx context.Context, body []byte, client *http.Client) []byte {
 		return body
 	}
 	sort.Slice(edits, func(i, j int) bool { return edits[i].field.Index < edits[j].field.Index })
-	var out bytes.Buffer
+	var out []byte
 	last := 0
 	for _, e := range edits {
-		out.Write(body[last:e.field.Index])
-		out.WriteString(e.value)
+		out = append(out, body[last:e.field.Index]...)
+		out = append(out, e.value...)
 		last = e.field.Index + len(e.field.Raw)
 	}
-	out.Write(body[last:])
-	return out.Bytes()
+	return append(out, body[last:]...)
 }

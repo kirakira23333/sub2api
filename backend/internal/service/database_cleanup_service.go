@@ -72,7 +72,7 @@ func (s *DatabaseCleanupService) Usage(ctx context.Context) (*DatabaseUsage, err
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	groups := make(map[string]string)
 	for name, tables := range databaseCleanupTables {
 		for _, table := range tables {
@@ -143,7 +143,7 @@ func (s *DatabaseCleanupService) Clean(ctx context.Context, selected []string, m
 	if err != nil {
 		return 0, err
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 	if _, err := tx.ExecContext(ctx, "SET LOCAL lock_timeout = '3s'"); err != nil {
 		return 0, err
 	}

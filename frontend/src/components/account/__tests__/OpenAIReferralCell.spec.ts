@@ -18,7 +18,12 @@ const account = (overrides: Partial<Account> = {}) => ({
   ...overrides,
 }) as Account
 const mountCell = (value = account()) => mount(OpenAIReferralCell, {
-  props: { account: value }, global: { stubs: { teleport: true } },
+  props: { account: value },
+  global: {
+    stubs: {
+      BaseDialog: { template: '<div><slot /><slot name="footer" /></div>' },
+    },
+  },
 })
 const open = async (wrapper: ReturnType<typeof mountCell>) => {
   await wrapper.get('[data-testid="referral-open"]').trigger('click')
@@ -26,7 +31,7 @@ const open = async (wrapper: ReturnType<typeof mountCell>) => {
 }
 const completeForm = async (wrapper: ReturnType<typeof mountCell>) => {
   await wrapper.get('[data-testid="referral-email"]').setValue('friend@example.com')
-  await wrapper.get('[data-testid="referral-consent"]').setValue(true)
+  await wrapper.get('[data-testid="referral-consent"]').trigger('click')
 }
 
 beforeEach(() => {
@@ -52,13 +57,13 @@ describe('OpenAIReferralCell', () => {
     const wrapper = mountCell()
     await open(wrapper)
     await wrapper.get('[data-testid="referral-email"]').setValue('invalid')
-    await wrapper.get('[data-testid="referral-consent"]').setValue(true)
+    await wrapper.get('[data-testid="referral-consent"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     expect(sendOpenAIReferralInvite).not.toHaveBeenCalled()
     await wrapper.get('[data-testid="referral-email"]').setValue('friend@example.com')
-    expect((wrapper.get('[data-testid="referral-consent"]').element as HTMLInputElement).checked).toBe(false)
+    expect(wrapper.get('[data-testid="referral-consent"]').attributes('aria-checked')).toBe('false')
     expect(wrapper.get('[data-testid="referral-send"]').attributes('disabled')).toBeDefined()
-    await wrapper.get('[data-testid="referral-consent"]').setValue(true)
+    await wrapper.get('[data-testid="referral-consent"]').trigger('click')
     expect(wrapper.get('[data-testid="referral-send"]').attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })

@@ -3145,7 +3145,7 @@ func updateProbedGroupRates(ctx context.Context, client *dbent.Client, accountID
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var changed []int64
 	if err := entsql.ScanSlice(rows, &changed); err != nil {
 		return nil, err

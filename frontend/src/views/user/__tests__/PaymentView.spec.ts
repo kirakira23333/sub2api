@@ -219,6 +219,13 @@ function oauthOrderFixture() {
   }
 }
 
+const paymentStubs = {
+  AppLayout: { template: '<div><slot /></div>' },
+  UCard: { template: '<div><slot /></div>' },
+  Teleport: true,
+  Transition: false,
+}
+
 async function mountSubscriptionConfirm(options: Parameters<typeof checkoutInfoWithPlansFixture>[0] = {}) {
   vi.useRealTimers()
   routeState.path = '/purchase'
@@ -240,17 +247,7 @@ async function mountSubscriptionConfirm(options: Parameters<typeof checkoutInfoW
   window.localStorage.clear()
   ;(window as Window & { WeixinJSBridge?: { invoke: typeof bridgeInvoke } }).WeixinJSBridge = undefined
 
-  const wrapper = shallowMount(PaymentView, {
-    global: {
-      stubs: {
-        AppLayout: {
-          template: '<div><slot /></div>',
-        },
-        Teleport: true,
-        Transition: false,
-      },
-    },
-  })
+  const wrapper = shallowMount(PaymentView, { global: { stubs: paymentStubs } })
   await flushPromises()
   await flushPromises()
   return wrapper
@@ -280,17 +277,7 @@ async function mountSubscriptionPlanList(planCount: number) {
   window.localStorage.clear()
   ;(window as Window & { WeixinJSBridge?: { invoke: typeof bridgeInvoke } }).WeixinJSBridge = undefined
 
-  const wrapper = shallowMount(PaymentView, {
-    global: {
-      stubs: {
-        AppLayout: {
-          template: '<div><slot /></div>',
-        },
-        Teleport: true,
-        Transition: false,
-      },
-    },
-  })
+  const wrapper = shallowMount(PaymentView, { global: { stubs: paymentStubs } })
   await flushPromises()
   await flushPromises()
   return wrapper
@@ -307,15 +294,7 @@ describe('PaymentView help text', () => {
 
   async function mountHelp(help_text: string, help_image_url = '') {
     getCheckoutInfo.mockReset().mockResolvedValue(checkoutInfoFixture({ help_text, help_image_url }))
-    const wrapper = shallowMount(PaymentView, {
-      global: {
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          Teleport: true,
-          Transition: false,
-        },
-      },
-    })
+    const wrapper = shallowMount(PaymentView, { global: { stubs: paymentStubs } })
     await flushPromises()
     return wrapper
   }
@@ -389,15 +368,7 @@ describe('PaymentView recharge rate preview', () => {
       },
     }))
 
-    const wrapper = shallowMount(PaymentView, {
-      global: {
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          Teleport: true,
-          Transition: false,
-        },
-      },
-    })
+    const wrapper = shallowMount(PaymentView, { global: { stubs: paymentStubs } })
     await flushPromises()
     wrapper.getComponent(AmountInput).vm.$emit('update:modelValue', 10)
     await flushPromises()
@@ -559,9 +530,7 @@ describe('PaymentView payment recovery', () => {
     const wrapper = shallowMount(PaymentView, {
       global: {
         stubs: {
-          AppLayout: {
-            template: '<div><slot /></div>',
-          },
+          ...paymentStubs,
           PaymentStatusPanel: {
             template: '<button data-test="payment-done" @click="$emit(\'done\')" />',
           },
@@ -569,8 +538,6 @@ describe('PaymentView payment recovery', () => {
             props: ['selected'],
             template: '<div data-test="method-selector">{{ selected }}</div>',
           },
-          Teleport: true,
-          Transition: false,
         },
       },
     })

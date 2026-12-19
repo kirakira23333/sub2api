@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
+import UCard from "@nuxt/ui/components/Card.vue";
 
 import enCommon from "@/i18n/locales/en/common";
 import enSettings from "@/i18n/locales/en/admin/settings";
@@ -517,8 +518,9 @@ const baseSettingsResponse = {
   },
 };
 
-function mountView() {
+function mountView(attachTo?: HTMLElement) {
   return mount(SettingsView, {
+    attachTo,
     global: {
       stubs: {
         AppLayout: AppLayoutStub,
@@ -704,10 +706,10 @@ describe("admin SettingsView payment visible method controls", () => {
     const wrapper = mountView();
     await flushPromises();
 
-    const toggles = wrapper.findAll<HTMLInputElement>('[data-testid="custom-menu-hide-open-button"]');
-    expect(toggles.map(toggle => toggle.element.checked)).toEqual([false, true]);
-    await toggles[0].setValue(true);
-    await toggles[1].setValue(false);
+    const toggles = wrapper.findAll('[data-testid="custom-menu-hide-open-button"]');
+    expect(toggles.map(toggle => toggle.attributes("aria-checked"))).toEqual(["false", "true"]);
+    await toggles[0].trigger("click");
+    await toggles[1].trigger("click");
     await wrapper.find("form").trigger("submit.prevent");
     await flushPromises();
 
@@ -906,7 +908,7 @@ describe("admin SettingsView payment visible method controls", () => {
     await flushPromises();
 
     const card = wrapper
-      .findAll(".card")
+      .findAllComponents(UCard)
       .find((node) => node.text().includes("admin.settings.captcha.title"));
     expect(card).toBeDefined();
     expect(card!.text()).not.toContain("admin.settings.turnstile.siteKey");
@@ -948,7 +950,7 @@ describe("admin SettingsView payment visible method controls", () => {
     await wrapper.get('[data-testid="tencent-captcha-region-intl"]').trigger("click");
 
     const card = wrapper
-      .findAll(".card")
+      .findAllComponents(UCard)
       .find((node) => node.text().includes("admin.settings.captcha.title"));
     expect(card).toBeDefined();
     expect(card!.get('a[href="https://console.tencentcloud.com/captcha/graphical"]').exists()).toBe(
@@ -979,7 +981,7 @@ describe("admin SettingsView payment visible method controls", () => {
     await flushPromises();
 
     const card = wrapper
-      .findAll(".card")
+      .findAllComponents(UCard)
       .find((node) => node.text().includes("admin.settings.captcha.title"));
     expect(card).toBeDefined();
     expect(card!.text()).toContain("admin.settings.aliyunCaptcha.region");
@@ -1075,7 +1077,7 @@ describe("admin SettingsView payment visible method controls", () => {
     await openSecurityTab(wrapper);
 
     const card = wrapper
-      .findAll(".card")
+      .findAllComponents(UCard)
       .find((node) => node.text().includes("admin.settings.apiKeyAcl.title"));
     expect(card).toBeDefined();
     const toggle = card!.get('input[type="checkbox"]');
@@ -1490,7 +1492,7 @@ describe("admin SettingsView payment visible method controls", () => {
       interval_minutes: 45,
     });
 
-    const wrapper = mountView();
+    const wrapper = mountView(document.body);
 
     await flushPromises();
     await openGatewayTab(wrapper);
@@ -1514,6 +1516,7 @@ describe("admin SettingsView payment visible method controls", () => {
       interval_minutes: 60,
     });
     expect(showSuccess).toHaveBeenCalledWith("上游倍率自动探测设置已保存");
+    wrapper.unmount();
   });
 
   it("loads and saves configurable Grok cross-client model mapping", async () => {
@@ -1566,7 +1569,7 @@ describe("admin SettingsView payment visible method controls", () => {
   });
 
   it("loads fail-safe-off Ollama Cloud usage refresh settings and saves an explicit opt-in", async () => {
-    const wrapper = mountView();
+    const wrapper = mountView(document.body);
 
     await flushPromises();
     await openGatewayTab(wrapper);
@@ -1590,6 +1593,7 @@ describe("admin SettingsView payment visible method controls", () => {
       interval_minutes: 90,
       debounce_minutes: 3,
     });
+    wrapper.unmount();
   });
 
   it.each([false, true])("clears the OAuth rate without losing zero (weighted=%s)", async (weighted) => {

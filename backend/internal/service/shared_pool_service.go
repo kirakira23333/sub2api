@@ -148,8 +148,9 @@ func (s *SharedPoolService) accountBalance(ctx context.Context, account *Account
 		return sharedPoolBalance{}
 	}
 	key := fmt.Sprintf("%d:%d", account.ID, account.UpdatedAt.UnixNano())
-	if cached, ok := s.balances.Get(key); ok {
-		return cached.(sharedPoolBalance)
+	cached, _ := s.balances.Get(key)
+	if balance, ok := cached.(sharedPoolBalance); ok {
+		return balance
 	}
 	balance, err := s.fetchBalance(ctx, account)
 	if err != nil {
@@ -194,7 +195,7 @@ func (s *SharedPoolService) fetchBalance(ctx context.Context, account *Account) 
 	if err != nil {
 		return balance, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return balance, fmt.Errorf("upstream usage returned %d", resp.StatusCode)
 	}

@@ -56,7 +56,8 @@ func Smaller(data []byte) ([]byte, string) {
 	}
 	var out bytes.Buffer
 	var lossless []byte
-	opaque := img.(interface{ Opaque() bool }).Opaque()
+	opacity, ok := img.(interface{ Opaque() bool })
+	opaque := ok && opacity.Opaque()
 	if !opaque || kind == "png" {
 		if err := png.Encode(&out, img); err == nil && out.Len() < len(data) {
 			lossless = out.Bytes()

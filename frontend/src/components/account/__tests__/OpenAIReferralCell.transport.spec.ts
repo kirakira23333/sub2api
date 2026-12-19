@@ -12,7 +12,11 @@ vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 const originalAdapter = apiClient.defaults.adapter
 const mountCell = () => mount(OpenAIReferralCell, {
   props: { account: { id: 1, name: 'Test account', platform: 'openai', type: 'oauth' } as Account },
-  global: { stubs: { teleport: true } },
+  global: {
+    stubs: {
+      BaseDialog: { template: '<div><slot /><slot name="footer" /></div>' },
+    },
+  },
 })
 let wrapper: ReturnType<typeof mountCell> | undefined
 afterEach(() => {
@@ -38,7 +42,7 @@ describe('invitation transport failures', () => {
       await wrapper.get('[data-testid="referral-open"]').trigger('click')
       await flushPromises()
       await wrapper.get('[data-testid="referral-email"]').setValue('friend@example.com')
-      await wrapper.get('[data-testid="referral-consent"]').setValue(true)
+      await wrapper.get('[data-testid="referral-consent"]').trigger('click')
       await wrapper.get('form').trigger('submit')
       await flushPromises()
       expect(wrapper.get('[role="alert"]').text()).toBe('admin.accounts.openaiReferral.sendUnknown')
