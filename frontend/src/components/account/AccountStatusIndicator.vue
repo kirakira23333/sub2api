@@ -1,20 +1,20 @@
 <template>
   <div class="flex items-center gap-2">
     <!-- Rate Limit Display (429) - Two-line layout -->
-    <div v-if="isRateLimited" class="flex flex-col items-center gap-1">
+    <div v-if="!hasError && isRateLimited" class="flex flex-col items-center gap-1">
       <UBadge color="warning" variant="subtle" class="text-xs">{{ t('admin.accounts.status.rateLimited') }}</UBadge>
       <span class="text-[11px] text-dimmed">{{ rateLimitResumeText }}</span>
     </div>
 
     <!-- Overload Display (529) - Two-line layout -->
-    <div v-else-if="isOverloaded" class="flex flex-col items-center gap-1">
+    <div v-else-if="!hasError && isOverloaded" class="flex flex-col items-center gap-1">
       <UBadge color="error" variant="subtle" class="text-xs">{{ t('admin.accounts.status.overloaded') }}</UBadge>
       <span class="text-[11px] text-dimmed">{{ overloadCountdown }}</span>
     </div>
 
     <!-- Main Status Badge (shown when not rate limited/overloaded) -->
     <template v-else>
-      <div v-if="isTempUnschedulable" class="flex flex-col items-center gap-1">
+      <div v-if="!hasError && isTempUnschedulable" class="flex flex-col items-center gap-1">
         <button
           type="button"
           :class="['badge text-xs', statusClass, 'cursor-pointer']"
