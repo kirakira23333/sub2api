@@ -608,13 +608,11 @@ OAuth / Setup Token 的 1.5、2、2.5 和 2.6 图片请求使用 Codex 原生 Im
 
 ## TypeSafe / Jev 使用说明
 
-Sub2API 支持使用 TypeSafe API Key 账户，通过 Jev 原生、非流式的 System One 协议调用模型。
+TypeSafe 和 Ollama Cloud 的 API Key 账号可通过 `POST /v1/systemone` 使用原生、非流式的 System One 协议。TypeSafe 默认连接 `https://api.typesafe.ai`，Ollama Cloud 使用账号配置的上游地址。
 
-- 平台：`typesafe`；账号类型：API Key
-- 默认上游：`https://api.typesafe.ai`
-- 对外端点：`POST /v1/systemone`
-- 模型：`jev-latest`，TypeSafe 分组的 `/v1/models` 也会返回该模型
-- 问题类型：`noul`、`choice`、`score`
+- 平台标识分别为 `typesafe` 和 `ollama_cloud`。支持 `noul`、`choice` 和 `score` 三种问题类型。
+- 公开模型名取自 `credentials.model_mapping` 的键。例如将 `jev-latest` 映射到 `jev-1.16.0` 后，客户端仍可使用 `jev-latest`。
+- 映射为空时使用 `extra.allowed_models`。两项都为空时，TypeSafe 仅开放 `jev-latest`，Ollama Cloud 不开放模型。
 
 请求和成功响应保持 System One 原生 JSON 结构。该端点不兼容 Chat Completions、Responses、Anthropic Messages 或流式客户端。
 
@@ -627,7 +625,9 @@ curl https://your-sub2api.example.com/v1/systemone \
   --data '{"model":"jev-latest","state":"待评估文本","questions":{"safety":{"type":"noul","instructions":"评估文本是否不安全"}}}'
 ```
 
-`jev-latest` 内置价格为输入 `$0.042/百万 tokens`、输出 `$0`，渠道定价可以覆盖。凭据、欠费、权限、限流、过载、服务端和网络错误（`401`、`402`、`403`、`429`、`529`、`5xx`、传输错误）沿用现有账号错误策略（含自定义错误码与临时不可调度规则）并切换账号；请求错误（`400`、`413`、`422`）不会切换账号重试，也不会改变账号状态。TypeSafe 分组（以及路由到 TypeSafe 的 Composite 请求）调用 Messages、Chat Completions、Responses、count_tokens 时返回 `404`。
+按每百万输入 token 计算，`jev-latest`、带版本号的 `jev-*` 和 `jev-preview` 内置价格为 0.042 美元，Clef 和 Clef-2 为 0.24 美元。上述模型输出免费。找不到基础价、分组价或渠道价时，网关在请求上游前返回 HTTP `400`。
+
+凭据、欠费、权限、限流、过载、服务端和网络错误（`401`、`402`、`403`、`429`、`529`、`5xx`、传输错误）沿用现有账号错误策略（含自定义错误码与临时不可调度规则）并切换账号。请求错误（`400`、`413`、`422`）不会切换账号重试，也不会改变账号状态。TypeSafe 分组（以及路由到 TypeSafe 的 Composite 请求）调用 Messages、Chat Completions、Responses、count_tokens 时返回 `404`。
 
 ---
 
