@@ -771,7 +771,7 @@ func (h *GatewayHandler) GeminiV1BetaModels(c *gin.Context) {
 		}
 
 		// 5) forward (根据平台分流)
-		attemptBody := account.CompressInputImages(c.Request.Context(), body)
+		attemptBody = account.CompressInputImages(c.Request.Context(), attemptBody)
 		var result *service.ForwardResult
 		requestCtx := c.Request.Context()
 		if fs.SwitchCount > 0 {
