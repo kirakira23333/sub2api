@@ -1836,7 +1836,7 @@
         <div>
           <label class="input-label">{{ t('admin.accounts.concurrency') }}</label>
           <UInput
-            :model-value="form.concurrency ?? ''"
+            :model-value="String(form.concurrency ?? '')"
             @update:model-value="form.concurrency = $event"
             type="number"
             inputmode="numeric"
@@ -1850,7 +1850,7 @@
         <div>
           <label class="input-label">{{ t('admin.accounts.loadFactor') }}</label>
           <UInput
-            :model-value="form.load_factor ?? ''"
+            :model-value="String(form.load_factor ?? '')"
             @update:model-value="form.load_factor = $event"
             type="number"
             inputmode="numeric"
@@ -1865,7 +1865,7 @@
         <div>
           <label class="input-label">{{ t('admin.accounts.priority') }}</label>
           <UInput
-            :model-value="form.priority ?? ''"
+            :model-value="String(form.priority ?? '')"
             @update:model-value="form.priority = $event"
             type="number"
             inputmode="numeric"
@@ -1881,7 +1881,7 @@
         <div>
           <label class="input-label">{{ t('admin.accounts.billingRateMultiplier') }}</label>
           <UInput :ui="{ base: 'disabled:cursor-not-allowed disabled:opacity-60' }"
-            :model-value="form.rate_multiplier ?? ''"
+            :model-value="String(form.rate_multiplier ?? '')"
             @update:model-value="form.rate_multiplier = $event"
             type="number"
             inputmode="decimal"
